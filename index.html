@@ -12,6 +12,10 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Firebase SDK (v10 Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <style>
         body { padding-bottom: 95px; background-color: #f1f5f9; font-family: sans-serif; }
         @media (min-width: 768px) { body { padding-bottom: 40px; } }
@@ -30,27 +34,31 @@
 </head>
 <body>
 
-    <!-- OWNER-ONLY LOGIN SCREEN -->
+    <!-- OWNER-ONLY FIREBASE LOGIN SCREEN -->
     <div id="login_screen" class="fixed inset-0 bg-indigo-950 z-[9999] flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 text-center border border-indigo-200 my-auto">
             <img src="logo.png?v=3" onerror="this.style.display='none'" class="w-40 h-auto mx-auto mb-3 object-contain" alt="Logo">
             <h1 class="text-xl font-black text-indigo-950">Mahi and Devansh co.</h1>
-            <p class="text-xs font-bold text-indigo-600 mb-4">Owner Admin Panel (Private)</p>
-            <form onsubmit="handleAppLogin(event)" class="space-y-3">
-                <input type="password" id="login_pass_input" placeholder="Owner Password..." required autofocus class="w-full border-2 border-indigo-200 focus:border-indigo-600 p-3 rounded-xl text-center text-lg font-bold tracking-widest outline-none bg-slate-50">
-                <label class="flex items-center justify-center gap-2 text-xs font-bold text-slate-600 cursor-pointer select-none">
-                    <input type="checkbox" id="owner_remember" class="w-4 h-4 accent-indigo-600"> Is device par login yaad rakhein
-                </label>
-                <div id="login_err" class="hidden text-xs font-bold text-red-600 bg-red-50 p-2 rounded-lg border border-red-200">Galat Password! Dobara try karein.</div>
-                <button type="submit" class="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-black py-3.5 rounded-xl shadow-lg transition text-sm">
+            <p class="text-xs font-bold text-indigo-600 mb-4">Owner Admin Panel (Live Firebase)</p>
+            <form onsubmit="handleAppLogin(event)" class="space-y-3 text-left">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Owner Email</label>
+                    <input type="email" id="login_email_input" value="mahifashion0128@gmail.com" required class="w-full border border-slate-300 focus:border-indigo-600 p-2.5 rounded-xl text-sm font-bold outline-none bg-slate-50">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Owner Password</label>
+                    <input type="password" id="login_pass_input" placeholder="Firebase Owner Password..." required autofocus class="w-full border-2 border-indigo-200 focus:border-indigo-600 p-3 rounded-xl text-center text-base font-bold tracking-widest outline-none bg-indigo-50/40">
+                </div>
+                <div id="login_err" class="hidden text-xs font-bold text-red-600 bg-red-50 p-2.5 rounded-lg border border-red-200 text-center"></div>
+                <button type="submit" id="login_btn" class="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-black py-3.5 rounded-xl shadow-lg transition text-sm">
                     <i class="fa-solid fa-lock-open mr-1"></i> Unlock Owner App
                 </button>
             </form>
-            <div class="mt-4 pt-3 border-t border-slate-200 space-y-1.5">
-                <button type="button" onclick="quickSetScriptUrl()" class="text-[11px] font-bold text-indigo-600 underline">
-                    ⚙️ Google Sheet Sync Link Set Karein
+            <div class="mt-4 pt-3 border-t border-slate-200 space-y-2">
+                <button type="button" id="login_install_btn" onclick="triggerPwaInstall()" class="hidden w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl shadow transition text-xs">
+                    <i class="fa-solid fa-download mr-1"></i> Phone Mein App Install Karein
                 </button>
-                <div class="text-[10px] text-slate-400 font-semibold">mahifashion0128@gmail.com</div>
+                <div class="text-[10px] text-emerald-700 font-bold">🔒 Secured by Firebase Cloud • Salary Private</div>
             </div>
         </div>
     </div>
@@ -62,11 +70,14 @@
                 <img src="icon.png?v=3" onerror="this.style.display='none'" class="w-8 h-8 rounded-lg shadow object-cover shrink-0" alt="Icon">
                 <div class="min-w-0">
                     <div class="font-black text-sm md:text-lg truncate leading-tight">Mahi and Devansh co.</div>
-                    <div class="text-[10px] text-indigo-300 truncate">Owner Control Panel • mahifashion0128@gmail.com</div>
+                    <div class="text-[10px] text-indigo-300 truncate">Owner Control Panel • Live Firebase</div>
                 </div>
             </div>
 
             <div class="flex items-center gap-1.5 md:gap-2.5 shrink-0">
+                <button type="button" id="hdr_install_btn" onclick="triggerPwaInstall()" class="hidden bg-emerald-600 hover:bg-emerald-700 px-2.5 py-1.5 rounded-lg text-xs font-bold transition">
+                    <i class="fa-solid fa-download md:mr-1"></i><span class="hidden md:inline"> Install</span>
+                </button>
                 <button type="button" onclick="openView('v_home')" class="bg-indigo-800 hover:bg-indigo-700 px-2.5 py-1.5 rounded-lg text-xs font-bold transition">
                     <i class="fa-solid fa-house md:mr-1"></i><span class="hidden md:inline"> Home</span>
                 </button>
@@ -74,11 +85,11 @@
                     <i class="fa-solid fa-calendar-days text-yellow-400 text-xs"></i>
                     <input type="month" id="app_month" onchange="refreshAllData()" class="bg-transparent text-white font-bold outline-none cursor-pointer text-xs md:text-sm">
                 </div>
-                <button type="button" onclick="syncFromSheet(true)" class="sync-badge flex items-center gap-1 bg-indigo-900 hover:bg-indigo-800 px-2.5 py-1.5 rounded-lg border border-indigo-700 text-[11px] font-bold transition">
-                    <i class="fa-solid fa-rotate"></i> <span class="sync-status-text">Sync</span>
+                <button type="button" onclick="syncAllToFirebase(true)" class="sync-badge flex items-center gap-1 bg-indigo-900 hover:bg-indigo-800 px-2.5 py-1.5 rounded-lg border border-indigo-700 text-[11px] font-bold transition" title="Tap to force sync">
+                    <i class="fa-solid fa-cloud"></i> <span class="sync-status-text">⏳ Live</span>
                 </button>
-                <button type="button" onclick="lockApp()" class="bg-red-600 hover:bg-red-700 px-2.5 py-1.5 rounded-lg text-xs font-bold transition" title="Lock App">
-                    <i class="fa-solid fa-lock"></i>
+                <button type="button" onclick="lockApp()" class="bg-red-600 hover:bg-red-700 px-2.5 py-1.5 rounded-lg text-xs font-bold transition" title="Logout">
+                    <i class="fa-solid fa-right-from-bracket"></i>
                 </button>
             </div>
         </div>
@@ -91,6 +102,17 @@
         <!-- VIEW 1: OWNER 6-CARD HOME SCREEN                          -->
         <!-- ========================================================= -->
         <section id="v_home" class="view-sec active space-y-4">
+
+            <!-- FIRST-TIME MIGRATION BANNER (SHOWN ONLY IF FIREBASE IS EMPTY & LOCAL DATA EXISTS) -->
+            <div id="migrate_banner" class="hidden bg-amber-50 border-2 border-amber-400 p-4 rounded-2xl shadow-sm flex flex-wrap justify-between items-center gap-3">
+                <div class="text-xs md:text-sm text-amber-950">
+                    <div class="font-black text-base">🚀 Purana Local Data Mila Hai!</div>
+                    <div>Aapke is device par purane Workers, Machines aur Entries saved hain. Neeche button dabate hi saara data Firebase par upload ho jayega aur 1 second mein Manager App mein dikhne lagega.</div>
+                </div>
+                <button type="button" onclick="syncAllToFirebase(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl font-black text-xs md:text-sm shadow">
+                    <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Purana Data Firebase Par Upload Karein
+                </button>
+            </div>
 
             <!-- LIVE OWNER SUMMARY BANNER -->
             <div class="bg-gradient-to-r from-indigo-950 via-indigo-900 to-indigo-800 text-white p-4 md:p-5 rounded-3xl shadow-lg">
@@ -190,7 +212,7 @@
                     <div class="w-13 h-13 p-3.5 rounded-2xl bg-slate-200 text-slate-800 flex items-center justify-center text-2xl shrink-0"><i class="fa-solid fa-gear"></i></div>
                     <div>
                         <div class="font-black text-base md:text-lg text-slate-800">Master Settings</div>
-                        <div class="text-xs text-slate-500 mt-1">Workers, Machine Rates, Designs, Lots, Passwords & Backup</div>
+                        <div class="text-xs text-slate-500 mt-1">Workers, Machine Rates, Designs, Lots, Firebase & Backup</div>
                     </div>
                 </button>
 
@@ -269,7 +291,7 @@
                 </div>
             </div>
 
-            <!-- SUB 1: PAGAR BALANCE (TAP WORKER NAME FOR FULL A/C) -->
+            <!-- SUB 1: PAGAR BALANCE -->
             <div id="p_balance" class="sub-panel active">
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
                     <div class="bg-white p-4 rounded-2xl shadow-sm border border-emerald-200">
@@ -561,7 +583,7 @@
             <div id="f_approval" class="sub-panel active bg-white p-4 md:p-5 rounded-2xl shadow-sm border border-amber-300">
                 <div class="flex justify-between items-center mb-4 pb-2 border-b">
                     <h3 class="font-black text-base text-amber-900"><i class="fa-solid fa-user-check text-amber-600 mr-1"></i> Worker Stitch Approvals (HD Photo Proof & Edit)</h3>
-                    <button type="button" onclick="syncFromSheet(true)" class="bg-indigo-100 text-indigo-800 px-3 py-1.5 rounded-lg text-xs font-bold"><i class="fa-solid fa-rotate mr-1"></i> Refresh</button>
+                    <span class="bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full text-[11px] font-bold">🟢 Live Auto-Sync</span>
                 </div>
                 <div id="dash_approval_list" class="space-y-3"></div>
             </div>
@@ -646,7 +668,7 @@
 
             <div class="bg-white p-4 md:p-5 rounded-2xl shadow-sm border border-slate-200" id="reportRenderArea"></div>
 
-            <!-- CHARTS BOX (SHOWN WHEN CHARTS TAB SELECTED) -->
+            <!-- CHARTS BOX -->
             <div id="rep_charts_box" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-5">
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 lg:col-span-2">
                     <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
@@ -697,10 +719,10 @@
 
             <!-- 8 CLEAN SETTING TILES -->
             <div id="master_menu_bar" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <button type="button" onclick="openMaster('m_admin', 'Security, Sync & Backup')" class="bg-white hover:bg-slate-50 p-4 rounded-2xl shadow-sm border-2 border-slate-300 text-left">
-                    <div class="text-xl text-slate-800 mb-1.5"><i class="fa-solid fa-lock"></i></div>
-                    <div class="font-black text-sm text-slate-800">Security & Sync</div>
-                    <div class="text-[11px] text-slate-500">Passwords, Sheet Link, Backup</div>
+                <button type="button" onclick="openMaster('m_admin', 'Firebase, Security & Backup')" class="bg-white hover:bg-slate-50 p-4 rounded-2xl shadow-sm border-2 border-slate-300 text-left">
+                    <div class="text-xl text-slate-800 mb-1.5"><i class="fa-solid fa-cloud"></i></div>
+                    <div class="font-black text-sm text-slate-800">Firebase & Backup</div>
+                    <div class="text-[11px] text-slate-500">Live Sync, PIN, WhatsApp, Backup</div>
                 </button>
                 <button type="button" onclick="openMaster('m_worker', 'Workers & Pagar')" class="bg-white hover:bg-indigo-50 p-4 rounded-2xl shadow-sm border-2 border-indigo-200 text-left">
                     <div class="text-xl text-indigo-700 mb-1.5"><i class="fa-solid fa-users"></i></div>
@@ -748,31 +770,35 @@
             </div>
 
             <div id="master_panel_wrap" class="hidden bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-                <!-- Security, Sync, Owner WA, Backup & Reset Test Entries -->
+                <!-- Firebase, PIN, Owner WA, Backup & Reset Test Entries -->
                 <div id="m_admin" class="master-panel">
-                    <div class="bg-indigo-50 border border-indigo-200 p-3 rounded-lg mb-5 text-sm text-indigo-900"><b>App Name:</b> Mahi and Devansh co. &nbsp;|&nbsp; <b>Owner Email:</b> mahifashion0128@gmail.com</div>
-                    <h3 class="font-bold text-lg mb-4 text-gray-800 border-b pb-2">Owner & Manager Security</h3>
-                    <form onsubmit="saveAdminPassword(event)" class="flex gap-2 mb-2 max-w-sm"><input type="password" id="admin_pass" placeholder="New Owner Password" required class="w-full border p-2 rounded bg-slate-50"><button type="submit" class="bg-gray-800 text-white px-4 py-2 rounded font-bold shrink-0">Set Owner Pass</button></form>
-                    <p class="text-xs text-gray-500 mb-4">Default Owner password: <b>1234</b>.</p>
+                    <div class="bg-emerald-50 border border-emerald-200 p-3.5 rounded-xl mb-5 text-xs md:text-sm text-emerald-950">
+                        <div><b>🔥 Firebase Live Cloud Connected:</b> <code>mahi-devansh-app</code></div>
+                        <div class="text-xs text-emerald-800 mt-1">Salary & Upad sirf Owner Locker (<code>karkhana/private</code>) mein lock rehte hain. Floor Data (<code>karkhana/floor</code>) Manager App ke sath 1 second mein auto-sync hota hai.</div>
+                    </div>
 
-                    <h4 class="font-bold text-sm mb-2 text-amber-800">Manager Mini App Password (Default: 5678)</h4>
-                    <form onsubmit="saveManagerPassword(event)" class="flex gap-2 mb-5 max-w-sm"><input type="password" id="manager_pass" placeholder="New Manager Password" required class="w-full border border-amber-300 p-2 rounded bg-amber-50/40"><button type="submit" class="bg-amber-600 text-white px-4 py-2 rounded font-bold shrink-0">Set Manager Pass</button></form>
+                    <div class="border-b pb-5 mb-5">
+                        <h3 class="font-bold text-lg mb-2 text-indigo-800"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> Firebase Live Sync Controls</h3>
+                        <p class="text-xs text-slate-500 mb-3">Sab kuch apne aap sync hota hai. Agar purana local data push karna ho ya Manager App refresh karna ho toh neeche button dabayein:</p>
+                        <div class="flex flex-wrap gap-3">
+                            <button type="button" onclick="syncAllToFirebase(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl font-bold text-sm shadow"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> Force Upload All Data to Firebase</button>
+                        </div>
+                    </div>
+
+                    <h3 class="font-bold text-lg mb-2 text-gray-800">Edit / Delete Safety PIN</h3>
+                    <form onsubmit="saveAdminPassword(event)" class="flex gap-2 mb-2 max-w-sm"><input type="password" id="admin_pass" placeholder="New Safety PIN (e.g. 1234)" required class="w-full border p-2 rounded bg-slate-50"><button type="submit" class="bg-gray-800 text-white px-4 py-2 rounded font-bold shrink-0">Set PIN</button></form>
+                    <p class="text-xs text-gray-500 mb-5">Default Safety PIN: <b>1234</b> (Entry delete/edit ya Pagar Paid mark karte waqt poochha jata hai). App Login passwords Firebase Console → Authentication se badal sakte hain.</p>
 
                     <h4 class="font-bold text-sm mb-2 text-green-800"><i class="fa-brands fa-whatsapp mr-1"></i> Owner WhatsApp No. (Daily 1-Click Summary)</h4>
                     <form onsubmit="saveOwnerWa(event)" class="flex gap-2 mb-6 max-w-sm"><input type="tel" id="owner_wa_input" placeholder="10 digit mobile no." class="w-full border border-green-300 p-2 rounded bg-green-50/40"><button type="submit" class="bg-green-600 text-white px-4 py-2 rounded font-bold shrink-0">Save No.</button></form>
 
                     <div class="border-t pt-4 mb-6">
-                        <h3 class="font-bold text-lg mb-2 text-indigo-800"><i class="fa-solid fa-cloud mr-1"></i> Google Sheet Live Sync</h3>
-                        <form onsubmit="saveScriptUrl(event)" class="flex flex-col md:flex-row gap-2 mb-3"><input type="url" id="sheet_url_input" placeholder="Paste Google Apps Script Web App URL" class="w-full border p-2 rounded bg-slate-50 text-sm"><button type="submit" class="bg-indigo-700 text-white px-4 py-2 rounded font-bold text-sm shrink-0">Save Link</button></form>
-                        <div class="flex flex-wrap gap-3"><button type="button" onclick="syncFromSheet(true)" class="bg-indigo-600 text-white px-4 py-2.5 rounded-lg font-bold text-sm"><i class="fa-solid fa-cloud-arrow-down mr-1"></i> Download</button><button type="button" onclick="syncToSheet(true)" class="bg-emerald-600 text-white px-4 py-2.5 rounded-lg font-bold text-sm"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> Upload</button></div>
-                    </div>
-
-                    <div class="border-t pt-4 mb-6">
                         <h3 class="font-bold text-lg mb-2 text-slate-800"><i class="fa-solid fa-shield-halved text-emerald-600 mr-1"></i> Full Data Backup & Restore</h3>
+                        <p class="text-xs text-slate-500 mb-3">Purane Google Sheet app se download ki gayi `.json` backup file yahan se restore karte hi seedha Firebase par sync ho jayegi.</p>
                         <div class="flex flex-wrap gap-3">
                             <button type="button" onclick="downloadBackupJSON()" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2.5 rounded-lg font-bold text-sm"><i class="fa-solid fa-download mr-1"></i> Download Backup (.json)</button>
                             <label class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-4 py-2.5 rounded-lg font-bold text-sm cursor-pointer">
-                                <i class="fa-solid fa-upload mr-1"></i> Restore Backup File
+                                <i class="fa-solid fa-upload mr-1"></i> Restore Backup File (.json)
                                 <input type="file" id="restore_file_input" accept=".json" onchange="restoreBackupJSON(event)" class="hidden">
                             </label>
                         </div>
@@ -1006,7 +1032,7 @@
             <form onsubmit="saveAndApprovePending(event)" class="p-4 space-y-3 overflow-y-auto flex-1 text-xs">
                 <input type="hidden" id="ea_id">
                 <div id="ea_photo_wrap" class="hidden text-center bg-slate-100 p-2 rounded-xl border">
-                    <div class="text-[11px] font-bold text-indigo-800 mb-1">📷 Display Scan Photo Proof (Click to Zoom)</div>
+                    <div class="text-[11px] font-bold text-indigo-800 mb-1">📷 Display Photo Proof (Click to Zoom)</div>
                     <img id="ea_photo_img" class="mx-auto max-h-48 rounded-lg border shadow cursor-pointer" onclick="openPhotoZoom(this.src)" alt="Proof">
                 </div>
                 <div class="grid grid-cols-2 gap-2.5">
@@ -1090,8 +1116,23 @@
     </nav>
     <div id="toast" class="fixed top-20 left-1/2 transform -translate-x-1/2 bg-slate-900 text-white px-6 py-3 rounded-full shadow-xl opacity-0 z-[200] text-xs font-bold"><span id="toastMsg">Saved!</span></div>
 <script>
-        // SECURITY: URL code mein khali hai — App kholkar 1 baar save karein
-        const DEFAULT_SCRIPT_URL = '';
+        // ====== FIREBASE INIT (SAFE IN PUBLIC CODE — LOCKED BY AUTH & RULES) ======
+        const firebaseConfig = {
+            apiKey: "AIzaSyBFB3J1ZKYZaer3-h8vqLyjkE4Y42-u9Kg",
+            authDomain: "mahi-devansh-app.firebaseapp.com",
+            projectId: "mahi-devansh-app",
+            storageBucket: "mahi-devansh-app.firebasestorage.app",
+            messagingSenderId: "351034057187",
+            appId: "1:351034057187:web:bb6e7ae6a2eb7c41d980d6",
+            measurementId: "G-3M8XYE4PYH"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+        const floorDocRef = db.collection('karkhana').doc('floor');
+        const privateDocRef = db.collection('karkhana').doc('private');
+
         const DEFAULT_PAYMENT_MODES = [
             { id: 'Normal', name: 'Normal (Base + Bonus)', dayMult: 1, bonusType: 'stitch', bonusMult: 1, flatBonus: 0, isShared: false },
             { id: 'ExtraStitch', name: 'Extra Machine (Stitch Bonus)', dayMult: 0, bonusType: 'stitch', bonusMult: 1, flatBonus: 0, isShared: false },
@@ -1100,8 +1141,13 @@
             { id: 'ExtraShared50', name: 'Extra Machine 50-50 (2 Workers Shared)', dayMult: 0, bonusType: 'stitch', bonusMult: 0.5, flatBonus: 0, isShared: true }
         ];
 
+        let deferredPrompt = null;
+        let unsubFloor = null, unsubPrivate = null;
+        let floorSnapState = { loaded: false, exists: false, data: null, fromCache: false };
+        let privateSnapState = { loaded: false, exists: false, data: null, fromCache: false };
+        let attExtras = {};
+
         let adminPassword = String(localStorage.getItem('karkhana_adminPass') || '1234').trim();
-        let managerPassword = String(localStorage.getItem('karkhana_managerPass') || '5678').trim();
         let ownerWa = localStorage.getItem('karkhana_ownerWa') || '';
         let alterRate = parseFloat(localStorage.getItem('karkhana_alterRate')); if (isNaN(alterRate)) alterRate = 120;
         let alterRule = { rate: alterRate, minHrs: 0, lim1: 0, bon1: 0, lim2: 0, bon2: 0, lim3: 0, bon3: 0 };
@@ -1110,99 +1156,268 @@
         let bonusChart, compareChart, currentView = 'v_home', currentReportType = 'company';
         let activeSubTabs = { v_today: 't_daily', v_pagar: 'p_balance', v_haziri: 'h_grid', v_floorops: 'f_approval' };
 
-        // ====== OWNER-ONLY LOGIN & SECURITY ======
-        function checkLoginStatus() {
-            let screen = document.getElementById('login_screen'); if (!screen) return;
-            let unlocked = localStorage.getItem('owner_keep_login') === 'true' || sessionStorage.getItem('karkhana_unlocked') === 'true';
-            if (unlocked) {
-                screen.style.display = 'none';
+        // ====== PWA INSTALL BUTTON ======
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('login_install_btn')?.classList.remove('hidden');
+            document.getElementById('hdr_install_btn')?.classList.remove('hidden');
+        });
+        async function triggerPwaInstall() {
+            if (!deferredPrompt) { alert('Chrome ke upar 3 dots (⋮) par tap karke "Install app" chunein.'); return; }
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            document.getElementById('login_install_btn')?.classList.add('hidden');
+            document.getElementById('hdr_install_btn')?.classList.add('hidden');
+        }
+
+        // ====== OWNER FIREBASE LOGIN & SAFETY PIN ======
+        auth.onAuthStateChanged((user) => {
+            let screen = document.getElementById('login_screen');
+            if (user) {
+                if (screen) screen.style.display = 'none';
+                startFirebaseListeners();
             } else {
-                screen.style.display = 'flex';
+                stopFirebaseListeners();
+                if (screen) screen.style.display = 'flex';
                 let inp = document.getElementById('login_pass_input'); if (inp) setTimeout(() => inp.focus(), 100);
             }
-        }
-        function handleAppLogin(e) {
+        });
+
+        async function handleAppLogin(e) {
             e.preventDefault();
-            let entered = String(document.getElementById('login_pass_input').value || '').trim();
-            let savedPass = String(adminPassword || '1234').trim();
-            let errEl = document.getElementById('login_err');
-            if (entered === savedPass) {
-                sessionStorage.setItem('karkhana_unlocked', 'true');
-                if (document.getElementById('owner_remember')?.checked) localStorage.setItem('owner_keep_login', 'true');
-                else localStorage.removeItem('owner_keep_login');
-                document.getElementById('login_screen').style.display = 'none';
+            let email = (document.getElementById('login_email_input').value || '').trim();
+            let pass = (document.getElementById('login_pass_input').value || '').trim();
+            let errEl = document.getElementById('login_err'), btn = document.getElementById('login_btn');
+            errEl.classList.add('hidden');
+            btn.disabled = true; btn.innerText = 'Checking...';
+            try {
+                await auth.signInWithEmailAndPassword(email, pass);
                 document.getElementById('login_pass_input').value = '';
-                errEl.classList.add('hidden');
-                refreshDropdowns();
-                refreshAllData();
                 showToast('🔓 Owner Panel Unlocked!');
-            } else {
+            } catch (err) {
+                errEl.innerText = (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found')
+                    ? 'Galat Email ya Password! Firebase Authentication wala Owner password dalein.'
+                    : ('Login error: ' + err.message);
                 errEl.classList.remove('hidden');
-                document.getElementById('login_pass_input').value = '';
-                document.getElementById('login_pass_input').focus();
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-lock-open mr-1"></i> Unlock Owner App';
             }
         }
         function lockApp() {
-            sessionStorage.removeItem('karkhana_unlocked');
-            localStorage.removeItem('owner_keep_login');
-            checkLoginStatus();
+            if (!confirm('Owner App se Logout karein?')) return;
+            auth.signOut();
         }
-        function quickSetScriptUrl() {
-            let cur = isCloudConfigured() ? getScriptUrl() : '';
-            let u = prompt('Apna Google Apps Script Web App URL paste karein:', cur);
-            if (u && u.trim().startsWith('https://script.google.com/')) {
-                localStorage.setItem('karkhana_scriptUrl', u.trim());
-                if (document.getElementById('sheet_url_input')) document.getElementById('sheet_url_input').value = u.trim();
-                showToast('Link Saved! Syncing...');
-                syncFromSheet(true);
-            } else if (u !== null) alert('Sahi Google Apps Script URL dalein!');
+        function saveAdminPassword(e) {
+            e.preventDefault();
+            adminPassword = String(document.getElementById('admin_pass').value || '').trim();
+            localStorage.setItem('karkhana_adminPass', adminPassword);
+            showToast("Safety PIN Updated!");
+            document.getElementById('admin_pass').value = '';
+            syncAllToFirebase();
         }
-        function saveAdminPassword(e) { e.preventDefault(); adminPassword = String(document.getElementById('admin_pass').value || '').trim(); localStorage.setItem('karkhana_adminPass', adminPassword); showToast("Owner Password Updated!"); document.getElementById('admin_pass').value = ''; syncToSheet(); }
-        function saveManagerPassword(e) { e.preventDefault(); managerPassword = String(document.getElementById('manager_pass').value || '').trim(); localStorage.setItem('karkhana_managerPass', managerPassword); showToast("Manager Password Updated!"); document.getElementById('manager_pass').value = ''; syncToSheet(); }
-        function saveOwnerWa(e) { e.preventDefault(); ownerWa = (document.getElementById('owner_wa_input')?.value || '').trim(); localStorage.setItem('karkhana_ownerWa', ownerWa); showToast('Owner WhatsApp Number Saved!'); syncToSheet(); }
+        function saveOwnerWa(e) {
+            e.preventDefault();
+            ownerWa = (document.getElementById('owner_wa_input')?.value || '').trim();
+            localStorage.setItem('karkhana_ownerWa', ownerWa);
+            showToast('Owner WhatsApp Number Saved!');
+            syncAllToFirebase();
+        }
         function checkAdmin() {
-            let p = prompt("Enter Owner Password:");
+            let p = prompt("Enter Safety PIN:");
             if (p === null) return false;
-            if (String(p).trim() !== String(adminPassword || '1234').trim()) { alert("Wrong Password!"); return false; }
+            if (String(p).trim() !== String(adminPassword || '1234').trim()) { alert("Wrong PIN!"); return false; }
             return true;
         }
 
-        // ====== SYNC, BACKUP & RESET SAMPLE ENTRIES ======
-        function getScriptUrl() { let s = (localStorage.getItem('karkhana_scriptUrl') || '').trim(); return (s && s.startsWith('https://script.google.com/')) ? s : DEFAULT_SCRIPT_URL; }
-        function isCloudConfigured() { let u = getScriptUrl(); return u && u.startsWith('https://script.google.com/'); }
-        function saveScriptUrl(e) { e.preventDefault(); let val = document.getElementById('sheet_url_input').value.trim(); if (!val.startsWith('https://script.google.com/')) { alert('Sahi Google Apps Script Web App URL dalein!'); return; } localStorage.setItem('karkhana_scriptUrl', val); showToast('Link Saved! Syncing...'); syncFromSheet(true); }
-        function setSyncBadge(text, colorClass) { document.querySelectorAll('.sync-status-text').forEach(el => el.innerText = text); document.querySelectorAll('.sync-badge').forEach(el => { el.classList.remove('text-emerald-300','text-yellow-300','text-red-300','text-gray-300'); el.classList.add(colorClass); }); }
+        // ====== FIREBASE 2-LOCKER REAL-TIME SYNC (PRIVATE SALARY + SHARED FLOOR) ======
+        function setSyncBadge(text, colorClass) {
+            document.querySelectorAll('.sync-status-text').forEach(el => el.innerText = text);
+            document.querySelectorAll('.sync-badge').forEach(el => {
+                el.classList.remove('text-emerald-300', 'text-yellow-300', 'text-red-300', 'text-gray-300');
+                el.classList.add(colorClass);
+            });
+        }
+        function stopFirebaseListeners() {
+            if (unsubFloor) { unsubFloor(); unsubFloor = null; }
+            if (unsubPrivate) { unsubPrivate(); unsubPrivate = null; }
+            floorSnapState = { loaded: false, exists: false, data: null, fromCache: false };
+            privateSnapState = { loaded: false, exists: false, data: null, fromCache: false };
+        }
+        function startFirebaseListeners() {
+            stopFirebaseListeners();
+            setSyncBadge('⏳ Sync', 'text-yellow-300');
+            unsubPrivate = privateDocRef.onSnapshot((doc) => {
+                privateSnapState = { loaded: true, exists: doc.exists, data: doc.exists ? doc.data() : null, fromCache: doc.metadata.fromCache };
+                applyFirebaseDocs();
+            }, (err) => {
+                setSyncBadge('🔴 Locked', 'text-red-300');
+                showToast('Permission Error: Firestore Rules mein owner email check karein!');
+            });
+            unsubFloor = floorDocRef.onSnapshot((doc) => {
+                floorSnapState = { loaded: true, exists: doc.exists, data: doc.exists ? doc.data() : null, fromCache: doc.metadata.fromCache };
+                applyFirebaseDocs();
+            }, (err) => {
+                setSyncBadge('🔴 Locked', 'text-red-300');
+            });
+        }
+
+        function enrichAttendanceWithBonuses() {
+            attendance = attendance.filter(Boolean).map(a => {
+                let ex = attExtras[a.id];
+                if (ex && ex.finalBonus !== undefined) {
+                    return { ...a, customBonus: ex.customBonus || 0, extraBonus: ex.extraBonus || 0, finalBonus: ex.finalBonus || 0 };
+                }
+                // Entry added by Manager App -> calculate Owner bonus automatically
+                let st = a.status || 'Full', isM = a.machine && a.machine !== 'NONE';
+                let items = (Array.isArray(a.designItems) && a.designItems.length) ? a.designItems : [{ design: a.design || '-', qty: a.qty || 0, frame: a.frame || 0 }];
+                let prim = (isM && st !== 'Absent') ? calcProductionBonus(getPaymentMode(a.mode || 'Normal'), a.machine, a.design || '-', a.qty || 0, a.frame || 0, a.date || new Date().toISOString().slice(0, 10), st, items) : 0;
+                let exBon = (a.hasExtraMachine && a.extraMachine && a.extraMachine !== 'NONE' && st !== 'Absent')
+                    ? calcProductionBonus(getPaymentMode(a.extraMode || 'ExtraStitch'), a.extraMachine, a.extraDesign || '-', a.extraQty || 0, a.extraFrame || 0, a.date || new Date().toISOString().slice(0, 10), st) : 0;
+                return { ...a, customBonus: a.customBonus || 0, extraBonus: exBon, finalBonus: prim + exBon + (a.customBonus || 0) };
+            });
+        }
+
+        function applyFirebaseDocs() {
+            if (!floorSnapState.loaded || !privateSnapState.loaded) return;
+            let banner = document.getElementById('migrate_banner');
+
+            // First-time setup: Firebase is empty -> keep local data and show 1-click upload button
+            if (!floorSnapState.exists && !privateSnapState.exists) {
+                if (banner) banner.classList.remove('hidden');
+                setSyncBadge('🟡 Upload', 'text-yellow-300');
+                refreshDropdowns(); renderMasterLists(); refreshAllData();
+                return;
+            }
+            if (banner) banner.classList.add('hidden');
+
+            let p = privateSnapState.data;
+            if (p) {
+                if (p.adminPassword !== undefined && String(p.adminPassword).trim() !== '') adminPassword = String(p.adminPassword).trim();
+                if (p.ownerWa !== undefined) ownerWa = String(p.ownerWa);
+                if (p.alterRule && typeof p.alterRule === 'object') { alterRule = { ...alterRule, ...p.alterRule }; alterRate = parseFloat(alterRule.rate) || 120; }
+                else if (p.alterRate !== undefined && !isNaN(parseFloat(p.alterRate))) { alterRate = parseFloat(p.alterRate); alterRule.rate = alterRate; }
+                if (Array.isArray(p.paymentModes) && p.paymentModes.length) paymentModes = p.paymentModes.filter(Boolean);
+                if (Array.isArray(p.workers)) workers = p.workers.filter(Boolean);
+                if (Array.isArray(p.designs)) designs = p.designs.filter(Boolean);
+                if (Array.isArray(p.machineRules)) machineRules = p.machineRules.filter(Boolean);
+                if (Array.isArray(p.advanceData)) advanceData = p.advanceData.filter(Boolean);
+                if (p.attExtras && typeof p.attExtras === 'object') attExtras = p.attExtras;
+            }
+
+            let f = floorSnapState.data;
+            if (f) {
+                if (f.ownerWa !== undefined && !ownerWa) ownerWa = String(f.ownerWa);
+                if (Array.isArray(f.machineNumbers)) machineNumbers = f.machineNumbers.filter(Boolean);
+                if (Array.isArray(f.workerTypes) && f.workerTypes.length) workerTypes = f.workerTypes.filter(Boolean);
+                if (Array.isArray(f.lots)) lots = f.lots.filter(Boolean);
+                if (Array.isArray(f.attendance)) attendance = f.attendance.filter(Boolean);
+                if (Array.isArray(f.pendingEntries)) pendingEntries = f.pendingEntries.filter(Boolean);
+                if (Array.isArray(f.handoverNotes)) handoverNotes = f.handoverNotes.filter(Boolean);
+                if (Array.isArray(f.maintenanceLogs)) maintenanceLogs = f.maintenanceLogs.filter(Boolean);
+            }
+
+            migrateWorkersData();
+            enrichAttendanceWithBonuses();
+            if (document.getElementById('owner_wa_input')) document.getElementById('owner_wa_input').value = ownerWa;
+            saveAllLocal();
+            refreshDropdowns();
+            renderMasterLists();
+            refreshAllData();
+            setSyncBadge((floorSnapState.fromCache || privateSnapState.fromCache) ? '🟡 Offline' : '🟢 Live', (floorSnapState.fromCache || privateSnapState.fromCache) ? 'text-yellow-300' : 'text-emerald-300');
+        }
+
+        function cleanForFirestore(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+        async function syncAllToFirebase(showNotify = false) {
+            if (!auth.currentUser) { if (showNotify) showToast('Pehle login karein!'); return; }
+            setSyncBadge('⏳ Save', 'text-yellow-300');
+            try {
+                let nowIso = new Date().toISOString();
+
+                // Update private bonus map
+                let newExtras = {};
+                attendance.filter(Boolean).forEach(a => {
+                    newExtras[a.id] = { customBonus: a.customBonus || 0, extraBonus: a.extraBonus || 0, finalBonus: a.finalBonus || 0 };
+                });
+                attExtras = newExtras;
+
+                // LOCKER 1 (SHARED WITH MANAGER — ZERO SALARY / BONUS / UPAD)
+                let workersPublic = workers.filter(Boolean).map(w => ({
+                    id: w.id, code: getWorkerCode(w), name: w.name || '', type: w.type || '', defaultMachineNo: w.defaultMachineNo || '', isActive: isWorkerActive(w)
+                }));
+                let designsPublic = designs.filter(Boolean).map(d => ({
+                    id: d.id, code: d.code || '', subPart: d.subPart || '', stitches: d.stitches || 0, lotMode: d.lotMode || 'parts'
+                }));
+                let machineRulesPublic = machineRules.filter(Boolean).map(m => ({
+                    id: m.id, name: m.name || '', unitType: m.unitType || 'stitch'
+                }));
+                let cleanAtt = attendance.filter(Boolean).map(a => {
+                    let copy = { ...a };
+                    delete copy.customBonus; delete copy.extraBonus; delete copy.finalBonus;
+                    return copy;
+                });
+
+                let floorPayload = cleanForFirestore({
+                    ownerWa, workersPublic, machineNumbers, workerTypes, lots, designsPublic, machineRulesPublic,
+                    attendance: cleanAtt, pendingEntries, handoverNotes, maintenanceLogs, updatedAt: nowIso
+                });
+
+                // LOCKER 2 (OWNER-ONLY PRIVATE — SALARY, RATES, UPAD & BONUS)
+                let privatePayload = cleanForFirestore({
+                    adminPassword: String(adminPassword), ownerWa, alterRate: alterRule.rate, alterRule,
+                    paymentModes, workers, designs, machineRules, advanceData, attExtras, updatedAt: nowIso
+                });
+
+                const batch = db.batch();
+                batch.set(floorDocRef, floorPayload);
+                batch.set(privateDocRef, privatePayload);
+                await batch.commit();
+
+                document.getElementById('migrate_banner')?.classList.add('hidden');
+                setSyncBadge('🟢 Live', 'text-emerald-300');
+                if (showNotify) showToast('✅ Saara Data Firebase Par Live Sync Ho Gaya!');
+            } catch (err) {
+                setSyncBadge('🔴 Err', 'text-red-300');
+                if (showNotify) alert('Firebase Sync Error: ' + (err?.message || 'Internet ya Firestore Rules check karein'));
+            }
+        }
+        function syncToSheet(showNotify = false) { return syncAllToFirebase(showNotify); }
 
         function saveAllLocal() {
-            localStorage.setItem('karkhana_adminPass', String(adminPassword));
-            localStorage.setItem('karkhana_managerPass', String(managerPassword));
-            localStorage.setItem('karkhana_ownerWa', ownerWa);
-            localStorage.setItem('karkhana_alterRate', String(alterRule.rate));
-            localStorage.setItem('karkhana_alterRule', JSON.stringify(alterRule));
-            localStorage.setItem('karkhana_paymentModes', JSON.stringify(paymentModes));
-            localStorage.setItem('karkhana_machineNumbers', JSON.stringify(machineNumbers));
-            localStorage.setItem('karkhana_workerTypes', JSON.stringify(workerTypes));
-            localStorage.setItem('karkhana_workers', JSON.stringify(workers));
-            localStorage.setItem('karkhana_lots', JSON.stringify(lots));
-            localStorage.setItem('karkhana_designs', JSON.stringify(designs));
-            localStorage.setItem('karkhana_machineRules', JSON.stringify(machineRules));
-            localStorage.setItem('karkhana_att', JSON.stringify(attendance));
-            localStorage.setItem('karkhana_upad', JSON.stringify(advanceData));
-            localStorage.setItem('karkhana_pending', JSON.stringify(pendingEntries));
-            localStorage.setItem('karkhana_handover', JSON.stringify(handoverNotes));
-            localStorage.setItem('karkhana_maint', JSON.stringify(maintenanceLogs));
+            try {
+                localStorage.setItem('karkhana_adminPass', String(adminPassword));
+                localStorage.setItem('karkhana_ownerWa', ownerWa);
+                localStorage.setItem('karkhana_alterRate', String(alterRule.rate));
+                localStorage.setItem('karkhana_alterRule', JSON.stringify(alterRule));
+                localStorage.setItem('karkhana_paymentModes', JSON.stringify(paymentModes));
+                localStorage.setItem('karkhana_machineNumbers', JSON.stringify(machineNumbers));
+                localStorage.setItem('karkhana_workerTypes', JSON.stringify(workerTypes));
+                localStorage.setItem('karkhana_workers', JSON.stringify(workers));
+                localStorage.setItem('karkhana_lots', JSON.stringify(lots));
+                localStorage.setItem('karkhana_designs', JSON.stringify(designs));
+                localStorage.setItem('karkhana_machineRules', JSON.stringify(machineRules));
+                localStorage.setItem('karkhana_att', JSON.stringify(attendance));
+                localStorage.setItem('karkhana_upad', JSON.stringify(advanceData));
+                localStorage.setItem('karkhana_handover', JSON.stringify(handoverNotes));
+                localStorage.setItem('karkhana_maint', JSON.stringify(maintenanceLogs));
+                let lightPending = pendingEntries.map(p => p ? { ...p, photoThumb: '' } : p);
+                localStorage.setItem('karkhana_pending', JSON.stringify(lightPending));
+            } catch (e) {}
         }
 
         function clearSampleEntriesOnly() {
             if (!checkAdmin()) return;
-            if (!confirm("⚠️ Kya aap sabhi Test Entries (Attendance, Upad, Approvals, Handover & Maintenance) delete karna chahte hain?\n\n(Workers, Rules, Designs aur Passwords SAFE rahenge)")) return;
-            attendance = []; advanceData = []; pendingEntries = []; handoverNotes = []; maintenanceLogs = [];
-            saveAllLocal(); refreshAllData(); syncToSheet(true);
+            if (!confirm("⚠️ Kya aap sabhi Test Entries (Attendance, Upad, Approvals, Handover & Maintenance) delete karna chahte hain?\n\n(Workers, Rules, Designs SAFE rahenge)")) return;
+            attendance = []; advanceData = []; pendingEntries = []; handoverNotes = []; maintenanceLogs = []; attExtras = {};
+            saveAllLocal(); refreshAllData(); syncAllToFirebase(true);
             showToast("🧹 Saari Sample Entries Saaf Ho Gayi!");
         }
 
         function downloadBackupJSON() {
-            let payload = { appName: 'Mahi and Devansh co.', backupDate: new Date().toISOString(), adminPassword, managerPassword, ownerWa, alterRate: alterRule.rate, alterRule, paymentModes, machineNumbers, workerTypes, workers, lots, designs, machineRules, attendance, advanceData, pendingEntries, handoverNotes, maintenanceLogs };
+            let payload = { appName: 'Mahi and Devansh co.', backupDate: new Date().toISOString(), adminPassword, ownerWa, alterRate: alterRule.rate, alterRule, paymentModes, machineNumbers, workerTypes, workers, lots, designs, machineRules, attendance, advanceData, pendingEntries, handoverNotes, maintenanceLogs };
             let blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             let a = document.createElement('a'); a.href = URL.createObjectURL(blob);
             a.download = `MahiAndDevanshCo_Backup_${new Date().toISOString().slice(0, 10)}.json`;
@@ -1210,13 +1425,12 @@
         }
         function restoreBackupJSON(e) {
             let file = e.target.files[0]; if (!file) return;
-            if (!checkAdmin() || !confirm("Backup restore karne se current data replace ho jayega. Continue?")) { e.target.value = ''; return; }
+            if (!checkAdmin() || !confirm("Backup restore karne se current data replace ho jayega aur Firebase par sync ho jayega. Continue?")) { e.target.value = ''; return; }
             let reader = new FileReader();
             reader.onload = function(ev) {
                 try {
                     let d = JSON.parse(ev.target.result);
                     if (d.adminPassword !== undefined && d.adminPassword !== '') adminPassword = String(d.adminPassword).trim();
-                    if (d.managerPassword !== undefined && d.managerPassword !== '') managerPassword = String(d.managerPassword).trim();
                     if (d.ownerWa !== undefined) ownerWa = String(d.ownerWa);
                     if (d.alterRule) { alterRule = { ...alterRule, ...d.alterRule }; alterRate = parseFloat(alterRule.rate) || 120; }
                     else if (d.alterRate !== undefined) { alterRate = parseFloat(d.alterRate) || 120; alterRule.rate = alterRate; }
@@ -1232,56 +1446,12 @@
                     if (Array.isArray(d.pendingEntries)) pendingEntries = d.pendingEntries;
                     if (Array.isArray(d.handoverNotes)) handoverNotes = d.handoverNotes;
                     if (Array.isArray(d.maintenanceLogs)) maintenanceLogs = d.maintenanceLogs;
-                    migrateWorkersData(); saveAllLocal(); refreshDropdowns(); resetAttDesignRows(); renderMasterLists(); refreshAllData(); syncToSheet();
-                    showToast('✅ Backup Restored Successfully!');
+                    migrateWorkersData(); saveAllLocal(); refreshDropdowns(); resetAttDesignRows(); renderMasterLists(); refreshAllData(); syncAllToFirebase(true);
+                    showToast('✅ Backup Restored & Synced to Firebase!');
                 } catch(err) { alert('Galat Backup File!'); }
                 e.target.value = '';
             };
             reader.readAsText(file);
-        }
-
-        async function syncToSheet(showNotify = false) {
-            if (!isCloudConfigured()) { setSyncBadge('Local Only', 'text-gray-300'); if (showNotify) alert('Pehle Master Settings > Security & Sync mein URL paste karein!'); return; }
-            setSyncBadge('Saving...', 'text-yellow-300');
-            try {
-                let payload = { appName: 'Mahi and Devansh co.', ownerEmail: 'mahifashion0128@gmail.com', adminPassword: String(adminPassword), managerPassword: String(managerPassword), ownerWa, alterRate: alterRule.rate, alterRule, paymentModes, machineNumbers, workerTypes, workers, lots, designs, machineRules, attendance, advanceData, pendingEntries, handoverNotes, maintenanceLogs, updatedAt: new Date().toISOString() };
-                let res = await fetch(getScriptUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
-                let result = await res.json();
-                if (result.status === 'ok') { setSyncBadge('🟢 Synced', 'text-emerald-300'); if (showNotify) showToast('Sheet mein upload ho gaya!'); }
-                else throw new Error(result.message || 'Save failed');
-            } catch (err) { setSyncBadge('🔴 Sync Err', 'text-red-300'); if (showNotify) showToast('Sheet sync fail hua!'); }
-        }
-        async function syncFromSheet(showNotify = false) {
-            if (!isCloudConfigured()) { setSyncBadge('Set Link', 'text-gray-300'); if (showNotify) quickSetScriptUrl(); return; }
-            setSyncBadge('Syncing...', 'text-yellow-300');
-            try {
-                let res = await fetch(getScriptUrl() + '?t=' + Date.now());
-                let result = await res.json();
-                if (result.status === 'ok' && result.data) {
-                    let d = result.data;
-                    if (d.adminPassword !== undefined && d.adminPassword !== '') adminPassword = String(d.adminPassword).trim();
-                    if (d.managerPassword !== undefined && d.managerPassword !== '') managerPassword = String(d.managerPassword).trim();
-                    if (d.ownerWa !== undefined) ownerWa = String(d.ownerWa);
-                    if (d.alterRule) { alterRule = { ...alterRule, ...d.alterRule }; alterRate = parseFloat(alterRule.rate) || 120; }
-                    else if (d.alterRate !== undefined && !isNaN(parseFloat(d.alterRate))) { alterRate = parseFloat(d.alterRate); alterRule.rate = alterRate; }
-                    if (Array.isArray(d.paymentModes) && d.paymentModes.length) paymentModes = d.paymentModes;
-                    if (Array.isArray(d.machineNumbers) && d.machineNumbers.length) machineNumbers = d.machineNumbers;
-                    if (Array.isArray(d.workerTypes) && d.workerTypes.length) workerTypes = d.workerTypes;
-                    if (Array.isArray(d.workers)) workers = d.workers;
-                    if (Array.isArray(d.lots)) lots = d.lots;
-                    if (Array.isArray(d.designs)) designs = d.designs;
-                    if (Array.isArray(d.machineRules)) machineRules = d.machineRules;
-                    if (Array.isArray(d.attendance)) attendance = d.attendance;
-                    if (Array.isArray(d.advanceData)) advanceData = d.advanceData;
-                    if (Array.isArray(d.pendingEntries)) pendingEntries = d.pendingEntries;
-                    if (Array.isArray(d.handoverNotes)) handoverNotes = d.handoverNotes;
-                    if (Array.isArray(d.maintenanceLogs)) maintenanceLogs = d.maintenanceLogs;
-                    migrateWorkersData(); saveAllLocal(); refreshDropdowns(); resetAttDesignRows(); renderMasterLists(); refreshAllData();
-                    setSyncBadge('🟢 Synced', 'text-emerald-300'); if (showNotify) showToast('Latest data sync ho gaya!');
-                } else if (result.status === 'empty') {
-                    if (workers.length || attendance.length || advanceData.length) await syncToSheet(showNotify); else setSyncBadge('🟢 Ready', 'text-emerald-300');
-                }
-            } catch (err) { setSyncBadge('🔴 Offline', 'text-red-300'); if (showNotify) showToast('Sheet se connect nahi ho paya!'); }
         }
 
         // ====== 6-CARD NAVIGATION & SUB-TABS ======
@@ -1460,7 +1630,6 @@
             if (el) el.innerHTML = `<span>Designs: ${items.length}</span><span>Total Stitches/Hrs: ${totQ.toLocaleString('en-IN')}</span><span>Total Frames: ${totF}</span>`;
             let lp = document.getElementById('h_linked_design_preview');
             if (lp) { let linked = items.map(i => i.design).filter(d => d && d !== '-'); lp.innerHTML = `Linked Design No.: <span class="text-indigo-900 font-black">${linked.length ? linked.join(', ') : '-'}</span>`; }
-            // Typo Shield for Single Entry
             let tw = document.getElementById('h_typo_warn'), m = document.getElementById('h_machine')?.value || '', md = document.getElementById('h_mode')?.value || 'Normal';
             if (tw) {
                 if (totQ > 0 && !isAlterMachine(m, md) && (totQ < 50000 || totQ > 600000)) {
@@ -1529,8 +1698,7 @@
             if (!confirm(`${w.name} ko ₹${net.toFixed(0)} Final Pagar Paid mark karein?\nIsse ${getMonthName(selM)} ka hisab ₹0 (Clear) ho jayega.`)) return;
             let lastDay = selM + '-' + String(getDaysInMonth(selM)).padStart(2, '0');
             advanceData.push({ id: "U_PAID_" + Date.now(), date: lastDay, workerId: wId, amount: Math.round(net), note: `✅ Final Pagar Paid (${getMonthName(selM)})` });
-            localStorage.setItem('karkhana_upad', JSON.stringify(advanceData));
-            showToast(`✅ ${w.name} ka Pagar Paid Mark ho gaya!`); refreshAllData(); syncToSheet();
+            saveAllLocal(); showToast(`✅ ${w.name} ka Pagar Paid Mark ho gaya!`); refreshAllData(); syncAllToFirebase();
         }
         function shareWorkerWhatsApp(wId) {
             let selM = getSelMonth(), w = workers.find(x => x && x.id === wId); if (!w) return;
@@ -1635,7 +1803,7 @@
             if (rt.length && typeof rt[0] === 'string') workerTypes = rt.map(t => ({ id: "C_" + Math.random().toString(36).substr(2,9), name: t, hasProduction: (t === 'Machine Worker' || t === 'Alter'), prodMode: t === 'Alter' ? 'optional' : (t === 'Machine Worker' ? 'true' : 'false') }));
             else if (rt.length) workerTypes = rt;
             else workerTypes = [{ id: "C_1", name: 'Machine Worker', hasProduction: true, prodMode: 'true' }, { id: "C_2", name: 'Alter', hasProduction: true, prodMode: 'optional' }, { id: "C_3", name: 'Mending', hasProduction: false, prodMode: 'false' }, { id: "C_4", name: 'Designer', hasProduction: false, prodMode: 'false' }];
-            workers = getSafeData('karkhana_workers', [{ id: "W1", code: "W01", name: "Ramesh Bhai", mobile: "", type: "Machine Worker", fixSalary: 18000, rule: "30Days", isActive: true, salaryHistory: [{ effectiveMonth: '2020-01', updatedDate: '', salary: 18000 }] }]);
+            workers = getSafeData('karkhana_workers', []);
             lots = getSafeData('karkhana_lots', []);
             designs = getSafeData('karkhana_designs', []);
             machineRules = getSafeData('karkhana_machineRules', [{ id: 'MR1', name: 'Type 25', unitType: 'stitch', rateMode: 'single', min: 185000, rate: 1.75, rateSlabs: [] }]);
@@ -1652,8 +1820,6 @@
 
         function initApp() {
             loadDataSafely();
-            checkLoginStatus();
-            if (isCloudConfigured()) document.getElementById('sheet_url_input').value = getScriptUrl();
             if (document.getElementById('owner_wa_input')) document.getElementById('owner_wa_input').value = ownerWa;
             let today = new Date(), autoSh = getAutoShift();
             ['home_date', 'dash_filter_date', 'grid_date', 'h_date', 'u_date', 'bulk_att_date', 'bulk_upad_date', 'w_sal_date', 'ho_date', 'mt_date'].forEach(id => { let el = document.getElementById(id); if (el) el.valueAsDate = today; });
@@ -1665,10 +1831,8 @@
             refreshDropdowns(); resetAttDesignRows(); resetDesignPartRows(); renderMasterLists(); refreshAllData(); showWorkerSummary();
             document.getElementById('w_code').value = getNextWorkerCode();
             openView('v_home');
-            syncFromSheet(false);
         }
 
-        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && isCloudConfigured()) syncFromSheet(false); });
         function getSelMonth() { return document.getElementById('app_month').value; }
         function getMonthName(ymStr) { if (!ymStr) return ""; return new Date(ymStr + "-01").toLocaleString('en-IN', { month: 'long', year: 'numeric' }); }
         function getDaysInMonth(ymStr) { if (!ymStr) return 30; let p = ymStr.split('-'); return new Date(p[0], p[1], 0).getDate(); }
@@ -1749,13 +1913,13 @@
         function refreshDropdowns() {
             workers.sort((a, b) => getWorkerCode(a).localeCompare(getWorkerCode(b), undefined, { numeric: true, sensitivity: 'base' }));
             let activeW = getActiveWorkers(), activeHtml = activeW.map(w => `<option value="${w.id}">[${getWorkerCode(w)}] ${w.name} (${w.type})</option>`).join('');
-            ['h_worker1', 'h_worker2', 'h_extra_worker2', 'u_worker', 'wm_worker'].forEach(id => { let el = document.getElementById(id); if (el) el.innerHTML = activeHtml || '<option value="">No Active Worker</option>'; });
+            ['h_worker1', 'h_worker2', 'h_extra_worker2', 'u_worker', 'wm_worker'].forEach(id => { let el = document.getElementById(id); if (el) { let prev = el.value; el.innerHTML = activeHtml || '<option value="">No Active Worker</option>'; if (prev && Array.from(el.options).some(o => o.value === prev)) el.value = prev; } });
             let dws = document.getElementById('dash_filter_worker_sel'); if (dws) dws.innerHTML = `<option value="">-- Quick Pick Worker --</option>` + workers.map(w => `<option value="${getWorkerCode(w)}">[${getWorkerCode(w)}] ${w.name}${!isWorkerActive(w) ? ' (Inactive)' : ''}</option>`).join('');
             let cws = document.getElementById('chartWorkerSelect'); if (cws) cws.innerHTML = `<option value="ALL">Active Workers</option>` + activeW.map(w => `<option value="${w.id}">[${getWorkerCode(w)}] ${w.name}</option>`).join('');
             let hed = document.getElementById('h_extra_design'); if (hed) hed.innerHTML = `<option value="">Manual Entry</option>` + designs.map(d => d ? `<option value="${d.code}">${d.code} (${d.stitches || 0} St)</option>` : '').join('');
-            let mnHtml = getMachineNoOptionsHtml(false); ['h_machine_no', 'h_extra_machine_no', 'ho_machno', 'mt_machno', 'ea_machno'].forEach(id => { let el = document.getElementById(id); if (el) el.innerHTML = mnHtml || '<option value="-">Add M/C No</option>'; });
+            let mnHtml = getMachineNoOptionsHtml(false); ['h_machine_no', 'h_extra_machine_no', 'ho_machno', 'mt_machno', 'ea_machno'].forEach(id => { let el = document.getElementById(id); if (el) { let prev = el.value; el.innerHTML = mnHtml || '<option value="-">Add M/C No</option>'; if (prev && Array.from(el.options).some(o => o.value === prev)) el.value = prev; } });
             let wdm = document.getElementById('w_def_machno'); if (wdm) wdm.innerHTML = getMachineNoOptionsHtml(true);
-            let mHtml = getMachineOptionsHtml(); ['h_machine', 'h_extra_machine', 'ea_machine'].forEach(id => { let el = document.getElementById(id); if (el) el.innerHTML = mHtml; });
+            let mHtml = getMachineOptionsHtml(); ['h_machine', 'h_extra_machine', 'ea_machine'].forEach(id => { let el = document.getElementById(id); if (el) { let prev = el.value; el.innerHTML = mHtml; if (prev && Array.from(el.options).some(o => o.value === prev)) el.value = prev; } });
             let defTypeOpts = `<option value="">No Default Type</option>` + machineRules.map(m => m ? `<option value="${m.name}">${m.name}</option>` : '').join('');
             ['mn_default_type', 'mn_bulk_type'].forEach(id => { let el = document.getElementById(id); if (el) el.innerHTML = defTypeOpts; });
             let lotOpts = `<option value="">-- Running Lot (Optional) --</option>` + lots.filter(l => l && l.status !== 'Completed').map(l => `<option value="${l.lotNo}">${l.lotNo} (Des: ${l.designNo})</option>`).join('');
@@ -1837,8 +2001,7 @@
             let dStr = document.getElementById('grid_date')?.value || getSelectedWorkDate(), sh = document.getElementById('grid_shift')?.value || 'Day';
             if (attendance.some(a => a && a.workerId === wId && a.date === dStr && (a.shift || 'Day') === sh)) { showToast('Pehle se saved hai!'); return; }
             attendance.push({ id: 'A_' + Date.now(), workerId: wId, date: dStr, shift: sh, status, lotNo: '', mode: 'Normal', machineNo: '', machine: 'NONE', design: '-', designItems: [], frame: 0, qty: 0, customBonus: 0, note, finalBonus: 0, hasExtraMachine: false });
-            localStorage.setItem('karkhana_att', JSON.stringify(attendance));
-            showToast(`✅ ${status} Haziri Saved!`); refreshAllData(); syncToSheet();
+            saveAllLocal(); showToast(`✅ ${status} Haziri Saved!`); refreshAllData(); syncAllToFirebase();
         }
 
         // ====== DAILY PRODUCTION + PENDING HAZIRI + DAY VS NIGHT + WORKER SEARCH ======
@@ -1957,11 +2120,11 @@
         function saveHandoverNote(e) {
             e.preventDefault();
             handoverNotes.unshift({ id: 'HO_' + Date.now(), date: document.getElementById('ho_date').value, shift: document.getElementById('ho_shift').value, machineNo: document.getElementById('ho_machno').value, design: (document.getElementById('ho_design').value || '').trim() || '-', remFrames: parseFloat(document.getElementById('ho_rem').value) || 0, note: (document.getElementById('ho_note').value || '').trim() });
-            localStorage.setItem('karkhana_handover', JSON.stringify(handoverNotes));
+            saveAllLocal();
             document.getElementById('ho_note').value = ''; document.getElementById('ho_rem').value = '';
-            renderHandoverList(); showToast('Shift Handover Note Saved!'); syncToSheet();
+            renderHandoverList(); showToast('Shift Handover Note Saved!'); syncAllToFirebase();
         }
-        function deleteHandoverNote(id) { if (!confirm('Delete Handover Note?')) return; handoverNotes = handoverNotes.filter(x => x.id !== id); localStorage.setItem('karkhana_handover', JSON.stringify(handoverNotes)); renderHandoverList(); syncToSheet(); }
+        function deleteHandoverNote(id) { if (!confirm('Delete Handover Note?')) return; handoverNotes = handoverNotes.filter(x => x.id !== id); saveAllLocal(); renderHandoverList(); syncAllToFirebase(); }
         function renderHandoverList() {
             let el = document.getElementById('handover_list'); if (!el) return;
             if (!handoverNotes.length) { el.innerHTML = '<div class="p-5 text-center text-xs text-gray-400 bg-slate-50 rounded-xl border">Koi Shift Handover note nahi hai.</div>'; return; }
@@ -1970,16 +2133,16 @@
         function saveMaintenanceLog(e) {
             e.preventDefault();
             maintenanceLogs.unshift({ id: 'MT_' + Date.now(), date: document.getElementById('mt_date').value, machineNo: document.getElementById('mt_machno').value, hrs: parseFloat(document.getElementById('mt_hrs').value) || 0, cost: parseFloat(document.getElementById('mt_cost').value) || 0, status: document.getElementById('mt_status').value, mechanic: (document.getElementById('mt_mech').value || '').trim() || '-', reason: (document.getElementById('mt_reason').value || '').trim() });
-            localStorage.setItem('karkhana_maint', JSON.stringify(maintenanceLogs));
+            saveAllLocal();
             document.getElementById('mt_reason').value = ''; document.getElementById('mt_hrs').value = ''; document.getElementById('mt_cost').value = '0';
-            renderMaintenanceList(); renderDashboard(); renderOwnerMachineGrid(); showToast('Maintenance Log Saved!'); syncToSheet();
+            renderMaintenanceList(); renderDashboard(); renderOwnerMachineGrid(); showToast('Maintenance Log Saved!'); syncAllToFirebase();
         }
         function toggleMaintenanceStatus(id) {
             maintenanceLogs = maintenanceLogs.map(m => m.id === id ? { ...m, status: m.status === 'Stopped' ? 'Fixed' : 'Stopped' } : m);
-            localStorage.setItem('karkhana_maint', JSON.stringify(maintenanceLogs));
-            renderMaintenanceList(); renderDashboard(); renderOwnerMachineGrid(); syncToSheet();
+            saveAllLocal();
+            renderMaintenanceList(); renderDashboard(); renderOwnerMachineGrid(); syncAllToFirebase();
         }
-        function deleteMaintenanceLog(id) { if (!confirm('Delete Log?')) return; maintenanceLogs = maintenanceLogs.filter(x => x.id !== id); localStorage.setItem('karkhana_maint', JSON.stringify(maintenanceLogs)); renderMaintenanceList(); renderDashboard(); renderOwnerMachineGrid(); syncToSheet(); }
+        function deleteMaintenanceLog(id) { if (!confirm('Delete Log?')) return; maintenanceLogs = maintenanceLogs.filter(x => x.id !== id); saveAllLocal(); renderMaintenanceList(); renderDashboard(); renderOwnerMachineGrid(); syncAllToFirebase(); }
         function renderMaintenanceList() {
             let el = document.getElementById('maint_list'), sumEl = document.getElementById('maint_summary_bar'); if (!el) return;
             let selM = getSelMonth(), mLogs = maintenanceLogs.filter(m => m && m.date && m.date.startsWith(selM));
@@ -2112,7 +2275,7 @@
                     showToast("Saved + Extra 50-50 Partner Added!");
                 } else showToast("Saved!");
             }
-            localStorage.setItem('karkhana_att', JSON.stringify(attendance)); cancelEditAttendance(w1); refreshAllData(); showWorkerSummary(); syncToSheet();
+            saveAllLocal(); cancelEditAttendance(w1); refreshAllData(); showWorkerSummary(); syncAllToFirebase();
         }
 
         function triggerEditAttendance(id) {
@@ -2129,7 +2292,7 @@
             document.getElementById('h_btn_save').innerText = "Update Entry"; document.getElementById('h_btn_save').classList.replace('bg-indigo-600', 'bg-emerald-600'); document.getElementById('h_btn_cancel').classList.remove('hidden');
             checkAttDupWarning(); toggleMachineFields(); toggleWorker2(); toggleExtraMachineBox(); updateLiveBonusPreview(); window.scrollTo({ top: 0, behavior: 'smooth' });
         }
-        function deleteAttendance(id) { if (!checkAdmin() || !confirm("Delete Entry?")) return; let kw = document.getElementById('h_worker1').value; attendance = attendance.filter(a => a && a.id !== id); localStorage.setItem('karkhana_att', JSON.stringify(attendance)); if (document.getElementById('h_edit_id').value === id) cancelEditAttendance(kw); showToast("Deleted!"); refreshAllData(); syncToSheet(); }
+        function deleteAttendance(id) { if (!checkAdmin() || !confirm("Delete Entry?")) return; let kw = document.getElementById('h_worker1').value; attendance = attendance.filter(a => a && a.id !== id); saveAllLocal(); if (document.getElementById('h_edit_id').value === id) cancelEditAttendance(kw); showToast("Deleted!"); refreshAllData(); syncAllToFirebase(); }
         function cancelEditAttendance(keepWorkerId) { document.getElementById('h_edit_id').value = ''; document.getElementById('att_form').reset(); document.getElementById('h_date').valueAsDate = new Date(); document.getElementById('h_shift').value = getAutoShift(); document.getElementById('h_has_extra').checked = false; refreshDropdowns(); resetAttDesignRows(); if (keepWorkerId && Array.from(document.getElementById('h_worker1').options).some(o => o.value === keepWorkerId)) document.getElementById('h_worker1').value = keepWorkerId; document.getElementById('h_btn_save').innerText = "Save Entry"; document.getElementById('h_btn_save').classList.replace('bg-emerald-600', 'bg-indigo-600'); document.getElementById('h_btn_cancel').classList.add('hidden'); checkAttDupWarning(); toggleMachineFields(); toggleExtraMachineBox(); updateLiveBonusPreview(); }
 
         // ====== BULK ATTENDANCE (ALL ACTIVE WORKERS) ======
@@ -2203,8 +2366,8 @@
             });
             if (errs.length) { alert(errs.slice(0, 6).join('\n')); return; }
             if (!entries.length) { alert(skippedDup ? `${skippedDup} duplicate skip.` : "Kam se kam 1 worker select karein!"); return; }
-            attendance.push(...entries); localStorage.setItem('karkhana_att', JSON.stringify(attendance));
-            showToast(`✅ ${entries.length} Saved!`); renderBulkAttendanceTable(); refreshAllData(); syncToSheet();
+            attendance.push(...entries); saveAllLocal();
+            showToast(`✅ ${entries.length} Saved!`); renderBulkAttendanceTable(); refreshAllData(); syncAllToFirebase();
         }
 
         // ====== 1 WORKER FULL MONTH BULK ATTENDANCE ======
@@ -2314,17 +2477,17 @@
             });
             if (errs.length) { alert(errs.slice(0, 6).join('\n')); return; }
             if (!entries.length) { alert(skippedDup ? `${skippedDup} duplicate din skip.` : "Kam se kam 1 din select karein!"); return; }
-            attendance.push(...entries); localStorage.setItem('karkhana_att', JSON.stringify(attendance));
-            showToast(`✅ ${w.name} ke ${entries.length} Din Save Ho Gaye!`); renderWorkerMonthBulkTable(); refreshAllData(); syncToSheet();
+            attendance.push(...entries); saveAllLocal();
+            showToast(`✅ ${w.name} ke ${entries.length} Din Save Ho Gaye!`); renderWorkerMonthBulkTable(); refreshAllData(); syncAllToFirebase();
         }
 
         // ====== UPAD (ADVANCE) ======
         function renderBulkUpadTable() { document.getElementById('bulk_upad_body').innerHTML = getActiveWorkers().map(w => `<tr class="bulk-upad-row" data-wid="${w.id}"><td class="p-2.5 font-bold"><span class="text-indigo-600 text-xs">[${getWorkerCode(w)}]</span> ${w.name}</td><td class="p-2"><input type="number" min="0" class="bu-amt w-full border border-red-200 p-1.5 rounded-lg bg-red-50/50 font-bold text-red-700" placeholder="0" oninput="updateBulkUpadTotal()"></td><td class="p-2"><input type="text" class="bu-note w-full border p-1.5 rounded-lg text-xs" placeholder="Optional"></td></tr>`).join(''); updateBulkUpadTotal(); }
         function updateBulkUpadTotal() { let t = 0, c = 0; document.querySelectorAll('#bulk_upad_body .bu-amt').forEach(i => { let v = parseFloat(i.value) || 0; if (v > 0) { t += v; c++; } }); document.getElementById('bulk_upad_total_lbl').innerText = `₹${t.toFixed(0)} (${c})`; }
-        function saveBulkAdvance() { let date = document.getElementById('bulk_upad_date').value, defNote = (document.getElementById('bulk_upad_note').value || '').trim() || '-', ts = Date.now(), added = []; document.querySelectorAll('#bulk_upad_body .bulk-upad-row').forEach((tr, i) => { let amt = parseFloat(tr.querySelector('.bu-amt').value) || 0; if (amt > 0) added.push({ id: `U_${ts}_${i}`, date, workerId: tr.dataset.wid, amount: amt, note: (tr.querySelector('.bu-note').value || '').trim() || defNote }); }); if (!added.length) { alert("Amount dalein!"); return; } advanceData.push(...added); localStorage.setItem('karkhana_upad', JSON.stringify(advanceData)); showToast(`✅ ${added.length} Saved!`); renderBulkUpadTable(); refreshAllData(); syncToSheet(); }
-        function saveAdvance(e) { e.preventDefault(); let editId = document.getElementById('u_edit_id').value, date = document.getElementById('u_date').value, workerId = document.getElementById('u_worker').value, amount = parseFloat(document.getElementById('u_amount').value) || 0, note = document.getElementById('u_note').value || "-"; if (editId) advanceData = advanceData.map(u => u.id === editId ? { id: editId, date, workerId, amount, note } : u); else advanceData.push({ id: "U_" + Date.now(), date, workerId, amount, note }); localStorage.setItem('karkhana_upad', JSON.stringify(advanceData)); showToast("Advance Saved!"); cancelEditAdvance(); refreshAllData(); syncToSheet(); }
+        function saveBulkAdvance() { let date = document.getElementById('bulk_upad_date').value, defNote = (document.getElementById('bulk_upad_note').value || '').trim() || '-', ts = Date.now(), added = []; document.querySelectorAll('#bulk_upad_body .bulk-upad-row').forEach((tr, i) => { let amt = parseFloat(tr.querySelector('.bu-amt').value) || 0; if (amt > 0) added.push({ id: `U_${ts}_${i}`, date, workerId: tr.dataset.wid, amount: amt, note: (tr.querySelector('.bu-note').value || '').trim() || defNote }); }); if (!added.length) { alert("Amount dalein!"); return; } advanceData.push(...added); saveAllLocal(); showToast(`✅ ${added.length} Saved!`); renderBulkUpadTable(); refreshAllData(); syncAllToFirebase(); }
+        function saveAdvance(e) { e.preventDefault(); let editId = document.getElementById('u_edit_id').value, date = document.getElementById('u_date').value, workerId = document.getElementById('u_worker').value, amount = parseFloat(document.getElementById('u_amount').value) || 0, note = document.getElementById('u_note').value || "-"; if (editId) advanceData = advanceData.map(u => u.id === editId ? { id: editId, date, workerId, amount, note } : u); else advanceData.push({ id: "U_" + Date.now(), date, workerId, amount, note }); saveAllLocal(); showToast("Advance Saved!"); cancelEditAdvance(); refreshAllData(); syncAllToFirebase(); }
         function triggerEditAdvance(id) { if (!checkAdmin()) return; let u = advanceData.find(x => x.id === id); if (!u) return; openView('v_pagar', 'p_single'); document.getElementById('u_edit_id').value = u.id; document.getElementById('u_date').value = u.date; let ws = document.getElementById('u_worker'); if (!Array.from(ws.options).some(o => o.value === u.workerId)) { let wo = workers.find(x => x.id === u.workerId); if (wo) { let o = document.createElement('option'); o.value = wo.id; o.text = getWorkerLabel(wo); ws.appendChild(o); } } ws.value = u.workerId; document.getElementById('u_amount').value = u.amount; document.getElementById('u_note').value = u.note; document.getElementById('u_btn_save').innerText = "Update Advance"; document.getElementById('u_btn_cancel').classList.remove('hidden'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-        function deleteAdvance(id) { if (!checkAdmin() || !confirm("Delete Advance?")) return; advanceData = advanceData.filter(u => u.id !== id); localStorage.setItem('karkhana_upad', JSON.stringify(advanceData)); refreshAllData(); syncToSheet(); }
+        function deleteAdvance(id) { if (!checkAdmin() || !confirm("Delete Advance?")) return; advanceData = advanceData.filter(u => u.id !== id); saveAllLocal(); refreshAllData(); syncAllToFirebase(); }
         function cancelEditAdvance() { document.getElementById('u_edit_id').value = ''; document.getElementById('upad_form').reset(); document.getElementById('u_date').valueAsDate = new Date(); refreshDropdowns(); document.getElementById('u_btn_save').innerText = "Save Advance"; document.getElementById('u_btn_cancel').classList.add('hidden'); }
         function renderAdvanceStatement() { let selM = getSelMonth(), list = advanceData.filter(u => u && u.date && u.date.startsWith(selM)).sort((a,b) => new Date(b.date) - new Date(a.date)); document.getElementById('advanceStatementBody').innerHTML = !list.length ? '<tr><td colspan="5" class="p-4 text-center text-gray-400">No Advance entries.</td></tr>' : list.map(u => { let w = workers.find(x => x.id === u.workerId); return `<tr class="border-b"><td class="p-3">${u.date}</td><td class="p-3 font-semibold">${w?getWorkerLabel(w):'Unknown'}</td><td class="p-3 text-slate-600">${u.note}</td><td class="p-3 text-right font-bold text-red-600">₹${u.amount}</td><td class="p-3 text-center"><button type="button" onclick="triggerEditAdvance('${u.id}')" class="text-indigo-600 mr-3"><i class="fa-solid fa-pen"></i></button><button type="button" onclick="deleteAdvance('${u.id}')" class="text-red-500"><i class="fa-solid fa-trash"></i></button></td></tr>`; }).join(''); }
 
@@ -2339,7 +2502,7 @@
                 if (workers.some(w => w.name.toLowerCase() === name.toLowerCase() || getWorkerCode(w).toLowerCase() === code.toLowerCase())) { dup++; return; }
                 workers.push({ id: `W_${ts}_${i}`, code, name, mobile: '', type: defType, fixSalary: sal, rule: defRule, isActive: true, salaryHistory: [{ effectiveMonth: effM, updatedDate: td, salary: sal }] }); add++;
             });
-            if (add) { localStorage.setItem('karkhana_workers', JSON.stringify(workers)); document.getElementById('bw_text').value = ''; document.getElementById('w_code').value = getNextWorkerCode(); refreshDropdowns(); renderMasterLists(); refreshAllData(); syncToSheet(); }
+            if (add) { saveAllLocal(); document.getElementById('bw_text').value = ''; document.getElementById('w_code').value = getNextWorkerCode(); refreshDropdowns(); renderMasterLists(); refreshAllData(); syncAllToFirebase(); }
             alert(`Added: ${add}, Skipped Duplicate: ${dup}`);
         }
         function saveWorker(e) {
@@ -2360,35 +2523,35 @@
                 workers.push({ id: "W_" + Date.now(), code, name, mobile, type: document.getElementById('w_type').value, fixSalary: newSal, rule: document.getElementById('w_rule').value, defaultMachineNo: defMach, isActive, salaryHistory: [{ effectiveMonth: effM, updatedDate: updD, salary: newSal }] });
                 showToast("Worker Added!");
             }
-            localStorage.setItem('karkhana_workers', JSON.stringify(workers)); cancelEditWorker(); refreshDropdowns(); renderMasterLists(); refreshAllData(); syncToSheet();
+            saveAllLocal(); cancelEditWorker(); refreshDropdowns(); renderMasterLists(); refreshAllData(); syncAllToFirebase();
         }
-        function toggleWorkerActiveQuick(id) { if (!checkAdmin()) return; let w = workers.find(x => x.id === id); if (!w) return; w.isActive = !isWorkerActive(w); localStorage.setItem('karkhana_workers', JSON.stringify(workers)); showToast(`${w.name}: ${w.isActive ? '🟢 Active' : '🔴 Inactive'}`); refreshDropdowns(); renderMasterLists(); refreshAllData(); syncToSheet(); }
+        function toggleWorkerActiveQuick(id) { if (!checkAdmin()) return; let w = workers.find(x => x.id === id); if (!w) return; w.isActive = !isWorkerActive(w); saveAllLocal(); showToast(`${w.name}: ${w.isActive ? '🟢 Active' : '🔴 Inactive'}`); refreshDropdowns(); renderMasterLists(); refreshAllData(); syncAllToFirebase(); }
         function editWorker(id) { let w = workers.find(x => x.id === id); if (!w || !checkAdmin()) return; document.getElementById('w_edit_id').value = w.id; document.getElementById('w_code').value = getWorkerCode(w); document.getElementById('w_name').value = w.name; document.getElementById('w_mobile').value = w.mobile || ''; document.getElementById('w_active').value = isWorkerActive(w) ? 'true' : 'false'; document.getElementById('w_type').value = w.type; document.getElementById('w_salary').value = getWorkerSalaryForMonth(w, getSelMonth()); document.getElementById('w_sal_from').value = getSelMonth(); document.getElementById('w_sal_date').valueAsDate = new Date(); document.getElementById('w_rule').value = w.rule; if (document.getElementById('w_def_machno')) document.getElementById('w_def_machno').value = w.defaultMachineNo || ''; document.getElementById('w_form_title').innerText = "Update Worker / Pagar"; document.getElementById('w_btn_save').innerText = "Update Worker"; document.getElementById('w_btn_save').classList.replace('bg-indigo-600', 'bg-emerald-600'); document.getElementById('w_btn_cancel').classList.remove('hidden'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
         function cancelEditWorker() { document.getElementById('w_edit_id').value = ''; document.getElementById('w_form').reset(); document.getElementById('w_code').value = getNextWorkerCode(); document.getElementById('w_active').value = 'true'; document.getElementById('w_sal_from').value = getSelMonth(); document.getElementById('w_sal_date').valueAsDate = new Date(); document.getElementById('w_form_title').innerText = "Add / Update Worker"; document.getElementById('w_btn_save').innerText = "Save Worker"; document.getElementById('w_btn_save').classList.replace('bg-emerald-600', 'bg-indigo-600'); document.getElementById('w_btn_cancel').classList.add('hidden'); }
-        function deleteWorker(id) { if (!checkAdmin() || !confirm("Delete Worker?")) return; workers = workers.filter(w => w.id !== id); localStorage.setItem('karkhana_workers', JSON.stringify(workers)); refreshDropdowns(); renderMasterLists(); refreshAllData(); syncToSheet(); }
+        function deleteWorker(id) { if (!checkAdmin() || !confirm("Delete Worker?")) return; workers = workers.filter(w => w.id !== id); saveAllLocal(); refreshDropdowns(); renderMasterLists(); refreshAllData(); syncAllToFirebase(); }
         function filterMasterWorkers(q) { q = (q || '').toLowerCase(); document.querySelectorAll('#workerList .m-worker-row').forEach(el => el.style.display = (el.dataset.key || '').includes(q) ? '' : 'none'); }
 
-        function saveMachineNumber(e) { e.preventDefault(); let id = document.getElementById('mn_edit_id').value, no = document.getElementById('mn_no').value.trim(), defaultType = document.getElementById('mn_default_type').value || ''; if (!no) return; if (machineNumbers.some(m => m.id !== id && m.no.toLowerCase() === no.toLowerCase())) { alert("Already exists!"); return; } let p = { id: id || 'MN_' + Date.now(), no, defaultType }; machineNumbers = id ? machineNumbers.map(m => m.id === id ? p : m) : [...machineNumbers, p]; localStorage.setItem('karkhana_machineNumbers', JSON.stringify(machineNumbers)); cancelEditMachineNumber(); refreshDropdowns(); renderMasterLists(); renderOwnerMachineGrid(); syncToSheet(); }
+        function saveMachineNumber(e) { e.preventDefault(); let id = document.getElementById('mn_edit_id').value, no = document.getElementById('mn_no').value.trim(), defaultType = document.getElementById('mn_default_type').value || ''; if (!no) return; if (machineNumbers.some(m => m.id !== id && m.no.toLowerCase() === no.toLowerCase())) { alert("Already exists!"); return; } let p = { id: id || 'MN_' + Date.now(), no, defaultType }; machineNumbers = id ? machineNumbers.map(m => m.id === id ? p : m) : [...machineNumbers, p]; saveAllLocal(); cancelEditMachineNumber(); refreshDropdowns(); renderMasterLists(); renderOwnerMachineGrid(); syncAllToFirebase(); }
         function editMachineNumber(id) { let m = machineNumbers.find(x => x.id === id); if (!m || !checkAdmin()) return; document.getElementById('mn_edit_id').value = m.id; document.getElementById('mn_no').value = m.no; document.getElementById('mn_default_type').value = m.defaultType || ''; document.getElementById('mn_btn_cancel').classList.remove('hidden'); }
         function cancelEditMachineNumber() { document.getElementById('mn_edit_id').value = ''; document.getElementById('mn_form').reset(); document.getElementById('mn_btn_cancel').classList.add('hidden'); }
-        function deleteMachineNumber(id) { if (!checkAdmin() || !confirm("Delete?")) return; machineNumbers = machineNumbers.filter(m => m.id !== id); localStorage.setItem('karkhana_machineNumbers', JSON.stringify(machineNumbers)); refreshDropdowns(); renderMasterLists(); renderOwnerMachineGrid(); syncToSheet(); }
-        function generateMachineNumbers() { let p = document.getElementById('mn_prefix').value || '', s = parseInt(document.getElementById('mn_start').value, 10), e = parseInt(document.getElementById('mn_end').value, 10), dt = document.getElementById('mn_bulk_type').value || '', add = 0; for (let i = s; i <= e; i++) { let no = p + i; if (!machineNumbers.some(m => m.no.toLowerCase() === no.toLowerCase())) { machineNumbers.push({ id: `MN_${Date.now()}_${i}`, no, defaultType: dt }); add++; } } if (add) { localStorage.setItem('karkhana_machineNumbers', JSON.stringify(machineNumbers)); refreshDropdowns(); renderMasterLists(); renderOwnerMachineGrid(); syncToSheet(); showToast(`✅ ${add} Added!`); } }
+        function deleteMachineNumber(id) { if (!checkAdmin() || !confirm("Delete?")) return; machineNumbers = machineNumbers.filter(m => m.id !== id); saveAllLocal(); refreshDropdowns(); renderMasterLists(); renderOwnerMachineGrid(); syncAllToFirebase(); }
+        function generateMachineNumbers() { let p = document.getElementById('mn_prefix').value || '', s = parseInt(document.getElementById('mn_start').value, 10), e = parseInt(document.getElementById('mn_end').value, 10), dt = document.getElementById('mn_bulk_type').value || '', add = 0; for (let i = s; i <= e; i++) { let no = p + i; if (!machineNumbers.some(m => m.no.toLowerCase() === no.toLowerCase())) { machineNumbers.push({ id: `MN_${Date.now()}_${i}`, no, defaultType: dt }); add++; } } if (add) { saveAllLocal(); refreshDropdowns(); renderMasterLists(); renderOwnerMachineGrid(); syncAllToFirebase(); showToast(`✅ ${add} Added!`); } }
 
         function saveWorkerType(e) {
             e.preventDefault(); let id = document.getElementById('c_edit_id').value, n = document.getElementById('c_name').value.trim(), pm = document.getElementById('c_hasProd').value, h = (pm === 'true' || pm === 'optional'); if (!n) return;
-            if (id) { let oldName = workerTypes.find(t => t && t.id === id)?.name || ''; workerTypes = workerTypes.map(t => t.id === id ? { id, name: n, hasProduction: h, prodMode: pm } : t); if (oldName && oldName !== n) { workers.forEach(w => { if (w && w.type === oldName) w.type = n; }); localStorage.setItem('karkhana_workers', JSON.stringify(workers)); } showToast("Category Updated!"); }
+            if (id) { let oldName = workerTypes.find(t => t && t.id === id)?.name || ''; workerTypes = workerTypes.map(t => t.id === id ? { id, name: n, hasProduction: h, prodMode: pm } : t); if (oldName && oldName !== n) workers.forEach(w => { if (w && w.type === oldName) w.type = n; }); showToast("Category Updated!"); }
             else { workerTypes.push({ id: "C_" + Date.now(), name: n, hasProduction: h, prodMode: pm }); showToast("Category Added!"); }
-            localStorage.setItem('karkhana_workerTypes', JSON.stringify(workerTypes)); cancelEditCategory(); refreshDropdowns(); renderMasterLists(); refreshAllData(); syncToSheet();
+            saveAllLocal(); cancelEditCategory(); refreshDropdowns(); renderMasterLists(); refreshAllData(); syncAllToFirebase();
         }
         function editWorkerType(id) { let t = workerTypes.find(x => x.id === id); if (!t || !checkAdmin()) return; document.getElementById('c_edit_id').value = t.id; document.getElementById('c_name').value = t.name; document.getElementById('c_hasProd').value = getWorkerProdMode({ type: t.name }); document.getElementById('c_btn_cancel').classList.remove('hidden'); }
         function cancelEditCategory() { document.getElementById('c_edit_id').value = ''; document.getElementById('c_form').reset(); document.getElementById('c_btn_cancel').classList.add('hidden'); }
-        function deleteWorkerType(id) { if (!checkAdmin() || !confirm("Delete?")) return; workerTypes = workerTypes.filter(t => t.id !== id); localStorage.setItem('karkhana_workerTypes', JSON.stringify(workerTypes)); refreshDropdowns(); renderMasterLists(); syncToSheet(); }
+        function deleteWorkerType(id) { if (!checkAdmin() || !confirm("Delete?")) return; workerTypes = workerTypes.filter(t => t.id !== id); saveAllLocal(); refreshDropdowns(); renderMasterLists(); syncAllToFirebase(); }
 
         function onLotMasterModeChange() { let m = document.getElementById('lot_mode')?.value || 'parts', inp = document.getElementById('lot_parts'); if (inp) inp.value = (m === 'allover') ? 'ALL OVER' : 'C, P, K, B'; }
-        function saveLot(e) { e.preventDefault(); let id = document.getElementById('lot_edit_id').value, lotNo = document.getElementById('lot_no').value.trim(), designNo = document.getElementById('lot_design').value.trim(), mode = document.getElementById('lot_mode').value, status = document.getElementById('lot_status').value, parts = (document.getElementById('lot_parts').value || '').trim() || (mode === 'allover' ? 'ALL OVER' : 'C, P, K, B'), targetFrames = parseFloat(document.getElementById('lot_target_fr').value) || 0; if (!lotNo || !designNo) return; if (lots.some(l => l.id !== id && l.lotNo.toLowerCase() === lotNo.toLowerCase())) { alert(`Lot "${lotNo}" already exists!`); return; } let obj = { id: id || 'LOT_' + Date.now(), lotNo, designNo, mode, parts, status, targetFrames }; lots = id ? lots.map(l => l.id === id ? obj : l) : [obj, ...lots]; localStorage.setItem('karkhana_lots', JSON.stringify(lots)); cancelEditLot(); refreshDropdowns(); renderMasterLists(); syncToSheet(); showToast(`✅ Lot ${lotNo} Saved!`); }
+        function saveLot(e) { e.preventDefault(); let id = document.getElementById('lot_edit_id').value, lotNo = document.getElementById('lot_no').value.trim(), designNo = document.getElementById('lot_design').value.trim(), mode = document.getElementById('lot_mode').value, status = document.getElementById('lot_status').value, parts = (document.getElementById('lot_parts').value || '').trim() || (mode === 'allover' ? 'ALL OVER' : 'C, P, K, B'), targetFrames = parseFloat(document.getElementById('lot_target_fr').value) || 0; if (!lotNo || !designNo) return; if (lots.some(l => l.id !== id && l.lotNo.toLowerCase() === lotNo.toLowerCase())) { alert(`Lot "${lotNo}" already exists!`); return; } let obj = { id: id || 'LOT_' + Date.now(), lotNo, designNo, mode, parts, status, targetFrames }; lots = id ? lots.map(l => l.id === id ? obj : l) : [obj, ...lots]; saveAllLocal(); cancelEditLot(); refreshDropdowns(); renderMasterLists(); syncAllToFirebase(); showToast(`✅ Lot ${lotNo} Saved!`); }
         function editLot(id) { let l = lots.find(x => x.id === id); if (!l || !checkAdmin()) return; document.getElementById('lot_edit_id').value = l.id; document.getElementById('lot_no').value = l.lotNo; document.getElementById('lot_design').value = l.designNo; document.getElementById('lot_mode').value = l.mode || 'parts'; document.getElementById('lot_status').value = l.status || 'Running'; document.getElementById('lot_parts').value = l.parts || ''; document.getElementById('lot_target_fr').value = l.targetFrames || ''; document.getElementById('lot_btn_cancel').classList.remove('hidden'); renderLotTrackerByLotNo(l.lotNo); window.scrollTo({ top: 0, behavior: 'smooth' }); }
         function cancelEditLot() { document.getElementById('lot_edit_id').value = ''; document.getElementById('lot_form').reset(); document.getElementById('lot_parts').value = 'C, P, K, B'; document.getElementById('lot_btn_cancel').classList.add('hidden'); }
-        function deleteLot(id) { if (!checkAdmin() || !confirm('Delete Lot?')) return; lots = lots.filter(l => l.id !== id); localStorage.setItem('karkhana_lots', JSON.stringify(lots)); refreshDropdowns(); renderMasterLists(); syncToSheet(); }
+        function deleteLot(id) { if (!checkAdmin() || !confirm('Delete Lot?')) return; lots = lots.filter(l => l.id !== id); saveAllLocal(); refreshDropdowns(); renderMasterLists(); syncAllToFirebase(); }
         function filterMasterLots(q) { q = (q || '').toLowerCase(); document.querySelectorAll('#lotList .m-lot-row').forEach(el => el.style.display = (el.dataset.key || '').includes(q) ? '' : 'none'); }
         function renderLotTrackerByLotNo(lotNo) {
             let box = document.getElementById('lot_live_box'); if (!box) return;
@@ -2423,22 +2586,22 @@
         function previewGeneratedDesignCodes() { let el = document.getElementById('d_code_preview'), base = (document.getElementById('d_code')?.value || '').trim(); if (!el) return; let codes = []; document.querySelectorAll('#d_parts_container .d-part-row').forEach(r => { let p = (r.querySelector('.dp-name')?.value || '').trim(); codes.push(buildDesignNumber(base || 'DES', p || 'PLAIN')); }); el.innerHTML = `Design Codes: <span class="text-emerald-700 font-black">${codes.length ? codes.join(', ') : '-'}</span>`; }
         function addDesignPartRow(partVal = '', stitchVal = '') { let cont = document.getElementById('d_parts_container'); if (!cont) return; let idx = cont.children.length, row = document.createElement('div'); row.className = 'd-part-row grid grid-cols-12 gap-2 items-center'; row.innerHTML = `<input type="text" value="${partVal}" placeholder="Part (C/P/K/B)" oninput="previewGeneratedDesignCodes()" class="dp-name col-span-5 border border-emerald-300 p-2 rounded-lg bg-white text-sm font-bold"><input type="number" value="${stitchVal}" placeholder="Stitches" class="dp-stitch col-span-6 border border-emerald-300 p-2 rounded-lg bg-white text-sm font-bold"><div class="col-span-1 text-center">${idx === 0 ? '<span class="text-[10px] text-gray-400">1</span>' : '<button type="button" onclick="this.closest(\'.d-part-row\').remove(); previewGeneratedDesignCodes();" class="text-red-500 font-bold"><i class="fa-solid fa-trash"></i></button>'}</div>`; cont.appendChild(row); previewGeneratedDesignCodes(); }
         function resetDesignPartRows(items = null) { let cont = document.getElementById('d_parts_container'); if (!cont) return; cont.innerHTML = ''; if (Array.isArray(items) && items.length) items.forEach(it => addDesignPartRow(it.part, it.stitch)); else { addDesignPartRow('C', ''); addDesignPartRow('P', ''); addDesignPartRow('K', ''); addDesignPartRow('B', ''); } previewGeneratedDesignCodes(); }
-        function saveDesign(e) { e.preventDefault(); let id = document.getElementById('d_edit_id').value, g = k => parseFloat(document.getElementById(k).value) || 0, baseCode = document.getElementById('d_code').value.trim(), lotMode = document.getElementById('d_lot_mode')?.value || 'parts', commonRules = { lotMode, fixBonus: g('d_fixBonus'), sLim1: g('s_lim1'), sBon1: g('s_bon1'), sLim2: g('s_lim2'), sBon2: g('s_bon2'), sLim3: g('s_lim3'), sBon3: g('s_bon3'), fLim1: g('f_lim1'), fBon1: g('f_bon1'), fLim2: g('f_lim2'), fBon2: g('f_bon2'), fLim3: g('f_lim3'), fBon3: g('f_bon3') }, rows = []; document.querySelectorAll('#d_parts_container .d-part-row').forEach(r => { let pName = (r.querySelector('.dp-name').value || '').trim().replace(/^-+/, ''); if (lotMode === 'allover' && !pName) pName = 'ALL OVER'; let st = parseFloat(r.querySelector('.dp-stitch').value) || 0; if (st > 0) rows.push({ pName, st }); }); if (!rows.length) { alert("Stitches dalein!"); return; } if (id) { let first = rows[0], fullCode = buildDesignNumber(baseCode, first.pName); designs = designs.map(d => d.id === id ? { id, code: fullCode, subPart: first.pName || 'Plain', stitches: first.st, ...commonRules } : d); showToast("Design Updated!"); } else { let ts = Date.now(), toAdd = rows.map((r, i) => ({ id: `D_${ts}_${i}`, code: buildDesignNumber(baseCode, r.pName), subPart: r.pName || 'Plain', stitches: r.st, ...commonRules })); designs.push(...toAdd); showToast(`✅ ${toAdd.length} Design Saved!`); } localStorage.setItem('karkhana_designs', JSON.stringify(designs)); cancelEditDesign(); refreshDropdowns(); resetAttDesignRows(); renderMasterLists(); syncToSheet(); }
+        function saveDesign(e) { e.preventDefault(); let id = document.getElementById('d_edit_id').value, g = k => parseFloat(document.getElementById(k).value) || 0, baseCode = document.getElementById('d_code').value.trim(), lotMode = document.getElementById('d_lot_mode')?.value || 'parts', commonRules = { lotMode, fixBonus: g('d_fixBonus'), sLim1: g('s_lim1'), sBon1: g('s_bon1'), sLim2: g('s_lim2'), sBon2: g('s_bon2'), sLim3: g('s_lim3'), sBon3: g('s_bon3'), fLim1: g('f_lim1'), fBon1: g('f_bon1'), fLim2: g('f_lim2'), fBon2: g('f_bon2'), fLim3: g('f_lim3'), fBon3: g('f_bon3') }, rows = []; document.querySelectorAll('#d_parts_container .d-part-row').forEach(r => { let pName = (r.querySelector('.dp-name').value || '').trim().replace(/^-+/, ''); if (lotMode === 'allover' && !pName) pName = 'ALL OVER'; let st = parseFloat(r.querySelector('.dp-stitch').value) || 0; if (st > 0) rows.push({ pName, st }); }); if (!rows.length) { alert("Stitches dalein!"); return; } if (id) { let first = rows[0], fullCode = buildDesignNumber(baseCode, first.pName); designs = designs.map(d => d.id === id ? { id, code: fullCode, subPart: first.pName || 'Plain', stitches: first.st, ...commonRules } : d); showToast("Design Updated!"); } else { let ts = Date.now(), toAdd = rows.map((r, i) => ({ id: `D_${ts}_${i}`, code: buildDesignNumber(baseCode, r.pName), subPart: r.pName || 'Plain', stitches: r.st, ...commonRules })); designs.push(...toAdd); showToast(`✅ ${toAdd.length} Design Saved!`); } saveAllLocal(); cancelEditDesign(); refreshDropdowns(); resetAttDesignRows(); renderMasterLists(); syncAllToFirebase(); }
         function editDesign(id) { let d = designs.find(x => x.id === id); if (!d || !checkAdmin()) return; document.getElementById('d_edit_id').value = d.id; document.getElementById('d_code').value = getBaseDesignCode(d.code); let idx = (d.code || '').indexOf('-'), partVal = d.subPart || (idx > 0 ? d.code.substring(idx + 1) : ''), mode = d.lotMode || (String(partVal).toUpperCase() === 'ALL OVER' ? 'allover' : 'parts'); if (document.getElementById('d_lot_mode')) document.getElementById('d_lot_mode').value = mode; resetDesignPartRows([{ part: partVal, stitch: d.stitches }]); document.getElementById('d_fixBonus').value = d.fixBonus || ''; const map = { s_lim1:'sLim1', s_bon1:'sBon1', s_lim2:'sLim2', s_bon2:'sBon2', s_lim3:'sLim3', s_bon3:'sBon3', f_lim1:'fLim1', f_bon1:'fBon1', f_lim2:'fLim2', f_bon2:'fBon2', f_lim3:'fLim3', f_bon3:'fBon3' }; Object.keys(map).forEach(k => document.getElementById(k).value = d[map[k]] || ''); document.getElementById('d_btn_cancel').classList.remove('hidden'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
         function cancelEditDesign() { document.getElementById('d_edit_id').value = ''; document.getElementById('d_form').reset(); if (document.getElementById('d_lot_mode')) document.getElementById('d_lot_mode').value = 'parts'; resetDesignPartRows(); document.getElementById('d_btn_cancel').classList.add('hidden'); }
-        function deleteDesign(id) { if (!checkAdmin() || !confirm("Delete?")) return; designs = designs.filter(d => d.id !== id); localStorage.setItem('karkhana_designs', JSON.stringify(designs)); refreshDropdowns(); resetAttDesignRows(); renderMasterLists(); syncToSheet(); }
+        function deleteDesign(id) { if (!checkAdmin() || !confirm("Delete?")) return; designs = designs.filter(d => d.id !== id); saveAllLocal(); refreshDropdowns(); resetAttDesignRows(); renderMasterLists(); syncAllToFirebase(); }
         function filterMasterDesigns(q) { q = (q || '').toLowerCase(); document.querySelectorAll('#designList .m-design-row').forEach(el => el.style.display = (el.dataset.key || '').includes(q) ? '' : 'none'); }
 
         function onMachineUnitTypeChange() { let isAlt = document.getElementById('m_unitType')?.value === 'alter', mMin = document.getElementById('m_min'), mRate = document.getElementById('m_rate'), st = document.getElementById('m_slab_title'); if (mMin) mMin.placeholder = isAlt ? 'Min Free Hours (0)' : 'Min Target Stitches'; if (mRate) mRate.placeholder = isAlt ? 'Rate / Hour (₹)' : 'Rate / 1000 (₹)'; if (st) st.innerText = isAlt ? 'Alter Hourly Rate Layers (Per Hour)' : 'Stitch Rate Layers (Per 1000 Stitches)'; }
-        function saveMachineRule(e) { e.preventDefault(); let id = document.getElementById('m_edit_id').value, g = k => parseFloat(document.getElementById(k).value) || 0, unitType = document.getElementById('m_unitType')?.value || 'stitch', rm = document.getElementById('m_rateMode').value, slabs = rm === 'slabs' ? readRateSlabsFromForm() : []; if (rm === 'slabs' && !slabs.length) { alert("Add at least 1 slab!"); return; } let p = { id: id || "MR_" + Date.now(), name: document.getElementById('m_name').value.trim(), unitType, fixSal: g('m_fixSal'), rateMode: rm, min: rm === 'slabs' ? slabs[0].from : g('m_min'), rate: rm === 'slabs' ? slabs[0].rate : g('m_rate'), rateSlabs: slabs, mLim1: g('m_lim1'), mBon1: g('m_bon1'), mLim2: g('m_lim2'), mBon2: g('m_bon2'), mLim3: g('m_lim3'), mBon3: g('m_bon3') }; machineRules = id ? machineRules.map(m => m.id === id ? p : m) : [...machineRules, p]; localStorage.setItem('karkhana_machineRules', JSON.stringify(machineRules)); cancelEditMachineRule(); refreshDropdowns(); renderMasterLists(); syncToSheet(); showToast("Rule Saved!"); }
+        function saveMachineRule(e) { e.preventDefault(); let id = document.getElementById('m_edit_id').value, g = k => parseFloat(document.getElementById(k).value) || 0, unitType = document.getElementById('m_unitType')?.value || 'stitch', rm = document.getElementById('m_rateMode').value, slabs = rm === 'slabs' ? readRateSlabsFromForm() : []; if (rm === 'slabs' && !slabs.length) { alert("Add at least 1 slab!"); return; } let p = { id: id || "MR_" + Date.now(), name: document.getElementById('m_name').value.trim(), unitType, fixSal: g('m_fixSal'), rateMode: rm, min: rm === 'slabs' ? slabs[0].from : g('m_min'), rate: rm === 'slabs' ? slabs[0].rate : g('m_rate'), rateSlabs: slabs, mLim1: g('m_lim1'), mBon1: g('m_bon1'), mLim2: g('m_lim2'), mBon2: g('m_bon2'), mLim3: g('m_lim3'), mBon3: g('m_bon3') }; machineRules = id ? machineRules.map(m => m.id === id ? p : m) : [...machineRules, p]; saveAllLocal(); cancelEditMachineRule(); refreshDropdowns(); renderMasterLists(); syncAllToFirebase(); showToast("Rule Saved!"); }
         function editMachineRule(id) { let m = machineRules.find(x => x.id === id); if (!m || !checkAdmin()) return; document.getElementById('m_edit_id').value = m.id; document.getElementById('m_name').value = m.name; if (document.getElementById('m_unitType')) document.getElementById('m_unitType').value = m.unitType || 'stitch'; onMachineUnitTypeChange(); document.getElementById('m_fixSal').value = m.fixSal || ''; document.getElementById('m_min').value = m.min ?? ''; document.getElementById('m_rate').value = m.rate ?? ''; const lm = { m_lim1:'mLim1', m_bon1:'mBon1', m_lim2:'mLim2', m_bon2:'mBon2', m_lim3:'mLim3', m_bon3:'mBon3' }; Object.keys(lm).forEach(k => document.getElementById(k).value = m[lm[k]] || ''); let mode = (m.rateMode === 'slabs' && m.rateSlabs?.length) ? 'slabs' : 'single'; document.getElementById('m_rateMode').value = mode; document.getElementById('m_rate_slabs_container').innerHTML = ''; if (mode === 'slabs') m.rateSlabs.forEach(s => addRateSlabRow(s.from, s.to === null ? '' : s.to, s.rate)); toggleMachineRateMode(); document.getElementById('m_btn_cancel').classList.remove('hidden'); }
         function cancelEditMachineRule() { document.getElementById('m_edit_id').value = ''; document.getElementById('m_form').reset(); if (document.getElementById('m_unitType')) document.getElementById('m_unitType').value = 'stitch'; onMachineUnitTypeChange(); document.getElementById('m_rateMode').value = 'single'; document.getElementById('m_rate_slabs_container').innerHTML = ''; toggleMachineRateMode(); document.getElementById('m_btn_cancel').classList.add('hidden'); }
-        function deleteRule(id) { if (!checkAdmin() || !confirm("Delete?")) return; machineRules = machineRules.filter(r => r.id !== id); localStorage.setItem('karkhana_machineRules', JSON.stringify(machineRules)); refreshDropdowns(); renderMasterLists(); syncToSheet(); }
+        function deleteRule(id) { if (!checkAdmin() || !confirm("Delete?")) return; machineRules = machineRules.filter(r => r.id !== id); saveAllLocal(); refreshDropdowns(); renderMasterLists(); syncAllToFirebase(); }
 
-        function savePaymentMode(e) { e.preventDefault(); let id = document.getElementById('pm_edit_id').value, name = document.getElementById('pm_name').value.trim(); if (!name) return; let p = { id: id || "PM_" + Date.now(), name, dayMult: parseFloat(document.getElementById('pm_dayMult').value), bonusType: document.getElementById('pm_bonusType').value, bonusMult: parseFloat(document.getElementById('pm_bonusMult').value), flatBonus: parseFloat(document.getElementById('pm_flatBonus').value) || 0, isShared: document.getElementById('pm_isShared').checked }; paymentModes = id ? paymentModes.map(x => x.id === id ? p : x) : [...paymentModes, p]; localStorage.setItem('karkhana_paymentModes', JSON.stringify(paymentModes)); cancelEditPaymentMode(); refreshDropdowns(); renderMasterLists(); refreshAllData(); syncToSheet(); }
+        function savePaymentMode(e) { e.preventDefault(); let id = document.getElementById('pm_edit_id').value, name = document.getElementById('pm_name').value.trim(); if (!name) return; let p = { id: id || "PM_" + Date.now(), name, dayMult: parseFloat(document.getElementById('pm_dayMult').value), bonusType: document.getElementById('pm_bonusType').value, bonusMult: parseFloat(document.getElementById('pm_bonusMult').value), flatBonus: parseFloat(document.getElementById('pm_flatBonus').value) || 0, isShared: document.getElementById('pm_isShared').checked }; paymentModes = id ? paymentModes.map(x => x.id === id ? p : x) : [...paymentModes, p]; saveAllLocal(); cancelEditPaymentMode(); refreshDropdowns(); renderMasterLists(); refreshAllData(); syncAllToFirebase(); }
         function editPaymentMode(id) { let pm = paymentModes.find(x => x.id === id); if (!pm || !checkAdmin()) return; document.getElementById('pm_edit_id').value = pm.id; document.getElementById('pm_name').value = pm.name; document.getElementById('pm_dayMult').value = String(pm.dayMult ?? 1); document.getElementById('pm_bonusType').value = pm.bonusType || 'stitch'; document.getElementById('pm_bonusMult').value = String(pm.bonusMult ?? 1); document.getElementById('pm_flatBonus').value = pm.flatBonus || 0; document.getElementById('pm_isShared').checked = !!pm.isShared; document.getElementById('pm_btn_cancel').classList.remove('hidden'); }
         function cancelEditPaymentMode() { document.getElementById('pm_edit_id').value = ''; document.getElementById('pm_form').reset(); document.getElementById('pm_flatBonus').value = 0; document.getElementById('pm_btn_cancel').classList.add('hidden'); }
-        function deletePaymentMode(id) { if (paymentModes.length <= 1 || !checkAdmin() || !confirm("Delete?")) return; paymentModes = paymentModes.filter(p => p.id !== id); localStorage.setItem('karkhana_paymentModes', JSON.stringify(paymentModes)); refreshDropdowns(); renderMasterLists(); syncToSheet(); }
+        function deletePaymentMode(id) { if (paymentModes.length <= 1 || !checkAdmin() || !confirm("Delete?")) return; paymentModes = paymentModes.filter(p => p.id !== id); saveAllLocal(); refreshDropdowns(); renderMasterLists(); syncAllToFirebase(); }
 
         function renderMasterLists() {
             document.getElementById('paymentModeList').innerHTML = paymentModes.map(pm => `<div class="p-3 border-b flex justify-between items-center"><div><b>${pm.name}</b><div class="text-xs text-gray-500">Base: ${pm.dayMult}x | ${pm.bonusType} (${(pm.bonusMult??1)*100}%)${pm.isShared?' | 50-50 Shared':''}</div></div><div><button type="button" onclick="editPaymentMode('${pm.id}')" class="text-blue-600 mr-4"><i class="fa-solid fa-pen"></i></button><button type="button" onclick="deletePaymentMode('${pm.id}')" class="text-red-500"><i class="fa-solid fa-trash"></i></button></div></div>`).join('');
@@ -2525,7 +2688,6 @@
                 statsEl.innerHTML = `<span class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-black shadow-sm"><i class="fa-solid fa-users mr-1"></i> Total Active Workers: ${activeList.length}</span>` + catBadges;
             }
 
-            // Home Banner KPIs & Card Badges
             let dayAtt = attendance.filter(a => a && a.date === dStr), doneIds = new Set(dayAtt.map(a => a.workerId));
             let presC = dayAtt.filter(a => a.status !== 'Absent').length, pendC = activeList.filter(w => !doneIds.has(w.id)).length;
             let daySt = 0, dayFr = 0;
@@ -2543,7 +2705,6 @@
             let cmcb = document.getElementById('card_mc_badge'); if (cmcb) cmcb.innerText = `${machineNumbers.length} M/C`;
             updatePendingApprovalBadge();
 
-            // Pagar Balance Lists
             let selM = getSelMonth(), totPagar = 0, pos = '', neg = '';
             let vis = workers.filter(w => isWorkerActive(w) || attendance.some(a => a.workerId === w.id && a.date.startsWith(selM)) || advanceData.some(u => u.workerId === w.id && u.date.startsWith(selM)) || Math.round(calculatePreviousBalance(w, selM)) !== 0);
             vis.map(w => {
@@ -2804,12 +2965,16 @@
                 extraBonus: exBonus, finalBonus: bonus + exBonus
             });
             pendingEntries = pendingEntries.filter(x => x.id !== pId);
-            saveAllLocal(); renderPendingApprovals(); refreshAllData(); syncToSheet();
+            saveAllLocal(); renderPendingApprovals(); refreshAllData(); syncAllToFirebase();
             showToast("✅ Entry Approved & Attendance mein add ho gayi!");
         }
-        function rejectPendingEntry(pId) { if (!confirm("Is entry ko Reject (Delete) karein?")) return; pendingEntries = pendingEntries.filter(x => x.id !== pId); saveAllLocal(); renderPendingApprovals(); refreshAllData(); syncToSheet(); showToast("❌ Entry Rejected!"); }
+        function rejectPendingEntry(pId) { if (!confirm("Is entry ko Reject (Delete) karein?")) return; pendingEntries = pendingEntries.filter(x => x.id !== pId); saveAllLocal(); renderPendingApprovals(); refreshAllData(); syncAllToFirebase(); showToast("❌ Entry Rejected!"); }
 
         function showToast(msg) { let t = document.getElementById('toast'); document.getElementById('toastMsg').innerText = msg; t.classList.remove('opacity-0'); setTimeout(() => t.classList.add('opacity-0'), 3000); }
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js').then(r => r.update()).catch(() => {});
+        }
         initApp();
     </script>
 </body>
