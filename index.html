@@ -85,8 +85,8 @@
                     <i class="fa-solid fa-calendar-days text-yellow-400 text-xs"></i>
                     <input type="month" id="app_month" onchange="refreshAllData()" class="bg-transparent text-white font-bold outline-none cursor-pointer text-xs md:text-sm">
                 </div>
-                <button type="button" onclick="syncAllToFirebase(true)" class="sync-badge flex items-center gap-1 bg-indigo-900 hover:bg-indigo-800 px-2.5 py-1.5 rounded-lg border border-indigo-700 text-[11px] font-bold transition" title="Tap to force sync">
-                    <i class="fa-solid fa-cloud"></i> <span class="sync-status-text">⏳ Live</span>
+                <button type="button" onclick="forceReconnectOrSync()" class="sync-badge flex items-center gap-1 bg-indigo-900 hover:bg-indigo-800 px-2.5 py-1.5 rounded-lg border border-indigo-700 text-[11px] font-bold transition" title="Tap to refresh live">
+                    <i class="fa-solid fa-cloud"></i> <span class="sync-status-text">⏳ Sync</span>
                 </button>
                 <button type="button" onclick="lockApp()" class="bg-red-600 hover:bg-red-700 px-2.5 py-1.5 rounded-lg text-xs font-bold transition" title="Logout">
                     <i class="fa-solid fa-right-from-bracket"></i>
@@ -103,7 +103,7 @@
         <!-- ========================================================= -->
         <section id="v_home" class="view-sec active space-y-4">
 
-            <!-- FIRST-TIME MIGRATION BANNER (SHOWN ONLY IF FIREBASE IS EMPTY & LOCAL DATA EXISTS) -->
+            <!-- FIRST-TIME MIGRATION BANNER -->
             <div id="migrate_banner" class="hidden bg-amber-50 border-2 border-amber-400 p-4 rounded-2xl shadow-sm flex flex-wrap justify-between items-center gap-3">
                 <div class="text-xs md:text-sm text-amber-950">
                     <div class="font-black text-base">🚀 Purana Local Data Mila Hai!</div>
@@ -184,7 +184,7 @@
                     <div class="w-13 h-13 p-3.5 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center text-2xl shrink-0"><i class="fa-solid fa-calendar-check"></i></div>
                     <div>
                         <div class="font-black text-base md:text-lg text-slate-800">Haziri & Floor Control</div>
-                        <div class="text-xs text-slate-500 mt-1">M-1 to M-13 Grid, Single Entry, Bulk Entry aur 1 Worker Month Bulk</div>
+                        <div class="text-xs text-slate-500 mt-1">🟢Done 🔴Baki Machine Grid, Single Entry, Bulk & Month Bulk</div>
                     </div>
                 </button>
 
@@ -368,18 +368,24 @@
                 </div>
             </div>
 
-            <!-- SUB 1: LIVE MACHINE GRID + 1-TAP FIXED STAFF -->
+            <!-- SUB 1: LIVE MACHINE GRID (RED=BAKI, GREEN=DONE + HISTORY) + 1-TAP FIXED STAFF -->
             <div id="h_grid" class="sub-panel active space-y-4">
                 <div class="bg-white p-4 rounded-2xl shadow-sm border border-teal-200">
-                    <div class="flex flex-wrap justify-between items-center gap-2 mb-3 pb-2 border-b border-slate-100">
-                        <div class="font-black text-sm md:text-base text-teal-900"><i class="fa-solid fa-microchip mr-1"></i> Live Machine Grid (Touch karke Direct Entry karein)</div>
-                        <div class="flex items-center gap-2 text-xs">
+                    <div class="flex flex-wrap justify-between items-center gap-2 mb-3 pb-3 border-b border-slate-100">
+                        <div>
+                            <div class="font-black text-sm md:text-base text-teal-900"><i class="fa-solid fa-microchip mr-1"></i> Live Machine Grid</div>
+                            <div id="grid_status_counts" class="text-[11px] font-bold text-slate-600 mt-0.5">🟢 0 Done • 🔴 0 Baki</div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                            <button type="button" onclick="shiftDashDate(-1)" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg font-bold border"><i class="fa-solid fa-chevron-left"></i></button>
                             <input type="date" id="grid_date" onchange="syncDateFrom('grid_date')" class="border border-teal-300 bg-teal-50 px-2.5 py-1.5 rounded-lg font-bold">
+                            <button type="button" onclick="shiftDashDate(1)" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg font-bold border"><i class="fa-solid fa-chevron-right"></i></button>
+                            <button type="button" onclick="setDashToday()" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-800 px-2.5 py-1.5 rounded-lg font-bold">Aaj</button>
                             <select id="grid_shift" onchange="renderOwnerMachineGrid()" class="border border-amber-300 bg-amber-50 px-2.5 py-1.5 rounded-lg font-bold">
+                                <option value="ALL">☀️🌙 Day + Night (All)</option>
                                 <option value="Day">☀️ Day Shift</option>
                                 <option value="Night">🌙 Night Shift</option>
                             </select>
-                            <span class="hidden sm:inline text-[11px] font-bold text-slate-500">🟢Done 🟡Baki 🔴Band</span>
                         </div>
                     </div>
                     <div id="owner_machine_grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></div>
@@ -992,7 +998,7 @@
         </section>
     </main>
 
-    <!-- WORKER FULL ACCOUNT (A/C) MODAL -->
+    <!-- WORKER FULL ACCOUNT (A/C) & MACHINE DAY HISTORY MODAL -->
     <div id="workerAcModal" class="modal fixed inset-0 bg-black bg-opacity-60 z-[125] items-center justify-center p-3 md:p-5">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl overflow-hidden flex flex-col max-h-[92vh]">
             <div class="bg-indigo-950 text-white p-4 flex justify-between items-center shrink-0">
@@ -1116,7 +1122,7 @@
     </nav>
     <div id="toast" class="fixed top-20 left-1/2 transform -translate-x-1/2 bg-slate-900 text-white px-6 py-3 rounded-full shadow-xl opacity-0 z-[200] text-xs font-bold"><span id="toastMsg">Saved!</span></div>
 <script>
-        // ====== FIREBASE INIT (SAFE IN PUBLIC CODE — LOCKED BY AUTH & RULES) ======
+        // ====== FIREBASE INIT (AUTO-LIVE WITH LONG POLLING FIX) ======
         const firebaseConfig = {
             apiKey: "AIzaSyBFB3J1ZKYZaer3-h8vqLyjkE4Y42-u9Kg",
             authDomain: "mahi-devansh-app.firebaseapp.com",
@@ -1129,6 +1135,7 @@
         firebase.initializeApp(firebaseConfig);
         const auth = firebase.auth();
         const db = firebase.firestore();
+        db.settings({ experimentalAutoDetectLongPolling: true });
         db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
         const floorDocRef = db.collection('karkhana').doc('floor');
         const privateDocRef = db.collection('karkhana').doc('private');
@@ -1232,7 +1239,7 @@
             return true;
         }
 
-        // ====== FIREBASE 2-LOCKER REAL-TIME SYNC (PRIVATE SALARY + SHARED FLOOR) ======
+        // ====== FIREBASE 2-LOCKER AUTO-LIVE SYNC ======
         function setSyncBadge(text, colorClass) {
             document.querySelectorAll('.sync-status-text').forEach(el => el.innerText = text);
             document.querySelectorAll('.sync-badge').forEach(el => {
@@ -1246,23 +1253,62 @@
             floorSnapState = { loaded: false, exists: false, data: null, fromCache: false };
             privateSnapState = { loaded: false, exists: false, data: null, fromCache: false };
         }
+        function forceReconnectOrSync() {
+            if (!auth.currentUser) { showToast('Pehle login karein!'); return; }
+            if (!floorSnapState.exists && !privateSnapState.exists) {
+                syncAllToFirebase(true);
+                return;
+            }
+            setSyncBadge('⏳ Sync', 'text-yellow-300');
+            db.enableNetwork().catch(() => {});
+            Promise.all([
+                floorDocRef.get({ source: 'server' }),
+                privateDocRef.get({ source: 'server' })
+            ]).then(() => {
+                setSyncBadge('🟢 Live', 'text-emerald-300');
+                showToast('🟢 Firebase Live Connected!');
+            }).catch(() => {
+                setSyncBadge(navigator.onLine ? '⏳ Sync' : '🟡 Offline', 'text-yellow-300');
+            });
+        }
         function startFirebaseListeners() {
             stopFirebaseListeners();
-            setSyncBadge('⏳ Sync', 'text-yellow-300');
-            unsubPrivate = privateDocRef.onSnapshot((doc) => {
+            setSyncBadge(navigator.onLine ? '⏳ Sync' : '🟡 Offline', 'text-yellow-300');
+            if (navigator.onLine) {
+                db.enableNetwork().catch(() => {});
+                floorDocRef.get({ source: 'server' }).catch(() => {});
+                privateDocRef.get({ source: 'server' }).catch(() => {});
+            }
+            unsubPrivate = privateDocRef.onSnapshot({ includeMetadataChanges: true }, (doc) => {
                 privateSnapState = { loaded: true, exists: doc.exists, data: doc.exists ? doc.data() : null, fromCache: doc.metadata.fromCache };
                 applyFirebaseDocs();
             }, (err) => {
                 setSyncBadge('🔴 Locked', 'text-red-300');
                 showToast('Permission Error: Firestore Rules mein owner email check karein!');
             });
-            unsubFloor = floorDocRef.onSnapshot((doc) => {
+            unsubFloor = floorDocRef.onSnapshot({ includeMetadataChanges: true }, (doc) => {
                 floorSnapState = { loaded: true, exists: doc.exists, data: doc.exists ? doc.data() : null, fromCache: doc.metadata.fromCache };
                 applyFirebaseDocs();
             }, (err) => {
                 setSyncBadge('🔴 Locked', 'text-red-300');
             });
         }
+        window.addEventListener('online', () => {
+            db.enableNetwork().catch(() => {});
+            if (auth.currentUser) {
+                setSyncBadge('⏳ Sync', 'text-yellow-300');
+                floorDocRef.get({ source: 'server' }).catch(() => {});
+                privateDocRef.get({ source: 'server' }).catch(() => {});
+            }
+        });
+        window.addEventListener('offline', () => { setSyncBadge('🟡 Offline', 'text-yellow-300'); });
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && auth.currentUser && navigator.onLine) {
+                db.enableNetwork().catch(() => {});
+                floorDocRef.get({ source: 'server' }).catch(() => {});
+                privateDocRef.get({ source: 'server' }).catch(() => {});
+            }
+        });
 
         function enrichAttendanceWithBonuses() {
             attendance = attendance.filter(Boolean).map(a => {
@@ -1270,7 +1316,6 @@
                 if (ex && ex.finalBonus !== undefined) {
                     return { ...a, customBonus: ex.customBonus || 0, extraBonus: ex.extraBonus || 0, finalBonus: ex.finalBonus || 0 };
                 }
-                // Entry added by Manager App -> calculate Owner bonus automatically
                 let st = a.status || 'Full', isM = a.machine && a.machine !== 'NONE';
                 let items = (Array.isArray(a.designItems) && a.designItems.length) ? a.designItems : [{ design: a.design || '-', qty: a.qty || 0, frame: a.frame || 0 }];
                 let prim = (isM && st !== 'Absent') ? calcProductionBonus(getPaymentMode(a.mode || 'Normal'), a.machine, a.design || '-', a.qty || 0, a.frame || 0, a.date || new Date().toISOString().slice(0, 10), st, items) : 0;
@@ -1284,7 +1329,6 @@
             if (!floorSnapState.loaded || !privateSnapState.loaded) return;
             let banner = document.getElementById('migrate_banner');
 
-            // First-time setup: Firebase is empty -> keep local data and show 1-click upload button
             if (!floorSnapState.exists && !privateSnapState.exists) {
                 if (banner) banner.classList.remove('hidden');
                 setSyncBadge('🟡 Upload', 'text-yellow-300');
@@ -1326,7 +1370,10 @@
             refreshDropdowns();
             renderMasterLists();
             refreshAllData();
-            setSyncBadge((floorSnapState.fromCache || privateSnapState.fromCache) ? '🟡 Offline' : '🟢 Live', (floorSnapState.fromCache || privateSnapState.fromCache) ? 'text-yellow-300' : 'text-emerald-300');
+            let isCached = floorSnapState.fromCache || privateSnapState.fromCache;
+            if (!navigator.onLine) setSyncBadge('🟡 Offline', 'text-yellow-300');
+            else if (isCached) setSyncBadge('⏳ Sync', 'text-yellow-300');
+            else setSyncBadge('🟢 Live', 'text-emerald-300');
         }
 
         function cleanForFirestore(obj) { return JSON.parse(JSON.stringify(obj)); }
@@ -1337,7 +1384,6 @@
             try {
                 let nowIso = new Date().toISOString();
 
-                // Update private bonus map
                 let newExtras = {};
                 attendance.filter(Boolean).forEach(a => {
                     newExtras[a.id] = { customBonus: a.customBonus || 0, extraBonus: a.extraBonus || 0, finalBonus: a.finalBonus || 0 };
@@ -1550,7 +1596,7 @@
         }
         function repeatLastDesignSingle() {
             let mNo = document.getElementById('h_machine_no')?.value;
-            let last = attendance.filter(a => a && a.machineNo === mNo && a.design && a.design !== '-').sort((a, b) => new Date(b.date) - new Date(a.date))[0];
+            let last = attendance.filter(a => a && normMc(a.machineNo) === normMc(mNo) && a.design && a.design !== '-').sort((a, b) => new Date(b.date) - new Date(a.date))[0];
             if (!last) { showToast('Is machine par purana design nahi mila.'); return; }
             if (last.lotNo && document.getElementById('h_lot_no')) document.getElementById('h_lot_no').value = last.lotNo;
             let items = (Array.isArray(last.designItems) && last.designItems.length) ? last.designItems.map(it => ({ design: it.design, qty: '', frame: '' })) : [{ design: last.design, qty: '', frame: '' }];
@@ -1823,7 +1869,8 @@
             if (document.getElementById('owner_wa_input')) document.getElementById('owner_wa_input').value = ownerWa;
             let today = new Date(), autoSh = getAutoShift();
             ['home_date', 'dash_filter_date', 'grid_date', 'h_date', 'u_date', 'bulk_att_date', 'bulk_upad_date', 'w_sal_date', 'ho_date', 'mt_date'].forEach(id => { let el = document.getElementById(id); if (el) el.valueAsDate = today; });
-            ['grid_shift', 'h_shift', 'bulk_att_shift', 'wm_shift'].forEach(id => { let el = document.getElementById(id); if (el) el.value = autoSh; });
+            ['h_shift', 'bulk_att_shift', 'wm_shift'].forEach(id => { let el = document.getElementById(id); if (el) el.value = autoSh; });
+            if (document.getElementById('grid_shift')) document.getElementById('grid_shift').value = 'ALL';
             let mStr = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0');
             document.getElementById('app_month').value = mStr;
             if (document.getElementById('wm_month')) document.getElementById('wm_month').value = mStr;
@@ -1934,27 +1981,83 @@
             let dfc = document.getElementById('dash_filter_cat'); if (dfc) { let pv = dfc.value; dfc.innerHTML = `<option value="ALL">All Categories</option>` + tHtml; if (pv) dfc.value = pv; }
         }
 
-        // ====== OWNER LIVE MACHINE GRID & 1-TAP FIXED STAFF ======
+        // ====== OWNER LIVE MACHINE GRID (RED=BAKI, GREEN=DONE + CLICK FOR HISTORY) ======
+        function normMc(v) { return String(v || '').trim().toLowerCase(); }
+
+        function getMachineDayEntries(machNo, dStr, sh) {
+            let target = normMc(machNo), list = [];
+            attendance.forEach(a => {
+                if (!a || a.date !== dStr) return;
+                if (sh !== 'ALL' && (a.shift || 'Day') !== sh) return;
+                let mainHit = a.machine && a.machine !== 'NONE' && normMc(a.machineNo) === target;
+                let extraHit = a.hasExtraMachine && a.extraMachine && a.extraMachine !== 'NONE' && normMc(a.extraMachineNo) === target;
+                if (mainHit) {
+                    let isAlt = isAlterMachine(a.machine, a.mode);
+                    let mb = (a.finalBonus || 0) - (a.extraBonus || 0);
+                    list.push({ att: a, isExtra: false, machineType: a.machine, design: a.design || '-', qty: a.qty || 0, frame: a.frame || 0, bonus: mb, isAlter: isAlt });
+                }
+                if (extraHit) {
+                    let isAlt = isAlterMachine(a.extraMachine, a.extraMode);
+                    list.push({ att: a, isExtra: true, machineType: a.extraMachine, design: a.extraDesign || '-', qty: a.extraQty || 0, frame: a.extraFrame || 0, bonus: a.extraBonus || 0, isAlter: isAlt });
+                }
+            });
+            return list;
+        }
+
         function renderOwnerMachineGrid() {
-            let box = document.getElementById('owner_machine_grid'), fixBox = document.getElementById('owner_fixed_rollcall'); if (!box) return;
-            let dStr = document.getElementById('grid_date')?.value || getSelectedWorkDate(), sh = document.getElementById('grid_shift')?.value || 'Day';
+            let box = document.getElementById('owner_machine_grid'), fixBox = document.getElementById('owner_fixed_rollcall'), cntEl = document.getElementById('grid_status_counts');
+            if (!box) return;
+            let dStr = document.getElementById('grid_date')?.value || getSelectedWorkDate();
+            let sh = document.getElementById('grid_shift')?.value || 'ALL';
+
             if (!machineNumbers.length) {
                 box.innerHTML = '<div class="col-span-full text-center text-xs text-slate-400 p-4">Master Settings → Machine No. mein machines add karein.</div>';
+                if (cntEl) cntEl.innerText = '0 Machines';
             } else {
+                let doneC = 0, bakiC = 0, pendC = 0;
                 box.innerHTML = machineNumbers.map(mn => {
-                    let stopLog = maintenanceLogs.find(m => m && m.machineNo === mn.no && m.status === 'Stopped');
-                    let att = attendance.find(a => a && a.date === dStr && (a.shift || 'Day') === sh && a.machineNo === mn.no);
-                    let pend = pendingEntries.find(p => p && p.date === dStr && (p.shift || 'Day') === sh && p.machineNo === mn.no);
-                    let cls = 'bg-amber-50 border-amber-300', statusTxt = '🟡 Baki', detailTxt = mn.defaultType || 'Tap to Enter';
-                    if (stopLog) { cls = 'bg-red-50 border-red-400'; statusTxt = '🔴 Band'; detailTxt = stopLog.reason; }
-                    else if (att) { let w = workers.find(x => x && x.id === att.workerId); cls = 'bg-emerald-50 border-emerald-400'; statusTxt = '🟢 Done'; detailTxt = `${w ? w.name : ''} • ${(att.qty||0).toLocaleString('en-IN')}`; }
-                    else if (pend) { cls = 'bg-sky-50 border-sky-400'; statusTxt = '🔔 Approval'; detailTxt = `${(pend.qty||0).toLocaleString('en-IN')} st`; }
-                    return `<button type="button" onclick="onOwnerMachineTap('${mn.no.replace(/'/g,"\\'")}')" class="${cls} border-2 p-3.5 rounded-2xl text-left shadow-sm active:scale-[0.97] transition">
-                        <div class="flex justify-between items-center mb-1"><span class="font-black text-base text-slate-800">${mn.no}</span><span class="text-[10px] font-black">${statusTxt}</span></div>
-                        <div class="text-[11px] font-semibold text-slate-600 truncate">${detailTxt}</div>
+                    let entries = getMachineDayEntries(mn.no, dStr, sh);
+                    let pends = pendingEntries.filter(p => p && p.date === dStr && (sh === 'ALL' || (p.shift || 'Day') === sh) && (normMc(p.machineNo) === normMc(mn.no) || (p.hasExtraMachine && normMc(p.extraMachineNo) === normMc(mn.no))));
+                    let stopLog = maintenanceLogs.find(m => m && normMc(m.machineNo) === normMc(mn.no) && m.status === 'Stopped' && (!m.date || m.date === dStr));
+                    let safeNo = mn.no.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+                    let cls = 'bg-red-50 hover:bg-red-100/80 border-red-400', badgeCls = 'bg-red-600 text-white', statusTxt = '🔴 Baki';
+                    let bodyHtml = `<div class="text-[11px] font-semibold text-red-700 truncate">${mn.defaultType || 'Entry Baki Hai'}</div><div class="text-[10px] text-red-500 mt-1">Tap karke Entry karein</div>`;
+
+                    if (entries.length > 0) {
+                        doneC++;
+                        cls = 'bg-emerald-50 hover:bg-emerald-100/80 border-emerald-500';
+                        badgeCls = 'bg-emerald-600 text-white';
+                        statusTxt = `🟢 Done (${entries.length})`;
+                        let totSt = entries.reduce((s, e) => s + (e.isAlter ? 0 : e.qty), 0);
+                        let totAlt = entries.reduce((s, e) => s + (e.isAlter ? e.qty : 0), 0);
+                        let wLines = entries.map(e => {
+                            let w = workers.find(x => x && x.id === e.att.workerId);
+                            let shIcon = (e.att.shift || 'Day') === 'Night' ? '🌙' : '☀️';
+                            return `${shIcon} ${w ? w.name : 'Unknown'}${e.isExtra ? ' (Ex)' : ''}`;
+                        }).join(', ');
+                        let qtyTxt = totSt > 0 ? `${totSt.toLocaleString('en-IN')} st` : (totAlt > 0 ? `${totAlt} hr` : 'Saved');
+                        bodyHtml = `<div class="text-[11px] font-bold text-emerald-950 truncate">${wLines}</div><div class="text-[11px] font-black text-emerald-700 mt-0.5">${qtyTxt} <span class="font-normal text-[10px] text-emerald-600">• History ↗</span></div>`;
+                    } else if (pends.length > 0) {
+                        pendC++;
+                        cls = 'bg-amber-50 hover:bg-amber-100/80 border-amber-400';
+                        badgeCls = 'bg-amber-500 text-white';
+                        statusTxt = '🔔 Approval';
+                        bodyHtml = `<div class="text-[11px] font-bold text-amber-900 truncate">${(pends[0].qty || 0).toLocaleString('en-IN')} st pending</div><div class="text-[10px] text-amber-700 mt-1">Tap for Approval</div>`;
+                    } else {
+                        bakiC++;
+                    }
+
+                    let stopTag = stopLog ? `<div class="mt-1.5 text-[10px] font-bold text-rose-700 bg-rose-100 border border-rose-200 px-1.5 py-0.5 rounded truncate">🔧 Band: ${stopLog.reason}</div>` : '';
+
+                    return `<button type="button" onclick="onOwnerMachineTap('${safeNo}')" class="${cls} border-2 p-3.5 rounded-2xl text-left shadow-sm active:scale-[0.97] transition">
+                        <div class="flex justify-between items-center gap-1 mb-1.5"><span class="font-black text-base text-slate-900">${mn.no}</span><span class="${badgeCls} px-2 py-0.5 rounded-full text-[10px] font-black shrink-0">${statusTxt}</span></div>
+                        ${bodyHtml}${stopTag}
                     </button>`;
                 }).join('');
+                if (cntEl) cntEl.innerHTML = `<span class="text-emerald-700">🟢 ${doneC} Done</span> • <span class="text-red-600">🔴 ${bakiC} Baki</span>${pendC ? ` • <span class="text-amber-600">🔔 ${pendC} Approval</span>` : ''} <span class="text-slate-400">(${dStr})</span>`;
             }
+
             if (fixBox) {
                 let doneIds = new Set(attendance.filter(a => a && a.date === dStr).map(a => a.workerId));
                 let fixedPend = getActiveWorkers().filter(w => !isWorkerMachineType(w) && !doneIds.has(w.id));
@@ -1975,15 +2078,26 @@
                 }
             }
         }
+
         function onOwnerMachineTap(machNo) {
-            let dStr = document.getElementById('grid_date')?.value || getSelectedWorkDate(), sh = document.getElementById('grid_shift')?.value || 'Day';
-            let pend = pendingEntries.find(p => p && p.date === dStr && (p.shift || 'Day') === sh && p.machineNo === machNo);
+            let dStr = document.getElementById('grid_date')?.value || getSelectedWorkDate();
+            let sh = document.getElementById('grid_shift')?.value || 'ALL';
+            let entries = getMachineDayEntries(machNo, dStr, sh);
+            if (entries.length > 0) {
+                openMachineDayHistoryModal(machNo, dStr, sh);
+                return;
+            }
+            let pend = pendingEntries.find(p => p && p.date === dStr && (sh === 'ALL' || (p.shift || 'Day') === sh) && (normMc(p.machineNo) === normMc(machNo) || (p.hasExtraMachine && normMc(p.extraMachineNo) === normMc(machNo))));
             if (pend) { openView('v_floorops', 'f_approval'); return; }
-            let defW = getActiveWorkers().find(w => w.defaultMachineNo === machNo);
+            openNewEntryForMachine(machNo, dStr, sh);
+        }
+
+        function openNewEntryForMachine(machNo, dStr, sh) {
+            let defW = getActiveWorkers().find(w => normMc(w.defaultMachineNo) === normMc(machNo));
             openSubTab('v_haziri', 'h_single');
             cancelEditAttendance(defW ? defW.id : null);
             document.getElementById('h_date').value = dStr;
-            document.getElementById('h_shift').value = sh;
+            document.getElementById('h_shift').value = (sh === 'Day' || sh === 'Night') ? sh : getAutoShift();
             if (defW) document.getElementById('h_worker1').value = defW.id;
             if (Array.from(document.getElementById('h_machine_no').options).some(o => o.value === machNo)) {
                 document.getElementById('h_machine_no').value = machNo;
@@ -1991,6 +2105,68 @@
             }
             checkAttDupWarning(); showWorkerSummary(); updateLiveBonusPreview();
         }
+
+        function openMachineDayHistoryModal(machNo, dStr, sh) {
+            let entries = getMachineDayEntries(machNo, dStr, sh);
+            let safeNo = machNo.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+            let totSt = entries.reduce((s, e) => s + (e.isAlter ? 0 : e.qty), 0);
+            let totAlt = entries.reduce((s, e) => s + (e.isAlter ? e.qty : 0), 0);
+            let totFr = entries.reduce((s, e) => s + (e.frame || 0), 0);
+            let totBon = entries.reduce((s, e) => s + (e.bonus || 0), 0);
+
+            document.getElementById('ac_modal_title').innerText = `🏭 Machine ${machNo} — ${dStr} History`;
+            document.getElementById('ac_modal_sub').innerText = `${sh === 'ALL' ? 'Day + Night (Sabhi Shifts)' : sh + ' Shift'} • Total Entries: ${entries.length}`;
+
+            let cardsHtml = entries.map(e => {
+                let a = e.att, w = workers.find(x => x && x.id === a.workerId);
+                let wName = w ? getWorkerLabel(w) : 'Unknown Worker';
+                let shBadge = (a.shift || 'Day') === 'Night' ? '<span class="bg-indigo-900 text-yellow-300 px-2 py-0.5 rounded text-[10px] font-bold">🌙 Night</span>' : '<span class="bg-amber-100 text-amber-900 px-2 py-0.5 rounded text-[10px] font-bold">☀️ Day</span>';
+                let exTag = e.isExtra ? '<span class="bg-amber-200 text-amber-950 px-2 py-0.5 rounded text-[10px] font-bold">Extra M/C</span>' : `<span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-[10px] font-bold">${getPaymentMode(a.mode).name}</span>`;
+                let desHtml = e.isExtra ? `<b>${e.design}</b>` : formatDesignSummaryHtml(a);
+                let qtyLbl = `${e.qty.toLocaleString('en-IN')} ${e.isAlter ? 'Hrs' : 'Stitches'}`;
+
+                return `<div class="bg-white p-3.5 rounded-xl border-2 border-emerald-200 shadow-sm space-y-2 text-xs">
+                    <div class="flex flex-wrap justify-between items-start gap-2">
+                        <div>
+                            <div class="font-black text-sm md:text-base text-indigo-950">${wName}</div>
+                            <div class="flex flex-wrap items-center gap-1.5 mt-1">${shBadge} <span class="px-2 py-0.5 rounded font-bold ${a.status==='Absent'?'bg-red-100 text-red-700':(a.status==='Half'?'bg-amber-100 text-amber-800':'bg-emerald-100 text-emerald-800')}">${a.status || 'Full'}</span> ${exTag}</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-[10px] text-slate-500 font-bold">Bonus</div>
+                            <div class="text-base font-black text-emerald-700">₹${(e.bonus || 0).toFixed(0)}</div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-lg border text-center">
+                        <div><div class="text-[10px] text-slate-500">Rule / Type</div><div class="font-bold text-slate-800 truncate">${e.machineType}</div></div>
+                        <div><div class="text-[10px] text-slate-500">Production</div><div class="font-black text-teal-800">${qtyLbl}</div></div>
+                        <div><div class="text-[10px] text-slate-500">Frames</div><div class="font-black text-indigo-900">${e.frame || 0}</div></div>
+                    </div>
+                    <div class="text-slate-700"><span class="font-bold text-slate-500">Designs / Lot:</span> ${desHtml}</div>
+                    ${a.note && a.note !== '-' ? `<div class="bg-red-50 border border-red-200 text-red-700 px-2.5 py-1.5 rounded-lg font-bold">📝 Note: ${a.note}</div>` : ''}
+                    <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-100">
+                        ${w ? `<button type="button" onclick="openWorkerAccountModal('${w.id}')" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-900 px-3 py-1.5 rounded-lg font-bold"><i class="fa-solid fa-book mr-1"></i> Worker Full A/C</button>` : ''}
+                        <button type="button" onclick="document.getElementById('workerAcModal').classList.remove('active'); triggerEditAttendance('${a.id}');" class="bg-amber-100 hover:bg-amber-200 text-amber-900 px-3 py-1.5 rounded-lg font-bold"><i class="fa-solid fa-pen mr-1"></i> Edit</button>
+                        <button type="button" onclick="document.getElementById('workerAcModal').classList.remove('active'); deleteAttendance('${a.id}');" class="bg-red-100 hover:bg-red-200 text-red-700 px-3 py-1.5 rounded-lg font-bold"><i class="fa-solid fa-trash mr-1"></i> Delete</button>
+                    </div>
+                </div>`;
+            }).join('');
+
+            document.getElementById('ac_modal_body').innerHTML = `
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+                    <div class="bg-white p-3 rounded-xl border"><div class="text-[10px] font-bold text-slate-500">Workers / Entries</div><div class="text-base font-black text-indigo-900">${entries.length}</div></div>
+                    <div class="bg-white p-3 rounded-xl border"><div class="text-[10px] font-bold text-slate-500">Total Stitches</div><div class="text-base font-black text-teal-800">${totSt.toLocaleString('en-IN')}${totAlt > 0 ? ` (+${totAlt}hr)` : ''}</div></div>
+                    <div class="bg-white p-3 rounded-xl border"><div class="text-[10px] font-bold text-slate-500">Total Frames</div><div class="text-base font-black text-sky-800">${totFr}</div></div>
+                    <div class="bg-white p-3 rounded-xl border"><div class="text-[10px] font-bold text-slate-500">Total Bonus</div><div class="text-base font-black text-emerald-700">₹${totBon.toFixed(0)}</div></div>
+                </div>
+                <div class="space-y-2.5">${cardsHtml}</div>`;
+
+            document.getElementById('ac_modal_footer').innerHTML = `
+                <button type="button" onclick="document.getElementById('workerAcModal').classList.remove('active'); openNewEntryForMachine('${safeNo}', '${dStr}', '${sh}');" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg text-xs font-black shadow"><i class="fa-solid fa-plus mr-1"></i> Is Machine Par Nayi Entry Karein</button>
+                <button type="button" onclick="document.getElementById('workerAcModal').classList.remove('active')" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-4 py-2 rounded-lg text-xs font-bold">Band Karein</button>`;
+
+            document.getElementById('workerAcModal').classList.add('active');
+        }
+
         function quickOwnerFixedSave(wId, status) {
             let note = '-';
             if (status === 'Half' || status === 'Absent') {
@@ -1998,7 +2174,8 @@
                 if (r === null || !r.trim()) return;
                 note = r.trim();
             }
-            let dStr = document.getElementById('grid_date')?.value || getSelectedWorkDate(), sh = document.getElementById('grid_shift')?.value || 'Day';
+            let dStr = document.getElementById('grid_date')?.value || getSelectedWorkDate(), sh = document.getElementById('grid_shift')?.value;
+            if (sh !== 'Day' && sh !== 'Night') sh = getAutoShift();
             if (attendance.some(a => a && a.workerId === wId && a.date === dStr && (a.shift || 'Day') === sh)) { showToast('Pehle se saved hai!'); return; }
             attendance.push({ id: 'A_' + Date.now(), workerId: wId, date: dStr, shift: sh, status, lotNo: '', mode: 'Normal', machineNo: '', machine: 'NONE', design: '-', designItems: [], frame: 0, qty: 0, customBonus: 0, note, finalBonus: 0, hasExtraMachine: false });
             saveAllLocal(); showToast(`✅ ${status} Haziri Saved!`); refreshAllData(); syncAllToFirebase();
@@ -2702,7 +2879,8 @@
             if (document.getElementById('kpi_home_frames')) document.getElementById('kpi_home_frames').innerText = `${dayFr} Frames`;
             if (document.getElementById('kpi_home_stops')) document.getElementById('kpi_home_stops').innerText = stopC > 0 ? `${stopC} M/C Band` : 'Sab M/C Chalu';
             let cpb = document.getElementById('card_pend_badge'); if (cpb) { cpb.innerText = `${pendC} Baki`; cpb.classList.toggle('hidden', pendC === 0); }
-            let cmcb = document.getElementById('card_mc_badge'); if (cmcb) cmcb.innerText = `${machineNumbers.length} M/C`;
+            let doneMcC = machineNumbers.filter(mn => getMachineDayEntries(mn.no, dStr, 'ALL').length > 0).length;
+            let cmcb = document.getElementById('card_mc_badge'); if (cmcb) cmcb.innerText = `${doneMcC}/${machineNumbers.length} Done`;
             updatePendingApprovalBadge();
 
             let selM = getSelMonth(), totPagar = 0, pos = '', neg = '';
