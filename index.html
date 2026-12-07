@@ -692,7 +692,7 @@
                 <button type="button" onclick="saveBulkAttendance()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3.5 rounded-xl shadow-lg transition text-base"><i class="fa-solid fa-floppy-disk mr-1"></i> Save All Selected Attendance Entries</button>
             </div>
 
-            <!-- SUB 4: 1 WORKER FULL MONTH BULK (SAVED HISTORY + MAIN + EXTRA 1 & 2) -->
+            <!-- SUB 4: 1 WORKER FULL MONTH BULK (SAVED HISTORY + MAIN + EXTRA 1 & 2 + 50-50 PARTNER) -->
             <div id="h_wmonth" class="sub-panel bg-white p-4 md:p-5 rounded-2xl shadow-sm border border-emerald-200">
                 <div class="flex flex-wrap justify-between items-center gap-2 mb-3 pb-2 border-b border-slate-100">
                     <h3 class="font-black text-base md:text-lg text-emerald-900"><i class="fa-solid fa-calendar-week text-emerald-600 mr-1"></i> 1 Worker — Poore Mahine Ki Bulk Haziri</h3>
@@ -711,39 +711,75 @@
                     <div><label class="block text-xs font-bold text-slate-700 mb-1">Shift *</label><select id="wm_shift" onchange="renderWorkerMonthBulkTable()" class="w-full border border-indigo-200 p-2 rounded-lg bg-indigo-50 font-bold text-sm"><option value="Day">☀️ Day Shift</option><option value="Night">🌙 Night Shift</option></select></div>
                 </div>
 
-                <!-- TOP MACHINE SELECTOR BAR: MAIN + EXTRA 1 + EXTRA 2 -->
+                <!-- TOP MACHINE SELECTOR BAR: MAIN + EXTRA 1 + EXTRA 2 (WITH 50-50 PARTNER & DAY-WISE FIX PAGAR) -->
                 <div id="wm_mach_setup_bar" class="mb-3 p-3.5 rounded-2xl bg-teal-50/70 border-2 border-teal-200 space-y-3 text-xs">
                     <div class="font-black text-teal-900 flex flex-wrap justify-between items-center gap-2">
-                        <span><i class="fa-solid fa-microchip mr-1"></i> Machine Selection (Worker Ne Jo Machine Chalayi Ho Upar Select Karein)</span>
-                        <span class="text-[11px] font-semibold text-teal-700">Main + Extra 2 Machines Support</span>
+                        <span><i class="fa-solid fa-microchip mr-1"></i> Machine Selection (Main + Extra 2 Machines + 50-50 Partner)</span>
+                        <span class="text-[11px] font-semibold text-teal-700">Extra M/C sirf ticked dino ka judega</span>
                     </div>
-                    <div class="grid grid-cols-1 md:grid-cols-4 gap-2 items-end bg-white p-2.5 rounded-xl border border-teal-200">
-                        <div class="font-black text-teal-900 text-xs flex items-center gap-1.5 py-1.5">🧵 Main Machine</div>
-                        <div><label class="block text-[10px] font-bold text-teal-800 mb-0.5">Main M/C No.</label><select id="wm_top_machno" onchange="onWmTopMainChange(true)" class="w-full border border-teal-300 p-1.5 rounded-lg bg-teal-50 font-bold"></select></div>
-                        <div><label class="block text-[10px] font-bold text-slate-600 mb-0.5">Main Rule</label><select id="wm_top_machine" onchange="onWmTopMainChange(false)" class="w-full border p-1.5 rounded-lg bg-white font-semibold"></select></div>
-                        <div><label class="block text-[10px] font-bold text-slate-600 mb-0.5">Main Pay Mode</label><select id="wm_top_mode" onchange="onWmTopMainChange(false)" class="w-full border p-1.5 rounded-lg bg-white font-semibold"></select></div>
+
+                    <!-- MAIN MACHINE -->
+                    <div class="bg-white p-2.5 rounded-xl border border-teal-200 space-y-2">
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-2 items-end">
+                            <div class="font-black text-teal-900 text-xs flex items-center gap-1.5 py-1.5">🧵 Main Machine</div>
+                            <div><label class="block text-[10px] font-bold text-teal-800 mb-0.5">Main M/C No.</label><select id="wm_top_machno" onchange="onWmTopMainChange(true)" class="no-i18n w-full border border-teal-300 p-1.5 rounded-lg bg-teal-50 font-bold"></select></div>
+                            <div><label class="block text-[10px] font-bold text-slate-600 mb-0.5">Main Rule</label><select id="wm_top_machine" onchange="onWmTopMainChange(false)" class="no-i18n w-full border p-1.5 rounded-lg bg-white font-semibold"></select></div>
+                            <div><label class="block text-[10px] font-bold text-slate-600 mb-0.5">Main Pay Mode</label><select id="wm_top_mode" onchange="onWmTopMainChange(false)" class="no-i18n w-full border p-1.5 rounded-lg bg-white font-semibold"></select></div>
+                        </div>
+                        <div id="wm_top_w2_wrap" class="hidden pt-2 border-t border-indigo-100 bg-indigo-50/70 p-2 rounded-lg">
+                            <label class="block text-[10px] font-black text-indigo-900 mb-1">🤝 Main M/C 2nd Worker (50-50 Partner) *</label>
+                            <div class="flex flex-col sm:flex-row gap-1.5">
+                                <input type="text" onkeyup="filterWorkerSelect(this.value, 'wm_top_worker2')" placeholder="🔍 Search 2nd Worker..." class="sm:w-1/3 border border-indigo-300 p-1.5 rounded bg-white text-xs outline-none">
+                                <select id="wm_top_worker2" class="no-i18n sm:w-2/3 border border-indigo-300 p-1.5 rounded bg-white text-xs font-bold"></select>
+                            </div>
+                        </div>
                     </div>
+
+                    <!-- EXTRA MACHINE 1 & EXTRA MACHINE 2 -->
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+                        <!-- EXTRA 1 -->
                         <div class="bg-amber-50 p-2.5 rounded-xl border border-amber-300 space-y-2">
                             <label class="flex items-center gap-2 cursor-pointer font-black text-amber-900 select-none">
                                 <input type="checkbox" id="wm_use_ex1" onchange="onWmExtraToggle()" class="w-4 h-4 accent-amber-600">
                                 <span>➕ Extra Machine 1 Add Karein</span>
                             </label>
-                            <div id="wm_ex1_fields" class="hidden grid grid-cols-3 gap-1.5">
-                                <div><label class="block text-[10px] font-bold text-amber-900 mb-0.5">Ex-1 M/C No.</label><select id="wm_ex1_machno" onchange="onWmExtraTopChange(1, true)" class="w-full border border-amber-300 p-1.5 rounded-lg bg-white font-bold"></select></div>
-                                <div><label class="block text-[10px] font-bold text-amber-900 mb-0.5">Ex-1 Rule</label><select id="wm_ex1_machine" onchange="onWmExtraTopChange(1, false)" class="w-full border border-amber-300 p-1.5 rounded-lg bg-white font-semibold"></select></div>
-                                <div><label class="block text-[10px] font-bold text-amber-900 mb-0.5">Ex-1 Mode</label><select id="wm_ex1_mode" onchange="onWmExtraTopChange(1, false)" class="w-full border border-amber-300 p-1.5 rounded-lg bg-white font-semibold"></select></div>
+                            <div id="wm_ex1_fields" class="hidden space-y-2">
+                                <div class="grid grid-cols-3 gap-1.5">
+                                    <div><label class="block text-[10px] font-bold text-amber-900 mb-0.5">Ex-1 M/C No.</label><select id="wm_ex1_machno" onchange="onWmExtraTopChange(1, true)" class="no-i18n w-full border border-amber-300 p-1.5 rounded-lg bg-white font-bold"></select></div>
+                                    <div><label class="block text-[10px] font-bold text-amber-900 mb-0.5">Ex-1 Rule</label><select id="wm_ex1_machine" onchange="onWmExtraTopChange(1, false)" class="no-i18n w-full border border-amber-300 p-1.5 rounded-lg bg-white font-semibold"></select></div>
+                                    <div><label class="block text-[10px] font-bold text-amber-900 mb-0.5">Ex-1 Mode</label><select id="wm_ex1_mode" onchange="onWmExtraTopChange(1, false)" class="no-i18n w-full border border-amber-300 p-1.5 rounded-lg bg-white font-semibold"></select></div>
+                                </div>
+                                <div id="wm_ex1_info" class="text-[10px] font-bold text-amber-900 bg-white/80 px-2 py-1 rounded border border-amber-200"></div>
+                                <div id="wm_ex1_w2_wrap" class="hidden bg-white p-2 rounded-lg border border-amber-400">
+                                    <label class="block text-[10px] font-black text-amber-950 mb-1">🤝 Ex-1 2nd Worker (50-50 Partner) *</label>
+                                    <div class="flex flex-col sm:flex-row gap-1.5">
+                                        <input type="text" onkeyup="filterWorkerSelect(this.value, 'wm_ex1_worker2')" placeholder="🔍 Search Partner..." class="sm:w-1/3 border border-amber-300 p-1.5 rounded bg-amber-50/40 text-xs outline-none">
+                                        <select id="wm_ex1_worker2" class="no-i18n sm:w-2/3 border border-amber-300 p-1.5 rounded bg-white text-xs font-bold"></select>
+                                    </div>
+                                </div>
                             </div>
                         </div>
+
+                        <!-- EXTRA 2 -->
                         <div class="bg-orange-50 p-2.5 rounded-xl border border-orange-300 space-y-2">
                             <label class="flex items-center gap-2 cursor-pointer font-black text-orange-900 select-none">
                                 <input type="checkbox" id="wm_use_ex2" onchange="onWmExtraToggle()" class="w-4 h-4 accent-orange-600">
                                 <span>➕ Extra Machine 2 Add Karein</span>
                             </label>
-                            <div id="wm_ex2_fields" class="hidden grid grid-cols-3 gap-1.5">
-                                <div><label class="block text-[10px] font-bold text-orange-900 mb-0.5">Ex-2 M/C No.</label><select id="wm_ex2_machno" onchange="onWmExtraTopChange(2, true)" class="w-full border border-orange-300 p-1.5 rounded-lg bg-white font-bold"></select></div>
-                                <div><label class="block text-[10px] font-bold text-orange-900 mb-0.5">Ex-2 Rule</label><select id="wm_ex2_machine" onchange="onWmExtraTopChange(2, false)" class="w-full border border-orange-300 p-1.5 rounded-lg bg-white font-semibold"></select></div>
-                                <div><label class="block text-[10px] font-bold text-orange-900 mb-0.5">Ex-2 Mode</label><select id="wm_ex2_mode" onchange="onWmExtraTopChange(2, false)" class="w-full border border-orange-300 p-1.5 rounded-lg bg-white font-semibold"></select></div>
+                            <div id="wm_ex2_fields" class="hidden space-y-2">
+                                <div class="grid grid-cols-3 gap-1.5">
+                                    <div><label class="block text-[10px] font-bold text-orange-900 mb-0.5">Ex-2 M/C No.</label><select id="wm_ex2_machno" onchange="onWmExtraTopChange(2, true)" class="no-i18n w-full border border-orange-300 p-1.5 rounded-lg bg-white font-bold"></select></div>
+                                    <div><label class="block text-[10px] font-bold text-orange-900 mb-0.5">Ex-2 Rule</label><select id="wm_ex2_machine" onchange="onWmExtraTopChange(2, false)" class="no-i18n w-full border border-orange-300 p-1.5 rounded-lg bg-white font-semibold"></select></div>
+                                    <div><label class="block text-[10px] font-bold text-orange-900 mb-0.5">Ex-2 Mode</label><select id="wm_ex2_mode" onchange="onWmExtraTopChange(2, false)" class="no-i18n w-full border border-orange-300 p-1.5 rounded-lg bg-white font-semibold"></select></div>
+                                </div>
+                                <div id="wm_ex2_info" class="text-[10px] font-bold text-orange-900 bg-white/80 px-2 py-1 rounded border border-orange-200"></div>
+                                <div id="wm_ex2_w2_wrap" class="hidden bg-white p-2 rounded-lg border border-orange-400">
+                                    <label class="block text-[10px] font-black text-orange-950 mb-1">🤝 Ex-2 2nd Worker (50-50 Partner) *</label>
+                                    <div class="flex flex-col sm:flex-row gap-1.5">
+                                        <input type="text" onkeyup="filterWorkerSelect(this.value, 'wm_ex2_worker2')" placeholder="🔍 Search Partner..." class="sm:w-1/3 border border-orange-300 p-1.5 rounded bg-orange-50/40 text-xs outline-none">
+                                        <select id="wm_ex2_worker2" class="no-i18n sm:w-2/3 border border-orange-300 p-1.5 rounded bg-white text-xs font-bold"></select>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -2386,7 +2422,7 @@
             if (document.getElementById('h_edit_id')?.value) { box.classList.add('hidden'); return; }
             let wId = document.getElementById('h_worker1')?.value, date = document.getElementById('h_date')?.value, shift = document.getElementById('h_shift')?.value || 'Day';
             if (!wId || !date) { box.classList.add('hidden'); return; }
-            let inAtt = attendance.some(a => a && a.workerId === wId && a.date === date && (a.shift || 'Day') === shift && !String(a.id || '').includes('_EX2_'));
+            let inAtt = attendance.some(a => a && a.workerId === wId && a.date === date && (a.shift || 'Day') === shift && !String(a.id || '').includes('_EX2_') && !String(a.id || '').includes('_EX1P_') && !String(a.id || '').includes('_EX2P_'));
             let inPend = pendingEntries.some(p => p && p.workerId === wId && p.date === date && (p.shift || 'Day') === shift);
             if (inAtt || inPend) {
                 let w = workers.find(x => x && x.id === wId);
@@ -2583,7 +2619,7 @@
             let rows = [header];
             let list = workers.filter(w => isWorkerActive(w) || attendance.some(a => a.workerId === w.id && a.date.startsWith(selM)));
             list.forEach(w => {
-                let wA = attendance.filter(a => a.workerId === w.id && a.date.startsWith(selM) && !String(a.id || '').includes('_EX2_'));
+                let wA = attendance.filter(a => a.workerId === w.id && a.date.startsWith(selM) && !String(a.id || '').includes('_EX2_') && !String(a.id || '').includes('_EX1P_') && !String(a.id || '').includes('_EX2P_'));
                 let r = [getWorkerCode(w), w.name, w.type || ''], pC = 0, hC = 0, aC = 0;
                 for (let d = 1; d <= tDays; d++) {
                     let ds = `${selM}-${String(d).padStart(2, '0')}`;
@@ -2788,7 +2824,10 @@
         function refreshDropdowns() {
             workers.sort((a, b) => getWorkerCode(a).localeCompare(getWorkerCode(b), undefined, { numeric: true, sensitivity: 'base' }));
             let activeW = getActiveWorkers(), activeHtml = activeW.map(w => `<option value="${w.id}">[${getWorkerCode(w)}] ${w.name} (${w.type})</option>`).join('');
-            ['h_worker1', 'h_worker2', 'h_extra_worker2', 'u_worker', 'wm_worker'].forEach(id => { let el = document.getElementById(id); if (el) { let prev = el.value; el.innerHTML = activeHtml || '<option value="">No Active Worker</option>'; if (prev && Array.from(el.options).some(o => o.value === prev)) el.value = prev; } });
+            ['h_worker1', 'h_worker2', 'h_extra_worker2', 'u_worker', 'wm_worker', 'wm_top_worker2', 'wm_ex1_worker2', 'wm_ex2_worker2'].forEach(id => {
+                let el = document.getElementById(id);
+                if (el) { let prev = el.value; el.innerHTML = activeHtml || '<option value="">No Active Worker</option>'; if (prev && Array.from(el.options).some(o => o.value === prev)) el.value = prev; }
+            });
             let dws = document.getElementById('dash_filter_worker_sel'); if (dws) dws.innerHTML = `<option value="">-- Quick Pick Worker --</option>` + workers.map(w => `<option value="${getWorkerCode(w)}">[${getWorkerCode(w)}] ${w.name}${!isWorkerActive(w) ? ' (Inactive)' : ''}</option>`).join('');
             let cws = document.getElementById('chartWorkerSelect'); if (cws) cws.innerHTML = `<option value="ALL">Active Workers</option>` + activeW.map(w => `<option value="${w.id}">[${getWorkerCode(w)}] ${w.name}</option>`).join('');
             let hed = document.getElementById('h_extra_design'); if (hed) hed.innerHTML = `<option value="">Manual Entry</option>` + designs.map(d => d ? `<option value="${d.code}">${d.code} (${d.stitches || 0} St)</option>` : '').join('');
@@ -2812,11 +2851,13 @@
             let hl = document.getElementById('h_lot_no'); if (hl) { let pv = hl.value; hl.innerHTML = lotOpts; if (pv && Array.from(hl.options).some(o => o.value === pv)) hl.value = pv; }
 
             let pmHtml = paymentModes.map(pm => pm ? `<option value="${pm.id}">${pm.name}</option>` : '').join('');
-            let nonSharedPmHtml = paymentModes.filter(pm => pm && !pm.isShared).map(pm => `<option value="${pm.id}">${pm.name}</option>`).join('') || pmHtml;
             let extraPmList = paymentModes.filter(pm => pm && (pm.dayMult === 0 || String(pm.id).startsWith('Extra')));
             let extraPmHtml = (extraPmList.length ? extraPmList : paymentModes).map(pm => `<option value="${pm.id}">${pm.name}</option>`).join('');
 
-            ['h_mode', 'wm_top_mode'].forEach(id => { let el = document.getElementById(id); if (el) { let prev = el.value; el.innerHTML = (id === 'wm_top_mode' ? nonSharedPmHtml : pmHtml); if (prev && Array.from(el.options).some(o => o.value === prev)) el.value = prev; } });
+            ['h_mode', 'wm_top_mode'].forEach(id => {
+                let el = document.getElementById(id);
+                if (el) { let prev = el.value; el.innerHTML = pmHtml; if (prev && Array.from(el.options).some(o => o.value === prev)) el.value = prev; }
+            });
             ['h_extra_mode', 'wm_ex1_mode', 'wm_ex2_mode'].forEach(id => {
                 let el = document.getElementById(id);
                 if (el) { let prev = el.value; el.innerHTML = (id === 'h_extra_mode' ? pmHtml : extraPmHtml); if (prev && Array.from(el.options).some(o => o.value === prev)) el.value = prev; else if (Array.from(el.options).some(o => o.value === 'ExtraStitch')) el.value = 'ExtraStitch'; }
@@ -2838,7 +2879,7 @@
                 let extraHit = a.hasExtraMachine && a.extraMachine && a.extraMachine !== 'NONE' && normMc(a.extraMachineNo) === target;
                 if (mainHit) {
                     let isAlt = isAlterMachine(a.machine, a.mode), mb = (a.finalBonus || 0) - (a.extraBonus || 0);
-                    let isEx2 = String(a.id || '').includes('_EX2_') || getPaymentMode(a.mode).dayMult === 0;
+                    let isEx2 = String(a.id || '').includes('_EX2_') || String(a.id || '').includes('_EX1P_') || String(a.id || '').includes('_EX2P_') || getPaymentMode(a.mode).dayMult === 0;
                     list.push({ att: a, isExtra: isEx2, machineType: a.machine, design: a.design || '-', qty: a.qty || 0, frame: a.frame || 0, bonus: mb, isAlter: isAlt, runHeads: a.runningHeads || getMachineHeads(machNo) });
                 }
                 if (extraHit) {
@@ -3071,7 +3112,7 @@
                 let wA = attendance.filter(a => a && a.workerId === w.id && a.date && a.date.startsWith(selM)).sort((a,b) => new Date(a.date) - new Date(b.date));
                 let wU = advanceData.filter(u => u && u.workerId === w.id && u.date && u.date.startsWith(selM));
                 let eff = calcEffDays(wA), base = calculateEarnedSalary(w, eff, selM), bon = wA.reduce((s, a) => s + (a.finalBonus || 0), 0), upd = wU.reduce((s, u) => s + (u.amount || 0), 0);
-                let fullC = wA.filter(a => (a.status || 'Full') === 'Full' && !String(a.id||'').includes('_EX2_')).length, halfC = wA.filter(a => a.status === 'Half').length, absC = wA.filter(a => a.status === 'Absent').length;
+                let fullC = wA.filter(a => (a.status || 'Full') === 'Full' && !String(a.id||'').includes('_EX2_') && !String(a.id||'').includes('_EX1P_') && !String(a.id||'').includes('_EX2P_')).length, halfC = wA.filter(a => a.status === 'Half').length, absC = wA.filter(a => a.status === 'Absent').length;
                 let notesList = wA.filter(a => a.note && a.note !== '-'), wSt = 0, wAlt = 0, wFr = 0;
                 wA.forEach(a => {
                     let isAlt = isAlterMachine(a.machine, a.mode);
@@ -3187,7 +3228,7 @@
             let date = document.getElementById('h_date').value, shift = document.getElementById('h_shift').value || 'Day', customBonus = parseFloat(document.getElementById('h_custom')?.value) || 0, w1 = document.getElementById('h_worker1').value, wObj = workers.find(x => x && x.id === w1), prodMode = getWorkerProdMode(wObj), isM = (prodMode === 'true' || prodMode === 'optional');
 
             if (!editId) {
-                let isDup = attendance.some(a => a && a.workerId === w1 && a.date === date && (a.shift || 'Day') === shift && !String(a.id || '').includes('_EX2_'));
+                let isDup = attendance.some(a => a && a.workerId === w1 && a.date === date && (a.shift || 'Day') === shift && !String(a.id || '').includes('_EX2_') && !String(a.id || '').includes('_EX1P_') && !String(a.id || '').includes('_EX2P_'));
                 if (isDup && !confirm(`⚠️ Warning: Is worker ki ${date} (${shift} Shift) ki Haziri pehle se save hai!\nKya aap phir bhi dobara save karna chahte hain?`)) return;
             }
 
@@ -3282,7 +3323,7 @@
             let bm = paymentModes.filter(pm => pm && !pm.isShared), pmOpts = (bm.length ? bm : paymentModes).map(pm => `<option value="${pm.id}">${pm.name}</option>`).join(''), mnOpts = getMachineNoOptionsHtml(false) || '<option value="-">-</option>', machOpts = getMachineOptionsHtml();
             tbody.innerHTML = list.map(w => {
                 let pMode = getWorkerProdMode(w), isM = (pMode === 'true' || pMode === 'optional');
-                let exists = attendance.some(a => a && a.workerId === w.id && a.date === dateStr && (a.shift || 'Day') === shift && !String(a.id || '').includes('_EX2_'));
+                let exists = attendance.some(a => a && a.workerId === w.id && a.date === dateStr && (a.shift || 'Day') === shift && !String(a.id || '').includes('_EX2_') && !String(a.id || '').includes('_EX1P_') && !String(a.id || '').includes('_EX2P_'));
                 let key = `${getWorkerCode(w)} ${w.name}`.toLowerCase();
                 let badge = exists ? '<span class="inline-block bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-bold px-1.5 rounded ml-1">🔒 Saved</span>' : '';
                 let disAttr = exists ? 'disabled' : '', rowCls = exists ? 'bg-emerald-50/50 opacity-70' : '';
@@ -3330,7 +3371,7 @@
             document.querySelectorAll('#bulk_att_body .bulk-att-row').forEach((tr, i) => {
                 let chk = tr.querySelector('.b-chk'); if (!chk || !chk.checked || chk.disabled) return;
                 let wId = tr.dataset.wid, w = workers.find(x => x.id === wId);
-                if (attendance.some(a => a && a.workerId === wId && a.date === date && (a.shift || 'Day') === shift && !String(a.id || '').includes('_EX2_'))) { skippedDup++; return; }
+                if (attendance.some(a => a && a.workerId === wId && a.date === date && (a.shift || 'Day') === shift && !String(a.id || '').includes('_EX2_') && !String(a.id || '').includes('_EX1P_') && !String(a.id || '').includes('_EX2P_'))) { skippedDup++; return; }
                 let isM = tr.dataset.ismach === 'true', pMode = tr.dataset.prodmode, status = tr.querySelector('.b-status').value, note = (tr.querySelector('.b-note').value || '').trim();
                 if ((status === 'Half' || status === 'Absent') && (!note || note === '-')) { errs.push(`${getWorkerLabel(w)}: Remarks likhein.`); return; }
                 if (!note) note = '-';
@@ -3348,7 +3389,7 @@
             showToast(`✅ ${entries.length} Saved!`); renderBulkAttendanceTable(); refreshAllData(); syncAllToFirebase();
         }
 
-        // ====== 1 WORKER FULL MONTH BULK (SAVED HISTORY + EDIT/DEL + MAIN + EXTRA 1 & 2) ======
+        // ====== 1 WORKER FULL MONTH BULK (DAY-WISE EX-1/EX-2 FIX PAGAR + 50-50 PARTNER + SAVED HISTORY) ======
         function setWmSelVal(sel, val) {
             if (!sel || val === undefined || val === null || val === '') return;
             if (!Array.from(sel.options).some(o => o.value === val)) { let opt = document.createElement('option'); opt.value = val; opt.text = val; sel.appendChild(opt); }
@@ -3365,12 +3406,30 @@
             if (wmW && mainW && Array.from(wmW.options).some(o => o.value === mainW)) wmW.value = mainW;
             onWmWorkerChange();
         }
+        function updateWmExtraInfoBanner(exNum) {
+            let infoEl = document.getElementById(`wm_ex${exNum}_info`); if (!infoEl) return;
+            let modeId = document.getElementById(`wm_ex${exNum}_mode`)?.value || 'ExtraStitch';
+            let ruleName = document.getElementById(`wm_ex${exNum}_machine`)?.value || '';
+            let pm = getPaymentMode(modeId), rule = machineRules.find(r => r && r.name === ruleName);
+            let ym = document.getElementById('wm_month')?.value || getSelMonth(), days = getDaysInMonth(ym);
+            let parts = [];
+            if (pm.bonusType === 'fixPagar') {
+                let fSal = parseFloat(rule?.fixSal) || 0;
+                let perDay = fSal > 0 ? Math.round((fSal / days) * (pm.bonusMult ?? 1)) : 0;
+                parts.push(fSal > 0 ? `Fix Pagar: ₹${fSal}/mo (~₹${perDay}/din)` : `⚠️ Is Rule mein Fix Pagar ₹0 hai (Master Settings mein dalein)`);
+            }
+            if (pm.isShared) parts.push('🤝 50-50 Shared: Bonus dono workers mein aadha-aadha batega');
+            parts.push(`Sirf neeche Ex-${exNum} ✓ ticked dino ka judega`);
+            infoEl.innerText = parts.join(' • ');
+        }
         function onWmWorkerChange() {
             let wId = document.getElementById('wm_worker')?.value, w = workers.find(x => x && x.id === wId), isM = isWorkerMachineType(w);
             document.getElementById('wm_mach_setup_bar')?.classList.toggle('hidden', !isM);
             document.getElementById('wm_copy_down_btn')?.classList.toggle('hidden', !isM);
             if (isM) {
                 applyWorkerDefaultMachine(wId, 'wm_top_machno', 'wm_top_machine');
+                let mMode = document.getElementById('wm_top_mode')?.value || 'Normal';
+                document.getElementById('wm_top_w2_wrap')?.classList.toggle('hidden', !getPaymentMode(mMode).isShared);
                 let mainNo = document.getElementById('wm_top_machno')?.value || '', otherMcs = machineNumbers.filter(m => m && m.no !== mainNo);
                 let ex1Sel = document.getElementById('wm_ex1_machno'), ex2Sel = document.getElementById('wm_ex2_machno');
                 if (ex1Sel && otherMcs[0] && (!ex1Sel.value || ex1Sel.value === mainNo)) { ex1Sel.value = otherMcs[0].no; autoSelectMachineType('wm_ex1_machno', 'wm_ex1_machine'); }
@@ -3381,6 +3440,7 @@
         function onWmTopMainChange(isMachNo) {
             if (isMachNo) autoSelectMachineType('wm_top_machno', 'wm_top_machine');
             let mNo = document.getElementById('wm_top_machno')?.value || '', mRule = document.getElementById('wm_top_machine')?.value || '', mMode = document.getElementById('wm_top_mode')?.value || 'Normal';
+            document.getElementById('wm_top_w2_wrap')?.classList.toggle('hidden', !getPaymentMode(mMode).isShared);
             document.querySelectorAll('#wm_att_body .wm-att-row[data-ismach="true"]').forEach(tr => {
                 if (tr.dataset.exists === 'true') return;
                 let sNo = tr.querySelector('.wm-machno'), sRu = tr.querySelector('.wm-machine'), sMo = tr.querySelector('.wm-mode');
@@ -3394,11 +3454,24 @@
             let u1 = !!document.getElementById('wm_use_ex1')?.checked, u2 = !!document.getElementById('wm_use_ex2')?.checked;
             document.getElementById('wm_ex1_fields')?.classList.toggle('hidden', !u1);
             document.getElementById('wm_ex2_fields')?.classList.toggle('hidden', !u2);
+            if (u1) {
+                let m1 = document.getElementById('wm_ex1_mode')?.value || 'ExtraStitch';
+                document.getElementById('wm_ex1_w2_wrap')?.classList.toggle('hidden', !getPaymentMode(m1).isShared);
+                updateWmExtraInfoBanner(1);
+            }
+            if (u2) {
+                let m2 = document.getElementById('wm_ex2_mode')?.value || 'ExtraStitch';
+                document.getElementById('wm_ex2_w2_wrap')?.classList.toggle('hidden', !getPaymentMode(m2).isShared);
+                updateWmExtraInfoBanner(2);
+            }
             renderWorkerMonthBulkTable(true);
         }
         function onWmExtraTopChange(exNum, isMachNo) {
             if (isMachNo) autoSelectMachineType(`wm_ex${exNum}_machno`, `wm_ex${exNum}_machine`);
             let valNo = document.getElementById(`wm_ex${exNum}_machno`)?.value || '';
+            let valMode = document.getElementById(`wm_ex${exNum}_mode`)?.value || 'ExtraStitch';
+            document.getElementById(`wm_ex${exNum}_w2_wrap`)?.classList.toggle('hidden', !getPaymentMode(valMode).isShared);
+            updateWmExtraInfoBanner(exNum);
             document.querySelectorAll('#wm_att_body .wm-att-row[data-ismach="true"]').forEach(tr => {
                 if (tr.dataset.exists === 'true') return;
                 let sel = tr.querySelector(`.wm-ex${exNum}-machno`);
@@ -3416,8 +3489,8 @@
                     machine: tr.querySelector('.wm-machine')?.value || '', base: tr.querySelector('.wm-base')?.value || '',
                     design: tr.querySelector('.wm-design')?.value || '', qty: tr.querySelector('.wm-qty')?.value || '',
                     frame: tr.querySelector('.wm-frame')?.value || '',
-                    ex1MachNo: tr.querySelector('.wm-ex1-machno')?.value || '', ex1Des: tr.querySelector('.wm-ex1-des')?.value || '', ex1Qty: tr.querySelector('.wm-ex1-qty')?.value || '', ex1Fr: tr.querySelector('.wm-ex1-fr')?.value || '',
-                    ex2MachNo: tr.querySelector('.wm-ex2-machno')?.value || '', ex2Des: tr.querySelector('.wm-ex2-des')?.value || '', ex2Qty: tr.querySelector('.wm-ex2-qty')?.value || '', ex2Fr: tr.querySelector('.wm-ex2-fr')?.value || '',
+                    ex1Chk: !!tr.querySelector('.wm-ex1-chk')?.checked, ex1MachNo: tr.querySelector('.wm-ex1-machno')?.value || '', ex1Des: tr.querySelector('.wm-ex1-des')?.value || '', ex1Qty: tr.querySelector('.wm-ex1-qty')?.value || '', ex1Fr: tr.querySelector('.wm-ex1-fr')?.value || '',
+                    ex2Chk: !!tr.querySelector('.wm-ex2-chk')?.checked, ex2MachNo: tr.querySelector('.wm-ex2-machno')?.value || '', ex2Des: tr.querySelector('.wm-ex2-des')?.value || '', ex2Qty: tr.querySelector('.wm-ex2-qty')?.value || '', ex2Fr: tr.querySelector('.wm-ex2-fr')?.value || '',
                     custom: tr.querySelector('.wm-custom')?.value || '0', note: tr.querySelector('.wm-note')?.value || ''
                 };
             });
@@ -3436,18 +3509,20 @@
             let useEx1 = isM && !!document.getElementById('wm_use_ex1')?.checked, useEx2 = isM && !!document.getElementById('wm_use_ex2')?.checked;
             document.getElementById('wm_mach_setup_bar')?.classList.toggle('hidden', !isM);
             document.getElementById('wm_copy_down_btn')?.classList.toggle('hidden', !isM);
+            if (useEx1) updateWmExtraInfoBanner(1);
+            if (useEx2) updateWmExtraInfoBanner(2);
 
             let topMainNo = document.getElementById('wm_top_machno')?.value || '', topMainRule = document.getElementById('wm_top_machine')?.value || '', topMainMode = document.getElementById('wm_top_mode')?.value || 'Normal';
             let topEx1No = document.getElementById('wm_ex1_machno')?.value || '', topEx2No = document.getElementById('wm_ex2_machno')?.value || '';
 
             if (!isM) head.innerHTML = `<tr><th class="p-2.5 border-b text-center w-12">Save</th><th class="p-2.5 border-b w-56">Date & Day</th><th class="p-2.5 border-b w-36">Status</th><th class="p-2.5 border-b">Remarks / Note</th></tr>`;
             else {
-                let ex1Th = useEx1 ? `<th class="p-2.5 border-b bg-amber-100 text-amber-950 w-24">Ex-1 M/C</th><th class="p-2.5 border-b bg-amber-100 text-amber-950 w-24">Ex-1 Design</th><th class="p-2.5 border-b bg-amber-100 text-amber-950 w-24">Ex-1 St/Hrs</th><th class="p-2.5 border-b bg-amber-100 text-amber-950 w-16">Ex-1 Fr</th>` : '';
-                let ex2Th = useEx2 ? `<th class="p-2.5 border-b bg-orange-100 text-orange-950 w-24">Ex-2 M/C</th><th class="p-2.5 border-b bg-orange-100 text-orange-950 w-24">Ex-2 Design</th><th class="p-2.5 border-b bg-orange-100 text-orange-950 w-24">Ex-2 St/Hrs</th><th class="p-2.5 border-b bg-orange-100 text-orange-950 w-16">Ex-2 Fr</th>` : '';
+                let ex1Th = useEx1 ? `<th class="p-2.5 border-b bg-amber-200 text-amber-950 text-center w-12" title="Jis din Ex-1 chalayi ho tick karein">Ex-1 ✓</th><th class="p-2.5 border-b bg-amber-100 text-amber-950 w-24">Ex-1 M/C</th><th class="p-2.5 border-b bg-amber-100 text-amber-950 w-24">Ex-1 Design</th><th class="p-2.5 border-b bg-amber-100 text-amber-950 w-24">Ex-1 St/Hrs</th><th class="p-2.5 border-b bg-amber-100 text-amber-950 w-16">Ex-1 Fr</th>` : '';
+                let ex2Th = useEx2 ? `<th class="p-2.5 border-b bg-orange-200 text-orange-950 text-center w-12" title="Jis din Ex-2 chalayi ho tick karein">Ex-2 ✓</th><th class="p-2.5 border-b bg-orange-100 text-orange-950 w-24">Ex-2 M/C</th><th class="p-2.5 border-b bg-orange-100 text-orange-950 w-24">Ex-2 Design</th><th class="p-2.5 border-b bg-orange-100 text-orange-950 w-24">Ex-2 St/Hrs</th><th class="p-2.5 border-b bg-orange-100 text-orange-950 w-16">Ex-2 Fr</th>` : '';
                 head.innerHTML = `<tr><th class="p-2.5 border-b text-center w-10">Save</th><th class="p-2.5 border-b min-w-[165px]">Date & Day</th><th class="p-2.5 border-b w-24">Status</th><th class="p-2.5 border-b w-28">Pay Mode</th><th class="p-2.5 border-b w-24">M/C No.</th><th class="p-2.5 border-b w-28">Rule</th><th class="p-2.5 border-b w-20">Base</th><th class="p-2.5 border-b w-24">Part/Design</th><th class="p-2.5 border-b w-24">Stitches/Hrs</th><th class="p-2.5 border-b w-16">Frame</th>${ex1Th}${ex2Th}<th class="p-2.5 border-b w-20">Custom ₹</th><th class="p-2.5 border-b min-w-[100px]">Remarks</th><th class="p-2.5 border-b text-right w-20">Bonus ₹</th></tr>`;
             }
 
-            let bm = paymentModes.filter(pm => pm && !pm.isShared), pmOpts = (bm.length ? bm : paymentModes).map(pm => `<option value="${pm.id}">${pm.name}</option>`).join('');
+            let pmOpts = paymentModes.filter(Boolean).map(pm => `<option value="${pm.id}">${pm.name}</option>`).join('');
             let mnOpts = getMachineNoOptionsHtml(false) || '<option value="-">-</option>', machOpts = getMachineOptionsHtml();
             let totalDays = getDaysInMonth(ym), rowsHtml = '', savedByDate = {}, otherShift = shift === 'Day' ? 'Night' : 'Day';
             let mFull = 0, mHalf = 0, mAbs = 0, mSt = 0, mAlt = 0, mFr = 0, mBon = 0;
@@ -3455,8 +3530,8 @@
             for (let d = 1; d <= totalDays; d++) {
                 let dateStr = `${ym}-${String(d).padStart(2, '0')}`, dtObj = new Date(dateStr + 'T00:00:00'), dayName = dtObj.toLocaleString('en-IN', { weekday: 'short' }), isSun = dtObj.getDay() === 0;
                 let dayRecs = attendance.filter(a => a && a.workerId === w.id && a.date === dateStr && (a.shift || 'Day') === shift);
-                let savedAtt = dayRecs.find(a => !String(a.id || '').includes('_EX2_')) || dayRecs[0] || null;
-                let savedEx2 = dayRecs.find(a => savedAtt && a.id !== savedAtt.id) || null;
+                let savedAtt = dayRecs.find(a => !String(a.id || '').includes('_EX2_') && !String(a.id || '').includes('_EX1P_') && !String(a.id || '').includes('_EX2P_')) || dayRecs[0] || null;
+                let savedEx2 = dayRecs.find(a => savedAtt && a.id !== savedAtt.id && (String(a.id || '').includes('_EX2_') || String(a.id || '').includes('_EX2P_'))) || null;
                 let otherHit = !savedAtt && attendance.some(a => a && a.workerId === w.id && a.date === dateStr && (a.shift || 'Day') === otherShift);
                 let exists = !!savedAtt;
 
@@ -3482,10 +3557,10 @@
                 if (!isM) {
                     rowsHtml += `<tr class="wm-att-row ${rowCls}" data-date="${dateStr}" data-issun="${isSun}" data-ismach="false" data-prodmode="false" data-exists="${exists}"><td class="p-2 text-center">${exists ? '<span class="text-emerald-600 font-black">✓</span>' : `<input type="checkbox" class="wm-chk w-4 h-4 accent-emerald-600" onchange="updateWmSelectedCount()">`}</td><td class="no-i18n p-2 font-bold whitespace-nowrap">${dateStr} <span class="text-slate-500">(${dayName})</span>${sunTag}${otherTag}${savedActions}</td><td class="p-2"><select class="wm-status w-full border p-1.5 rounded ${exists ? 'bg-white border-emerald-300 text-slate-900' : 'bg-indigo-50'} font-bold" ${disAttr} onchange="onWmRowChange(this, true)"><option value="Full">✅ Full</option><option value="Half">🌗 Half</option><option value="Absent">❌ Absent</option></select></td><td class="p-2"><input type="text" class="wm-note w-full border p-1.5 rounded ${exists ? 'bg-white border-emerald-200 text-slate-800 font-semibold' : 'bg-red-50/40'}" ${disAttr} placeholder="${exists ? '-' : 'Note...'}"></td></tr>`;
                 } else {
-                    let ex1Td = useEx1 ? `<td class="p-1.5 bg-amber-50/70"><select class="no-i18n wm-ex1-machno w-full border border-amber-300 p-1.5 rounded bg-white font-bold" ${disAttr} onchange="onWmRowChange(this)">${mnOpts}</select></td><td class="p-1.5 bg-amber-50/70"><input type="text" list="att_base_designs_list" class="wm-ex1-des w-full border border-amber-300 p-1.5 rounded bg-white font-bold" ${disAttr} placeholder="${exists ? '-' : 'Des'}" oninput="onWmRowChange(this)"></td><td class="p-1.5 bg-amber-50/70"><input type="number" step="any" class="wm-ex1-qty w-full border border-amber-400 p-1.5 rounded bg-white font-bold" ${disAttr} placeholder="0" oninput="onWmRowChange(this, true)"></td><td class="p-1.5 bg-amber-50/70"><input type="number" class="wm-ex1-fr w-full border border-amber-300 p-1.5 rounded bg-white" ${disAttr} placeholder="0" oninput="onWmRowChange(this)"></td>` : '';
-                    let ex2Td = useEx2 ? `<td class="p-1.5 bg-orange-50/70"><select class="no-i18n wm-ex2-machno w-full border border-orange-300 p-1.5 rounded bg-white font-bold" ${disAttr} onchange="onWmRowChange(this)">${mnOpts}</select></td><td class="p-1.5 bg-orange-50/70"><input type="text" list="att_base_designs_list" class="wm-ex2-des w-full border border-orange-300 p-1.5 rounded bg-white font-bold" ${disAttr} placeholder="${exists ? '-' : 'Des'}" oninput="onWmRowChange(this)"></td><td class="p-1.5 bg-orange-50/70"><input type="number" step="any" class="wm-ex2-qty w-full border border-orange-400 p-1.5 rounded bg-white font-bold" ${disAttr} placeholder="0" oninput="onWmRowChange(this, true)"></td><td class="p-1.5 bg-orange-50/70"><input type="number" class="wm-ex2-fr w-full border border-orange-300 p-1.5 rounded bg-white" ${disAttr} placeholder="0" oninput="onWmRowChange(this)"></td>` : '';
+                    let ex1Td = useEx1 ? `<td class="p-1.5 bg-amber-100/80 text-center"><input type="checkbox" class="wm-ex1-chk w-4 h-4 accent-amber-600" ${disAttr} onchange="onWmExDayCheck(this, 1)"></td><td class="p-1.5 bg-amber-50/70"><select class="no-i18n wm-ex1-machno w-full border border-amber-300 p-1.5 rounded bg-white font-bold" ${disAttr} onchange="onWmRowChange(this)">${mnOpts}</select></td><td class="p-1.5 bg-amber-50/70"><input type="text" list="att_base_designs_list" class="wm-ex1-des w-full border border-amber-300 p-1.5 rounded bg-white font-bold" ${disAttr} placeholder="${exists ? '-' : 'Des'}" oninput="onWmExInput(this, 1)"></td><td class="p-1.5 bg-amber-50/70"><input type="number" step="any" class="wm-ex1-qty w-full border border-amber-400 p-1.5 rounded bg-white font-bold" ${disAttr} placeholder="0" oninput="onWmExInput(this, 1)"></td><td class="p-1.5 bg-amber-50/70"><input type="number" class="wm-ex1-fr w-full border border-amber-300 p-1.5 rounded bg-white" ${disAttr} placeholder="0" oninput="onWmExInput(this, 1)"></td>` : '';
+                    let ex2Td = useEx2 ? `<td class="p-1.5 bg-orange-100/80 text-center"><input type="checkbox" class="wm-ex2-chk w-4 h-4 accent-orange-600" ${disAttr} onchange="onWmExDayCheck(this, 2)"></td><td class="p-1.5 bg-orange-50/70"><select class="no-i18n wm-ex2-machno w-full border border-orange-300 p-1.5 rounded bg-white font-bold" ${disAttr} onchange="onWmRowChange(this)">${mnOpts}</select></td><td class="p-1.5 bg-orange-50/70"><input type="text" list="att_base_designs_list" class="wm-ex2-des w-full border border-orange-300 p-1.5 rounded bg-white font-bold" ${disAttr} placeholder="${exists ? '-' : 'Des'}" oninput="onWmExInput(this, 2)"></td><td class="p-1.5 bg-orange-50/70"><input type="number" step="any" class="wm-ex2-qty w-full border border-orange-400 p-1.5 rounded bg-white font-bold" ${disAttr} placeholder="0" oninput="onWmExInput(this, 2)"></td><td class="p-1.5 bg-orange-50/70"><input type="number" class="wm-ex2-fr w-full border border-orange-300 p-1.5 rounded bg-white" ${disAttr} placeholder="0" oninput="onWmExInput(this, 2)"></td>` : '';
                     let inpBg = exists ? 'bg-white border-emerald-300 text-slate-900' : 'bg-white';
-                    rowsHtml += `<tr class="wm-att-row ${rowCls}" data-date="${dateStr}" data-issun="${isSun}" data-ismach="true" data-prodmode="${pMode}" data-exists="${exists}"><td class="p-2 text-center">${exists ? '<span class="text-emerald-600 font-black">✓</span>' : `<input type="checkbox" class="wm-chk w-4 h-4 accent-emerald-600" onchange="updateWmSelectedCount()">`}</td><td class="no-i18n p-2 font-bold whitespace-nowrap">${dateStr} <span class="text-slate-500">(${dayName})</span>${sunTag}${otherTag}${savedActions}${extraPills}</td><td class="p-1.5"><select class="wm-status w-full border p-1.5 rounded ${exists ? 'bg-white border-emerald-300 text-slate-900' : 'bg-indigo-50'} font-bold" ${disAttr} onchange="onWmRowChange(this, true)"><option value="Full">Full</option><option value="Half">Half</option><option value="Absent">Absent</option></select></td><td class="p-1.5"><select class="no-i18n wm-mode w-full border p-1.5 rounded ${inpBg}" ${disAttr} onchange="onWmRowChange(this)">${pmOpts}</select></td><td class="p-1.5"><select class="no-i18n wm-machno w-full border border-teal-300 p-1.5 rounded ${exists ? 'bg-white text-teal-900' : 'bg-teal-50'} font-bold" ${disAttr} onchange="onWmMachNoChange(this)">${mnOpts}</select></td><td class="p-1.5"><select class="no-i18n wm-machine w-full border p-1.5 rounded ${inpBg}" ${disAttr} onchange="onWmRowChange(this)">${machOpts}</select></td><td class="p-1.5"><input type="text" list="att_base_designs_list" class="wm-base w-full border border-indigo-200 p-1.5 rounded ${inpBg} font-bold" ${disAttr} placeholder="${exists ? '-' : '1370'}" oninput="onWmBaseInput(this)"></td><td class="p-1.5"><select class="no-i18n wm-design w-full border border-emerald-200 p-1.5 rounded ${inpBg} font-bold" ${disAttr} onchange="onWmDesignChange(this)"><option value="">${exists ? '-' : 'Manual'}</option></select></td><td class="p-1.5"><input type="number" step="any" class="wm-qty w-full border p-1.5 rounded ${inpBg} font-black" ${disAttr} placeholder="${exists ? '0' : (pMode==='optional'?'Opt 0':'0')}" oninput="onWmRowChange(this, true)"></td><td class="p-1.5"><input type="number" class="wm-frame w-full border p-1.5 rounded ${inpBg} font-bold" ${disAttr} placeholder="0" oninput="onWmRowChange(this)"></td>${ex1Td}${ex2Td}<td class="p-1.5"><input type="number" class="wm-custom w-full border p-1.5 rounded ${exists ? 'bg-white border-emerald-200 font-bold' : 'bg-emerald-50'}" ${disAttr} value="0" oninput="onWmRowChange(this)"></td><td class="p-1.5"><input type="text" class="wm-note w-full border p-1.5 rounded ${exists ? 'bg-white border-emerald-200 text-red-700 font-semibold' : 'bg-red-50/40'}" ${disAttr} placeholder="${exists ? '-' : 'Note...'}"></td><td class="no-i18n p-2 text-right font-black text-emerald-700 wm-est">₹0</td></tr>`;
+                    rowsHtml += `<tr class="wm-att-row ${rowCls}" data-date="${dateStr}" data-issun="${isSun}" data-ismach="true" data-prodmode="${pMode}" data-exists="${exists}"><td class="p-2 text-center">${exists ? '<span class="text-emerald-600 font-black">✓</span>' : `<input type="checkbox" class="wm-chk w-4 h-4 accent-emerald-600" onchange="updateWmSelectedCount()">`}</td><td class="no-i18n p-2 font-bold whitespace-nowrap">${dateStr} <span class="text-slate-500">(${dayName})</span>${sunTag}${otherTag}${savedActions}${extraPills}</td><td class="p-1.5"><select class="wm-status w-full border p-1.5 rounded ${exists ? 'bg-white border-emerald-300 text-slate-900' : 'bg-indigo-50'} font-bold" ${disAttr} onchange="onWmRowChange(this, true)"><option value="Full">Full</option><option value="Half">Half</option><option value="Absent">Absent</option></select></td><td class="p-1.5"><select class="no-i18n wm-mode w-full border p-1.5 rounded ${inpBg}" ${disAttr} onchange="onWmRowModeChange(this)">${pmOpts}</select></td><td class="p-1.5"><select class="no-i18n wm-machno w-full border border-teal-300 p-1.5 rounded ${exists ? 'bg-white text-teal-900' : 'bg-teal-50'} font-bold" ${disAttr} onchange="onWmMachNoChange(this)">${mnOpts}</select></td><td class="p-1.5"><select class="no-i18n wm-machine w-full border p-1.5 rounded ${inpBg}" ${disAttr} onchange="onWmRowChange(this)">${machOpts}</select></td><td class="p-1.5"><input type="text" list="att_base_designs_list" class="wm-base w-full border border-indigo-200 p-1.5 rounded ${inpBg} font-bold" ${disAttr} placeholder="${exists ? '-' : '1370'}" oninput="onWmBaseInput(this)"></td><td class="p-1.5"><select class="no-i18n wm-design w-full border border-emerald-200 p-1.5 rounded ${inpBg} font-bold" ${disAttr} onchange="onWmDesignChange(this)"><option value="">${exists ? '-' : 'Manual'}</option></select></td><td class="p-1.5"><input type="number" step="any" class="wm-qty w-full border p-1.5 rounded ${inpBg} font-black" ${disAttr} placeholder="${exists ? '0' : (pMode==='optional'?'Opt 0':'0')}" oninput="onWmRowChange(this, true)"></td><td class="p-1.5"><input type="number" class="wm-frame w-full border p-1.5 rounded ${inpBg} font-bold" ${disAttr} placeholder="0" oninput="onWmRowChange(this)"></td>${ex1Td}${ex2Td}<td class="p-1.5"><input type="number" class="wm-custom w-full border p-1.5 rounded ${exists ? 'bg-white border-emerald-200 font-bold' : 'bg-emerald-50'}" ${disAttr} value="0" oninput="onWmRowChange(this)"></td><td class="p-1.5"><input type="text" class="wm-note w-full border p-1.5 rounded ${exists ? 'bg-white border-emerald-200 text-red-700 font-semibold' : 'bg-red-50/40'}" ${disAttr} placeholder="${exists ? '-' : 'Note...'}"></td><td class="no-i18n p-2 text-right font-black text-emerald-700 wm-est">₹0</td></tr>`;
                 }
             }
             tbody.innerHTML = rowsHtml;
@@ -3521,12 +3596,14 @@
                         if (tr.querySelector('.wm-frame')) tr.querySelector('.wm-frame').value = a.frame || 0;
                         if (tr.querySelector('.wm-custom')) tr.querySelector('.wm-custom').value = a.customBonus || 0;
                         if (useEx1) {
+                            if (tr.querySelector('.wm-ex1-chk')) tr.querySelector('.wm-ex1-chk').checked = !!a.hasExtraMachine;
                             setWmSelVal(tr.querySelector('.wm-ex1-machno'), a.hasExtraMachine ? (a.extraMachineNo || '-') : '');
                             if (tr.querySelector('.wm-ex1-des')) tr.querySelector('.wm-ex1-des').value = a.hasExtraMachine && a.extraDesign !== '-' ? (a.extraDesign || '') : '';
                             if (tr.querySelector('.wm-ex1-qty')) tr.querySelector('.wm-ex1-qty').value = a.hasExtraMachine ? (a.extraQty || 0) : '';
                             if (tr.querySelector('.wm-ex1-fr')) tr.querySelector('.wm-ex1-fr').value = a.hasExtraMachine ? (a.extraFrame || 0) : '';
                         }
                         if (useEx2) {
+                            if (tr.querySelector('.wm-ex2-chk')) tr.querySelector('.wm-ex2-chk').checked = !!ex2;
                             setWmSelVal(tr.querySelector('.wm-ex2-machno'), ex2 ? (ex2.machineNo || '-') : '');
                             if (tr.querySelector('.wm-ex2-des')) tr.querySelector('.wm-ex2-des').value = ex2 && ex2.design !== '-' ? (ex2.design || '') : '';
                             if (tr.querySelector('.wm-ex2-qty')) tr.querySelector('.wm-ex2-qty').value = ex2 ? (ex2.qty || 0) : '';
@@ -3554,9 +3631,11 @@
                     if (tr.querySelector('.wm-design') && s.design && Array.from(tr.querySelector('.wm-design').options).some(o => o.value === s.design)) tr.querySelector('.wm-design').value = s.design;
                     if (tr.querySelector('.wm-qty')) tr.querySelector('.wm-qty').value = s.qty;
                     if (tr.querySelector('.wm-frame')) tr.querySelector('.wm-frame').value = s.frame;
+                    if (tr.querySelector('.wm-ex1-chk')) tr.querySelector('.wm-ex1-chk').checked = !!s.ex1Chk;
                     if (tr.querySelector('.wm-ex1-des')) tr.querySelector('.wm-ex1-des').value = s.ex1Des;
                     if (tr.querySelector('.wm-ex1-qty')) tr.querySelector('.wm-ex1-qty').value = s.ex1Qty;
                     if (tr.querySelector('.wm-ex1-fr')) tr.querySelector('.wm-ex1-fr').value = s.ex1Fr;
+                    if (tr.querySelector('.wm-ex2-chk')) tr.querySelector('.wm-ex2-chk').checked = !!s.ex2Chk;
                     if (tr.querySelector('.wm-ex2-des')) tr.querySelector('.wm-ex2-des').value = s.ex2Des;
                     if (tr.querySelector('.wm-ex2-qty')) tr.querySelector('.wm-ex2-qty').value = s.ex2Qty;
                     if (tr.querySelector('.wm-ex2-fr')) tr.querySelector('.wm-ex2-fr').value = s.ex2Fr;
@@ -3566,6 +3645,22 @@
                 }
             });
             updateWmSelectedCount();
+        }
+        function onWmRowModeChange(sel) {
+            if (getPaymentMode(sel.value).isShared) document.getElementById('wm_top_w2_wrap')?.classList.remove('hidden');
+            onWmRowChange(sel, false);
+        }
+        function onWmExDayCheck(chkEl, exNum) {
+            let tr = chkEl?.closest('tr'); if (!tr || tr.dataset.exists === 'true') return;
+            if (chkEl.checked) { let mainChk = tr.querySelector('.wm-chk'); if (mainChk && !mainChk.disabled) mainChk.checked = true; }
+            onWmRowChange(chkEl, false);
+        }
+        function onWmExInput(inpEl, exNum) {
+            let tr = inpEl?.closest('tr'); if (!tr || tr.dataset.exists === 'true') return;
+            let q = parseFloat(tr.querySelector(`.wm-ex${exNum}-qty`)?.value) || 0, fr = parseFloat(tr.querySelector(`.wm-ex${exNum}-fr`)?.value) || 0, des = (tr.querySelector(`.wm-ex${exNum}-des`)?.value || '').trim();
+            let exChk = tr.querySelector(`.wm-ex${exNum}-chk`);
+            if (exChk && !exChk.disabled) exChk.checked = (q > 0 || fr > 0 || des !== '');
+            onWmRowChange(inpEl, true);
         }
         function onWmMachNoChange(sel) { let tr = sel.closest('tr'), mn = machineNumbers.find(m => m && m.no === sel.value); if (mn && mn.defaultType) { let ms = tr.querySelector('.wm-machine'); if (ms && Array.from(ms.options).some(o => o.value === mn.defaultType)) ms.value = mn.defaultType; } onWmRowChange(sel); }
         function onWmBaseInput(inpEl) {
@@ -3580,20 +3675,25 @@
         function onWmRowChange(el, autoCheck = false) {
             let tr = el?.closest('tr'); if (!tr || tr.dataset.exists === 'true') return;
             let isM = tr.dataset.ismach === 'true', pMode = tr.dataset.prodmode, st = tr.querySelector('.wm-status').value, chk = tr.querySelector('.wm-chk');
-            let mainQty = isM ? (parseFloat(tr.querySelector('.wm-qty')?.value) || 0) : 0, ex1Qty = parseFloat(tr.querySelector('.wm-ex1-qty')?.value) || 0, ex2Qty = parseFloat(tr.querySelector('.wm-ex2-qty')?.value) || 0;
-            if (autoCheck && chk && !chk.disabled) { if (isM) { if (mainQty > 0 || ex1Qty > 0 || ex2Qty > 0 || st === 'Absent' || pMode === 'optional') chk.checked = true; } else chk.checked = true; }
+            let mainQty = isM ? (parseFloat(tr.querySelector('.wm-qty')?.value) || 0) : 0;
+            let ex1Active = !!tr.querySelector('.wm-ex1-chk')?.checked, ex2Active = !!tr.querySelector('.wm-ex2-chk')?.checked;
+
+            if (autoCheck && chk && !chk.disabled) {
+                if (isM) { if (mainQty > 0 || ex1Active || ex2Active || st === 'Absent' || pMode === 'optional') chk.checked = true; }
+                else chk.checked = true;
+            }
             if (isM) {
                 let estEl = tr.querySelector('.wm-est');
                 if (estEl) {
                     let cust = parseFloat(tr.querySelector('.wm-custom')?.value) || 0;
                     let totalBon = calcProductionBonus(getPaymentMode(tr.querySelector('.wm-mode').value), tr.querySelector('.wm-machine').value, tr.querySelector('.wm-design').value || '-', mainQty, parseFloat(tr.querySelector('.wm-frame').value) || 0, tr.dataset.date, st) + cust;
-                    if (document.getElementById('wm_use_ex1')?.checked && tr.querySelector('.wm-ex1-qty')) {
+                    if (document.getElementById('wm_use_ex1')?.checked && ex1Active && st !== 'Absent') {
                         let ex1Pm = getPaymentMode(document.getElementById('wm_ex1_mode')?.value || 'ExtraStitch'), ex1Rule = document.getElementById('wm_ex1_machine')?.value || tr.querySelector('.wm-machine').value;
-                        if (ex1Qty > 0 || ex1Pm.bonusType === 'fixPagar') totalBon += calcProductionBonus(ex1Pm, ex1Rule, (tr.querySelector('.wm-ex1-des')?.value || '').trim() || '-', ex1Qty, parseFloat(tr.querySelector('.wm-ex1-fr')?.value) || 0, tr.dataset.date, st);
+                        totalBon += calcProductionBonus(ex1Pm, ex1Rule, (tr.querySelector('.wm-ex1-des')?.value || '').trim() || '-', parseFloat(tr.querySelector('.wm-ex1-qty')?.value) || 0, parseFloat(tr.querySelector('.wm-ex1-fr')?.value) || 0, tr.dataset.date, st);
                     }
-                    if (document.getElementById('wm_use_ex2')?.checked && tr.querySelector('.wm-ex2-qty')) {
+                    if (document.getElementById('wm_use_ex2')?.checked && ex2Active && st !== 'Absent') {
                         let ex2Pm = getPaymentMode(document.getElementById('wm_ex2_mode')?.value || 'ExtraStitch'), ex2Rule = document.getElementById('wm_ex2_machine')?.value || tr.querySelector('.wm-machine').value;
-                        if (ex2Qty > 0 || ex2Pm.bonusType === 'fixPagar') totalBon += calcProductionBonus(ex2Pm, ex2Rule, (tr.querySelector('.wm-ex2-des')?.value || '').trim() || '-', ex2Qty, parseFloat(tr.querySelector('.wm-ex2-fr')?.value) || 0, tr.dataset.date, st);
+                        totalBon += calcProductionBonus(ex2Pm, ex2Rule, (tr.querySelector('.wm-ex2-des')?.value || '').trim() || '-', parseFloat(tr.querySelector('.wm-ex2-qty')?.value) || 0, parseFloat(tr.querySelector('.wm-ex2-fr')?.value) || 0, tr.dataset.date, st);
                     }
                     estEl.innerText = '₹' + totalBon.toFixed(0);
                 }
@@ -3634,47 +3734,104 @@
         function saveWorkerMonthBulkAttendance() {
             let wId = document.getElementById('wm_worker')?.value, shift = document.getElementById('wm_shift')?.value || 'Day', w = workers.find(x => x && x.id === wId);
             if (!w) { alert("Worker select karein!"); return; }
+
             let useEx1 = !!document.getElementById('wm_use_ex1')?.checked, useEx2 = !!document.getElementById('wm_use_ex2')?.checked;
             let ex1ModeId = document.getElementById('wm_ex1_mode')?.value || 'ExtraStitch', ex1RuleName = document.getElementById('wm_ex1_machine')?.value || '';
             let ex2ModeId = document.getElementById('wm_ex2_mode')?.value || 'ExtraStitch', ex2RuleName = document.getElementById('wm_ex2_machine')?.value || '';
             if ((getPaymentMode(ex2ModeId).dayMult ?? 0) !== 0) ex2ModeId = 'ExtraStitch';
 
+            let topW2 = document.getElementById('wm_top_worker2')?.value || '';
+            let ex1W2 = document.getElementById('wm_ex1_worker2')?.value || '';
+            let ex2W2 = document.getElementById('wm_ex2_worker2')?.value || '';
+
+            let selectedRows = Array.from(document.querySelectorAll('#wm_att_body .wm-att-row')).filter(tr => tr.querySelector('.wm-chk')?.checked && !tr.querySelector('.wm-chk')?.disabled);
+            if (!selectedRows.length) { alert("Kam se kam 1 din select karein!"); return; }
+
+            let needsTopW2 = selectedRows.some(tr => tr.dataset.ismach === 'true' && getPaymentMode(tr.querySelector('.wm-mode')?.value).isShared);
+            if (needsTopW2 && (!topW2 || topW2 === wId)) { alert("Main Machine mein 50-50 rule chuna hai — upar 2nd Partner Worker select karein (alag worker)!"); return; }
+
+            let needsEx1W2 = useEx1 && getPaymentMode(ex1ModeId).isShared && selectedRows.some(tr => tr.querySelector('.wm-ex1-chk')?.checked && tr.querySelector('.wm-status')?.value !== 'Absent');
+            if (needsEx1W2 && (!ex1W2 || ex1W2 === wId)) { alert("Extra Machine 1 mein 50-50 rule chuna hai — upar Ex-1 2nd Worker select karein (alag worker)!"); return; }
+
+            let needsEx2W2 = useEx2 && getPaymentMode(ex2ModeId).isShared && selectedRows.some(tr => tr.querySelector('.wm-ex2-chk')?.checked && tr.querySelector('.wm-status')?.value !== 'Absent');
+            if (needsEx2W2 && (!ex2W2 || ex2W2 === wId)) { alert("Extra Machine 2 mein 50-50 rule chuna hai — upar Ex-2 2nd Worker select karein (alag worker)!"); return; }
+
+            let topW2Obj = workers.find(x => x && x.id === topW2);
+
             let entries = [], errs = [], skippedDup = 0, extraCount = 0, ts = Date.now();
-            document.querySelectorAll('#wm_att_body .wm-att-row').forEach((tr, i) => {
-                let chk = tr.querySelector('.wm-chk'); if (!chk || !chk.checked || chk.disabled) return;
+            selectedRows.forEach((tr, i) => {
                 let date = tr.dataset.date;
-                if (attendance.some(a => a && a.workerId === wId && a.date === date && (a.shift || 'Day') === shift && !String(a.id || '').includes('_EX2_'))) { skippedDup++; return; }
+                if (attendance.some(a => a && a.workerId === wId && a.date === date && (a.shift || 'Day') === shift && !String(a.id || '').includes('_EX2_') && !String(a.id || '').includes('_EX1P_') && !String(a.id || '').includes('_EX2P_'))) { skippedDup++; return; }
                 let isM = tr.dataset.ismach === 'true', pMode = tr.dataset.prodmode, status = tr.querySelector('.wm-status').value, note = (tr.querySelector('.wm-note').value || '').trim();
                 if ((status === 'Half' || status === 'Absent') && (!note || note === '-')) { errs.push(`${date}: Remarks likhein.`); return; }
                 if (!note) note = '-';
-                if (!isM) entries.push({ id: `A_WM_${ts}_${i}`, workerId: wId, date, shift, status, lotNo: '', mode: 'Normal', machineNo: '', runningHeads: 0, machine: 'NONE', design: '-', designItems: [], frame: 0, qty: 0, customBonus: 0, note, finalBonus: 0, hasExtraMachine: false });
-                else {
+
+                if (!isM) {
+                    entries.push({ id: `A_WM_${ts}_${i}`, workerId: wId, date, shift, status, lotNo: '', mode: 'Normal', machineNo: '', runningHeads: 0, machine: 'NONE', design: '-', designItems: [], frame: 0, qty: 0, customBonus: 0, note, finalBonus: 0, hasExtraMachine: false });
+                } else {
                     let mode = tr.querySelector('.wm-mode').value, pmObj = getPaymentMode(mode), machineNo = tr.querySelector('.wm-machno').value || '', machine = tr.querySelector('.wm-machine').value, baseVal = (tr.querySelector('.wm-base')?.value || '').trim(), design = tr.querySelector('.wm-design').value || baseVal || '-', qty = parseFloat(tr.querySelector('.wm-qty').value) || 0, frame = parseFloat(tr.querySelector('.wm-frame').value) || 0, customBonus = parseFloat(tr.querySelector('.wm-custom')?.value) || 0;
                     if (pMode !== 'optional' && (pmObj.bonusType === 'stitch' || pmObj.bonusType === 'alter' || isAlterMachine(machine, mode)) && !qty && status !== 'Absent') { errs.push(`${date}: Main Stitches/Hrs dalein.`); return; }
                     let mainBon = calcProductionBonus(pmObj, machine, design, qty, frame, date, status);
 
+                    // EXTRA MACHINE 1 (ONLY ON DATES WHERE Ex-1 ✓ IS TICKED)
                     let hasExtraMachine = false, extraMode = '', extraMachineNo = '', extraRunningHeads = 0, extraMachine = '', extraDesign = '-', extraQty = 0, extraFrame = 0, extraBonus = 0;
-                    if (useEx1 && status !== 'Absent' && tr.querySelector('.wm-ex1-qty')) {
-                        let e1Pm = getPaymentMode(ex1ModeId), e1Qty = parseFloat(tr.querySelector('.wm-ex1-qty').value) || 0, e1Fr = parseFloat(tr.querySelector('.wm-ex1-fr')?.value) || 0, e1Des = (tr.querySelector('.wm-ex1-des')?.value || '').trim() || '-', e1No = tr.querySelector('.wm-ex1-machno')?.value || '', e1Rule = ex1RuleName || machine;
-                        if (e1Qty > 0 || e1Pm.bonusType === 'fixPagar') {
-                            hasExtraMachine = true; extraMode = ex1ModeId; extraMachineNo = e1No; extraRunningHeads = getMachineHeads(e1No); extraMachine = e1Rule; extraDesign = e1Des; extraQty = e1Qty; extraFrame = e1Fr;
-                            extraBonus = calcProductionBonus(e1Pm, e1Rule, e1Des, e1Qty, e1Fr, date, status); extraCount++;
+                    let ex1Checked = useEx1 && status !== 'Absent' && !!tr.querySelector('.wm-ex1-chk')?.checked;
+                    if (ex1Checked) {
+                        let e1Pm = getPaymentMode(ex1ModeId), e1Qty = parseFloat(tr.querySelector('.wm-ex1-qty')?.value) || 0, e1Fr = parseFloat(tr.querySelector('.wm-ex1-fr')?.value) || 0, e1Des = (tr.querySelector('.wm-ex1-des')?.value || '').trim() || '-', e1No = tr.querySelector('.wm-ex1-machno')?.value || '', e1Rule = ex1RuleName || machine;
+                        if (e1Pm.bonusType !== 'fixPagar' && (e1Pm.bonusType === 'stitch' || e1Pm.bonusType === 'alter' || isAlterMachine(e1Rule, ex1ModeId)) && !e1Qty) { errs.push(`${date}: Ex-1 Stitches/Hrs dalein (ya Ex-1 ✓ untick karein).`); return; }
+                        hasExtraMachine = true; extraMode = ex1ModeId; extraMachineNo = e1No; extraRunningHeads = getMachineHeads(e1No); extraMachine = e1Rule; extraDesign = e1Des; extraQty = e1Qty; extraFrame = e1Fr;
+                        extraBonus = calcProductionBonus(e1Pm, e1Rule, e1Des, e1Qty, e1Fr, date, status);
+                        extraCount++;
+
+                        if (e1Pm.isShared && ex1W2 && ex1W2 !== wId) {
+                            let pMode1 = (e1Pm.dayMult ?? 0) === 0 ? ex1ModeId : 'ExtraShared50';
+                            entries.push({
+                                id: `A_WM_EX1P_${ts}_${i}`, workerId: ex1W2, date, shift, status, lotNo: '', mode: pMode1,
+                                machineNo: e1No, runningHeads: getMachineHeads(e1No), machine: e1Rule, design: e1Des,
+                                designItems: [{ design: e1Des, qty: e1Qty, frame: e1Fr }], frame: e1Fr, qty: e1Qty, customBonus: 0,
+                                note: `Ex-1 50-50 with ${w.name}`, hasExtraMachine: false, extraMode: '', extraMachineNo: '', extraRunningHeads: 0, extraMachine: '', extraDesign: '-', extraQty: 0, extraFrame: 0, extraBonus: 0,
+                                finalBonus: extraBonus
+                            });
                         }
                     }
-                    entries.push({ id: `A_WM_${ts}_${i}`, workerId: wId, date, shift, status, lotNo: '', mode, machineNo, runningHeads: getMachineHeads(machineNo), machine, design, designItems: [{ design, qty, frame }], frame, qty, customBonus, note, hasExtraMachine, extraMode, extraMachineNo, extraRunningHeads, extraMachine, extraDesign, extraQty, extraFrame, extraBonus, finalBonus: mainBon + extraBonus + customBonus });
 
-                    if (useEx2 && status !== 'Absent' && tr.querySelector('.wm-ex2-qty')) {
-                        let e2Pm = getPaymentMode(ex2ModeId), e2Qty = parseFloat(tr.querySelector('.wm-ex2-qty').value) || 0, e2Fr = parseFloat(tr.querySelector('.wm-ex2-fr')?.value) || 0, e2Des = (tr.querySelector('.wm-ex2-des')?.value || '').trim() || '-', e2No = tr.querySelector('.wm-ex2-machno')?.value || '', e2Rule = ex2RuleName || machine;
-                        if (e2Qty > 0 || e2Pm.bonusType === 'fixPagar') {
-                            let e2Bon = calcProductionBonus(e2Pm, e2Rule, e2Des, e2Qty, e2Fr, date, status);
-                            entries.push({ id: `A_WM_EX2_${ts}_${i}`, workerId: wId, date, shift, status, lotNo: '', mode: ex2ModeId, machineNo: e2No, runningHeads: getMachineHeads(e2No), machine: e2Rule, design: e2Des, designItems: [{ design: e2Des, qty: e2Qty, frame: e2Fr }], frame: e2Fr, qty: e2Qty, customBonus: 0, note: note !== '-' ? `Extra M/C 2 • ${note}` : 'Extra M/C 2', hasExtraMachine: false, extraMode: '', extraMachineNo: '', extraRunningHeads: 0, extraMachine: '', extraDesign: '-', extraQty: 0, extraFrame: 0, extraBonus: 0, finalBonus: e2Bon });
-                            extraCount++;
+                    if (pmObj.isShared && topW2 && topW2 !== wId) {
+                        let sc = customBonus / 2;
+                        let n1 = note !== '-' ? `${note} (50-50: ${topW2Obj ? topW2Obj.name : topW2})` : `50-50 with ${topW2Obj ? topW2Obj.name : topW2}`;
+                        let n2 = note !== '-' ? `${note} (50-50: ${w.name})` : `50-50 with ${w.name}`;
+                        entries.push(
+                            { id: `A_WM_${ts}_${i}`, workerId: wId, date, shift, status, lotNo: '', mode, machineNo, runningHeads: getMachineHeads(machineNo), machine, design, designItems: [{ design, qty, frame }], frame, qty, customBonus: sc, note: n1, hasExtraMachine, extraMode, extraMachineNo, extraRunningHeads, extraMachine, extraDesign, extraQty, extraFrame, extraBonus, finalBonus: mainBon + extraBonus + sc },
+                            { id: `A_WM_P_${ts}_${i}`, workerId: topW2, date, shift, status, lotNo: '', mode, machineNo, runningHeads: getMachineHeads(machineNo), machine, design, designItems: [{ design, qty, frame }], frame, qty, customBonus: sc, note: n2, hasExtraMachine: false, extraMode: '', extraMachineNo: '', extraRunningHeads: 0, extraMachine: '', extraDesign: '-', extraQty: 0, extraFrame: 0, extraBonus: 0, finalBonus: mainBon + sc }
+                        );
+                    } else {
+                        entries.push({ id: `A_WM_${ts}_${i}`, workerId: wId, date, shift, status, lotNo: '', mode, machineNo, runningHeads: getMachineHeads(machineNo), machine, design, designItems: [{ design, qty, frame }], frame, qty, customBonus, note, hasExtraMachine, extraMode, extraMachineNo, extraRunningHeads, extraMachine, extraDesign, extraQty, extraFrame, extraBonus, finalBonus: mainBon + extraBonus + customBonus });
+                    }
+
+                    // EXTRA MACHINE 2 (ONLY ON DATES WHERE Ex-2 ✓ IS TICKED)
+                    let ex2Checked = useEx2 && status !== 'Absent' && !!tr.querySelector('.wm-ex2-chk')?.checked;
+                    if (ex2Checked) {
+                        let e2Pm = getPaymentMode(ex2ModeId), e2Qty = parseFloat(tr.querySelector('.wm-ex2-qty')?.value) || 0, e2Fr = parseFloat(tr.querySelector('.wm-ex2-fr')?.value) || 0, e2Des = (tr.querySelector('.wm-ex2-des')?.value || '').trim() || '-', e2No = tr.querySelector('.wm-ex2-machno')?.value || '', e2Rule = ex2RuleName || machine;
+                        if (e2Pm.bonusType !== 'fixPagar' && (e2Pm.bonusType === 'stitch' || e2Pm.bonusType === 'alter' || isAlterMachine(e2Rule, ex2ModeId)) && !e2Qty) { errs.push(`${date}: Ex-2 Stitches/Hrs dalein (ya Ex-2 ✓ untick karein).`); return; }
+                        let e2Bon = calcProductionBonus(e2Pm, e2Rule, e2Des, e2Qty, e2Fr, date, status);
+                        entries.push({ id: `A_WM_EX2_${ts}_${i}`, workerId: wId, date, shift, status, lotNo: '', mode: ex2ModeId, machineNo: e2No, runningHeads: getMachineHeads(e2No), machine: e2Rule, design: e2Des, designItems: [{ design: e2Des, qty: e2Qty, frame: e2Fr }], frame: e2Fr, qty: e2Qty, customBonus: 0, note: note !== '-' ? `Extra M/C 2 • ${note}` : 'Extra M/C 2', hasExtraMachine: false, extraMode: '', extraMachineNo: '', extraRunningHeads: 0, extraMachine: '', extraDesign: '-', extraQty: 0, extraFrame: 0, extraBonus: 0, finalBonus: e2Bon });
+                        extraCount++;
+
+                        if (e2Pm.isShared && ex2W2 && ex2W2 !== wId) {
+                            let pMode2 = (e2Pm.dayMult ?? 0) === 0 ? ex2ModeId : 'ExtraShared50';
+                            entries.push({
+                                id: `A_WM_EX2P_${ts}_${i}`, workerId: ex2W2, date, shift, status, lotNo: '', mode: pMode2,
+                                machineNo: e2No, runningHeads: getMachineHeads(e2No), machine: e2Rule, design: e2Des,
+                                designItems: [{ design: e2Des, qty: e2Qty, frame: e2Fr }], frame: e2Fr, qty: e2Qty, customBonus: 0,
+                                note: `Ex-2 50-50 with ${w.name}`, hasExtraMachine: false, extraMode: '', extraMachineNo: '', extraRunningHeads: 0, extraMachine: '', extraDesign: '-', extraQty: 0, extraFrame: 0, extraBonus: 0,
+                                finalBonus: e2Bon
+                            });
                         }
                     }
                 }
             });
+
             if (errs.length) { alert(errs.slice(0, 6).join('\n')); return; }
-            if (!entries.length) { alert(skippedDup ? `${skippedDup} duplicate din skip.` : "Kam se kam 1 din select karein!"); return; }
+            if (!entries.length) { alert(skippedDup ? `${skippedDup} duplicate din skip.` : "Koi nayi entry save karne ke liye nahi hai."); return; }
             attendance.push(...entries); saveAllLocal();
             showToast(`✅ ${w.name}: ${entries.length} Entries Saved${extraCount ? ` (+${extraCount} Extra M/C)` : ''}!`);
             renderWorkerMonthBulkTable(); refreshAllData(); syncAllToFirebase();
@@ -4054,7 +4211,7 @@
                     thDays += `<th class="no-i18n p-1.5 border text-center text-[10px] ${isSun ? 'bg-amber-200 text-amber-950' : 'bg-indigo-50'}">${d}</th>`;
                 }
                 let mRows = vis.map(w => {
-                    let wA = attendance.filter(a => a.workerId === w.id && a.date.startsWith(selM) && !String(a.id || '').includes('_EX2_'));
+                    let wA = attendance.filter(a => a.workerId === w.id && a.date.startsWith(selM) && !String(a.id || '').includes('_EX2_') && !String(a.id || '').includes('_EX1P_') && !String(a.id || '').includes('_EX2P_'));
                     let pC = 0, hC = 0, aC = 0, tds = '';
                     for (let d = 1; d <= tDays; d++) {
                         let ds = `${selM}-${String(d).padStart(2, '0')}`;
@@ -4188,7 +4345,7 @@
             document.getElementById('mus_thead').innerHTML = `<tr>${hCells}</tr>`;
             let vis = workers.filter(w => isWorkerActive(w) || attendance.some(a => a.workerId === w.id && a.date.startsWith(selM)));
             document.getElementById('mus_tbody').innerHTML = vis.map(w => {
-                let wA = attendance.filter(a => a.workerId === w.id && a.date.startsWith(selM) && !String(a.id || '').includes('_EX2_'));
+                let wA = attendance.filter(a => a.workerId === w.id && a.date.startsWith(selM) && !String(a.id || '').includes('_EX2_') && !String(a.id || '').includes('_EX1P_') && !String(a.id || '').includes('_EX2P_'));
                 let pC = 0, hC = 0, aC = 0, cells = `<td style="white-space:nowrap; font-size:9px;"><b>[${getWorkerCode(w)}]</b> ${w.name}</td>`;
                 for (let d = 1; d <= tDays; d++) {
                     let rec = wA.find(x => x.date === `${selM}-${String(d).padStart(2, '0')}`), lbl = '-', bg = '#fff';
@@ -4268,10 +4425,10 @@
             let exBonus = p.hasExtraMachine ? calcProductionBonus(getPaymentMode('ExtraStitch'), p.extraMachine, p.extraDesign, p.extraQty, p.extraFrame, p.date, 'Full') : 0;
             attendance.push({
                 id: 'A_' + Date.now(), workerId: p.workerId, date: p.date, shift: p.shift || 'Day', status: 'Full',
-                lotNo: p.lotNo || '', mode: 'Normal', machineNo: p.machineNo, runningHeads: getMachineHeads(p.machineNo),
+                lotNo: p.lotNo || '', mode: 'Normal', machineNo: p.machineNo, runningHeads: p.runningHeads || getMachineHeads(p.machineNo),
                 machine: p.machine, design: p.design, designItems: items, frame: p.frame, qty: p.qty, customBonus: 0, note: p.note,
                 hasExtraMachine: !!p.hasExtraMachine, extraMode: p.hasExtraMachine ? 'ExtraStitch' : '',
-                extraMachineNo: p.extraMachineNo || '', extraRunningHeads: p.hasExtraMachine ? getMachineHeads(p.extraMachineNo) : 0,
+                extraMachineNo: p.extraMachineNo || '', extraRunningHeads: p.extraRunningHeads || (p.hasExtraMachine ? getMachineHeads(p.extraMachineNo) : 0),
                 extraMachine: p.extraMachine || '', extraDesign: p.extraDesign || '-', extraFrame: p.extraFrame || 0, extraQty: p.extraQty || 0,
                 extraBonus: exBonus, finalBonus: bonus + exBonus
             });
