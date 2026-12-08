@@ -1031,7 +1031,7 @@
                     <div class="mt-4 border-t pt-4"><div class="border rounded bg-slate-50 text-sm divide-y" id="categoryList"></div></div>
                 </div>
 
-                <!-- Workers (WITH FIX/EXACT/30 RULES & JOINING DATE) -->
+                <!-- Workers -->
                 <div id="m_worker" class="master-panel">
                     <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-2 mb-4"><h3 class="font-bold text-lg text-indigo-700" id="w_form_title">Add / Update Worker</h3><button type="button" onclick="document.getElementById('bulk_worker_box').classList.toggle('hidden')" class="bg-amber-100 text-amber-900 px-3 py-1.5 rounded-lg text-xs font-bold border border-amber-300"><i class="fa-solid fa-bolt"></i> Bulk Add Workers</button></div>
                     <div id="bulk_worker_box" class="hidden mb-5 p-4 rounded-xl border-2 border-amber-300 bg-amber-50 space-y-3">
@@ -1179,7 +1179,7 @@
                     <div class="mt-4 border-t pt-4"><div class="border rounded bg-slate-50 text-sm divide-y" id="machineRuleList"></div></div>
                 </div>
 
-                <!-- Payment Modes (WITH FIX 28/30/31 & EXACT 31/30/28 SALARY MONTH BASIS) -->
+                <!-- Payment Modes -->
                 <div id="m_paymode" class="master-panel">
                     <h3 class="font-bold text-lg mb-4 text-purple-700 border-b pb-2">Manage Payment Modes (Fix Month / Exact Days / Extra / 50-50)</h3>
                     <form id="pm_form" onsubmit="savePaymentMode(event)" class="space-y-3 mb-4 bg-purple-50/60 p-4 rounded-xl border border-purple-200">
@@ -1237,7 +1237,7 @@
 
     <!-- WORKER FULL ACCOUNT (A/C) & MACHINE DAY HISTORY MODAL -->
     <div id="workerAcModal" class="modal fixed inset-0 bg-black bg-opacity-60 z-[125] items-center justify-center p-3 md:p-5">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl overflow-hidden flex flex-col max-h-[92vh]">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl overflow-hidden flex flex-col max-h-[92vh]">
             <div class="bg-indigo-950 text-white p-4 flex justify-between items-center shrink-0">
                 <div>
                     <h3 class="font-black text-base md:text-lg" id="ac_modal_title">Worker Account (A/C)</h3>
@@ -1310,26 +1310,35 @@
         <img id="photoModalImg" class="max-w-full max-h-[90vh] rounded-xl shadow-2xl border-2 border-white" alt="Full Photo">
     </div>
 
-    <!-- Hidden A4 1-PAGE PDF: WORKER PAYSLIP (COMPACT FOR 31 DAYS FIT) -->
+    <!-- Hidden A4 1-PAGE PDF: WORKER PAYSLIP (DYNAMIC MACHINE COLUMNS × DATE ROWS, PAGAR & BONUS ALAG) -->
     <div id="payslip-container" class="payslip-box no-i18n" style="padding:6px; font-size:11px;">
-        <div style="text-align:center; margin-bottom:8px;">
-            <img src="logo.png?v=3" onerror="this.style.display='none'" style="width:90px; height:auto; margin:0 auto 3px auto; display:block;" alt="Logo">
-            <h1 style="font-size:20px; font-weight:bold; margin:0; color:#312e81;">Mahi and Devansh co.</h1>
-            <p style="font-size:11px; margin:2px 0 0 0;">Worker Salary Statement | Month: <span id="slip_month" style="font-weight:bold;"></span></p>
+        <div style="text-align:center; margin-bottom:6px;">
+            <img src="logo.png?v=3" onerror="this.style.display='none'" style="width:82px; height:auto; margin:0 auto 2px auto; display:block;" alt="Logo">
+            <h1 style="font-size:19px; font-weight:bold; margin:0; color:#312e81;">Mahi and Devansh co.</h1>
+            <p style="font-size:11px; margin:2px 0 0 0;">Worker Machine-Wise Salary & Bonus Statement | Month: <span id="slip_month" style="font-weight:bold;"></span></p>
         </div>
-        <div style="display:flex; justify-content:space-between; border:1.5px solid black; padding:6px 8px; margin-bottom:8px; background-color:#f3f4f6; font-size:11px;">
+        <div style="display:flex; justify-content:space-between; border:1.5px solid black; padding:5px 8px; margin-bottom:6px; background-color:#f3f4f6; font-size:11px;">
             <div><p style="margin:1px 0;"><strong>Worker ID:</strong> <span id="slip_code"></span></p><p style="margin:1px 0;"><strong>Name:</strong> <span id="slip_name"></span></p><p style="margin:1px 0;"><strong>Rule:</strong> <span id="slip_rule"></span></p></div>
             <div style="text-align:right;"><p style="margin:1px 0;"><strong>Category:</strong> <span id="slip_cat"></span></p><p style="margin:1px 0;"><strong>Month Salary Rate:</strong> ₹<span id="slip_salary"></span></p><p style="margin:1px 0;"><strong>Effective Days:</strong> <span id="slip_days"></span></p></div>
         </div>
-        <table style="margin-bottom:8px;"><thead style="background-color:#e5e7eb;"><tr><th style="padding:3px 4px; font-size:10px;">Date</th><th style="padding:3px 4px; font-size:10px;">M/C No. & Type / Designs</th><th style="padding:3px 4px; font-size:10px;">Stitches/Frame</th><th style="padding:3px 4px; font-size:10px;">Base ₹</th><th style="padding:3px 4px; font-size:10px;">Bonus ₹</th><th style="padding:3px 4px; font-size:10px;">Remarks</th></tr></thead><tbody id="slip_daily_logs"></tbody></table>
-        <table style="margin-bottom:8px;">
-            <tr><td style="font-weight:bold; padding:3px 5px; font-size:11px;">Total Base Salary Earned</td><td style="text-align:right; padding:3px 5px; font-size:11px;" id="slip_base">0</td></tr>
-            <tr><td style="font-weight:bold; color:green; padding:3px 5px; font-size:11px;">Total Bonus</td><td style="text-align:right; font-weight:bold; color:green; padding:3px 5px; font-size:11px;" id="slip_bonus">0</td></tr>
-            <tr><td style="font-weight:bold; color:#4f46e5; padding:3px 5px; font-size:11px;">Pichla Baki</td><td style="text-align:right; font-weight:bold; padding:3px 5px; font-size:11px;" id="slip_prev">0</td></tr>
-            <tr><td style="font-weight:bold; color:red; padding:3px 5px; font-size:11px;">Total Advance / Paid</td><td style="text-align:right; font-weight:bold; color:red; padding:3px 5px; font-size:11px;" id="slip_upad">0</td></tr>
-            <tr style="background-color:#fef08a;"><th style="text-align:left; font-size:14px; padding:4px 5px;">Net Salary Payable</th><th style="text-align:right; font-size:16px; padding:4px 5px;" id="slip_net">0</th></tr>
+        <!-- MACHINE-WISE SUMMARY BAR (PAGAR + BONUS PER MACHINE) -->
+        <div id="slip_mc_summary" style="margin-bottom:6px;"></div>
+        <!-- DYNAMIC MACHINE-COLUMN × DATE-ROW MATRIX TABLE -->
+        <table style="margin-bottom:6px;">
+            <thead id="slip_table_head" style="background-color:#e5e7eb;"></thead>
+            <tbody id="slip_daily_logs"></tbody>
+            <tfoot id="slip_table_foot" style="background-color:#f1f5f9; font-weight:bold;"></tfoot>
         </table>
-        <div style="display:flex; justify-content:space-between; margin-top:22px; font-size:11px;"><p style="font-weight:bold; border-top:1px solid black; padding-top:4px;">Manager Signature</p><p style="font-weight:bold; border-top:1px solid black; padding-top:4px;">Worker Signature</p></div>
+        <!-- FINAL FINANCIAL SUMMARY -->
+        <table style="margin-bottom:6px;">
+            <tr><td style="font-weight:bold; padding:3px 5px; font-size:11px;">Total Base Pagar Earned</td><td style="text-align:right; padding:3px 5px; font-size:11px; font-weight:bold;" id="slip_base">₹0</td></tr>
+            <tr id="slip_extrapagar_row" style="display:none;"><td style="font-weight:bold; color:#0f766e; padding:3px 5px; font-size:11px;">Extra Machine Fix Pagar</td><td style="text-align:right; font-weight:bold; color:#0f766e; padding:3px 5px; font-size:11px;" id="slip_extrapagar">₹0</td></tr>
+            <tr><td style="font-weight:bold; color:green; padding:3px 5px; font-size:11px;">Total Machine Bonus (Stitch / Alter)</td><td style="text-align:right; font-weight:bold; color:green; padding:3px 5px; font-size:11px;" id="slip_bonus">₹0</td></tr>
+            <tr><td style="font-weight:bold; color:#4f46e5; padding:3px 5px; font-size:11px;">Pichla Baki</td><td style="text-align:right; font-weight:bold; padding:3px 5px; font-size:11px;" id="slip_prev">₹0</td></tr>
+            <tr><td style="font-weight:bold; color:red; padding:3px 5px; font-size:11px;">Total Advance / Paid</td><td style="text-align:right; font-weight:bold; color:red; padding:3px 5px; font-size:11px;" id="slip_upad">-₹0</td></tr>
+            <tr style="background-color:#fef08a;"><th style="text-align:left; font-size:13px; padding:4px 5px;">Net Salary Payable</th><th style="text-align:right; font-size:15px; padding:4px 5px;" id="slip_net">₹0</th></tr>
+        </table>
+        <div style="display:flex; justify-content:space-between; margin-top:18px; font-size:11px;"><p style="font-weight:bold; border-top:1px solid black; padding-top:3px;">Manager Signature</p><p style="font-weight:bold; border-top:1px solid black; padding-top:3px;">Worker Signature</p></div>
     </div>
 
     <!-- Hidden A4 1-PAGE PDF: MACHINE REPORT -->
@@ -2547,16 +2556,25 @@
         function updateLiveBonusPreview() {
             let valEl = document.getElementById('h_live_bonus_val'); if (!valEl) return;
             let w = workers.find(x => x && x.id === document.getElementById('h_worker1')?.value), status = document.getElementById('h_status')?.value || 'Full';
-            if (!isWorkerMachineType(w) || status === 'Absent') { valEl.innerText = '₹0'; return; }
-            let date = document.getElementById('h_date')?.value || new Date().toISOString().slice(0, 10), pmObj = getPaymentMode(document.getElementById('h_mode')?.value), machine = document.getElementById('h_machine')?.value || '';
+            if (!isWorkerMachineType(w) || status === 'Absent') { valEl.innerHTML = '₹0'; return; }
+            let date = document.getElementById('h_date')?.value || new Date().toISOString().slice(0, 10), pmObj = getPaymentMode(document.getElementById('h_mode')?.value), machine = document.getElementById('h_machine')?.value || '', mainNo = document.getElementById('h_machine_no')?.value || machine || 'M/C';
             let designItems = readAttDesignRows(), qty = designItems.reduce((s, i) => s + i.qty, 0), frame = designItems.reduce((s, i) => s + i.frame, 0);
             let designCode = designItems.map(i => i.design).filter(d => d && d !== '-').join(', ') || '-', customBonus = parseFloat(document.getElementById('h_custom')?.value) || 0;
-            let primaryBonus = calcProductionBonus(pmObj, machine, designCode, qty, frame, date, status, designItems), extraBonus = 0;
-            if (document.getElementById('h_has_extra')?.checked) extraBonus = calcProductionBonus(getPaymentMode(document.getElementById('h_extra_mode')?.value), document.getElementById('h_extra_machine')?.value, document.getElementById('h_extra_design')?.value || '-', parseFloat(document.getElementById('h_extra_qty')?.value) || 0, parseFloat(document.getElementById('h_extra_frame')?.value) || 0, date, status);
-            valEl.innerText = '₹' + (primaryBonus + extraBonus + customBonus).toFixed(0);
+            let primaryBonus = calcProductionBonus(pmObj, machine, designCode, qty, frame, date, status, designItems), extraBonus = 0, exNo = '', exIsFix = false;
+            if (document.getElementById('h_has_extra')?.checked) {
+                let exPm = getPaymentMode(document.getElementById('h_extra_mode')?.value);
+                exIsFix = exPm.bonusType === 'fixPagar';
+                exNo = document.getElementById('h_extra_machine_no')?.value || document.getElementById('h_extra_machine')?.value || 'Ex';
+                extraBonus = calcProductionBonus(exPm, document.getElementById('h_extra_machine')?.value, document.getElementById('h_extra_design')?.value || '-', parseFloat(document.getElementById('h_extra_qty')?.value) || 0, parseFloat(document.getElementById('h_extra_frame')?.value) || 0, date, status);
+            }
+            let tot = primaryBonus + extraBonus + customBonus;
+            let splitHtml = document.getElementById('h_has_extra')?.checked
+                ? `<div class="text-[10px] font-bold text-slate-600 mt-0.5">${mainNo}: ₹${Math.round(primaryBonus + customBonus)} + ${exNo}${exIsFix ? ' (Pagar)' : ''}: ₹${Math.round(extraBonus)}</div>`
+                : '';
+            valEl.innerHTML = `₹${tot.toFixed(0)}${splitHtml}`;
         }
 
-        // ====== WORKER HELPERS & EXPORTS ======
+        // ====== WORKER HELPERS & EXPORTS (WITH MACHINE-WISE PAGAR & BONUS) ======
         function getWorkerCode(w) { return (w && w.code) ? w.code : (w ? w.id : '-'); }
         function getWorkerLabel(w) { return w ? `[${getWorkerCode(w)}] ${w.name}` : 'Unknown'; }
         function isWorkerActive(w) { return w && w.isActive !== false; }
@@ -2597,8 +2615,13 @@
         function shareWorkerWhatsApp(wId, markSent = false) {
             let selM = getSelMonth(), w = workers.find(x => x && x.id === wId); if (!w) return;
             let wA = attendance.filter(a => a.workerId === wId && a.date.startsWith(selM)), wU = advanceData.filter(u => u.workerId === wId && u.date.startsWith(selM));
-            let eff = calcEffDays(wA), base = calculateEarnedSalary(w, eff, selM, wA), bon = wA.reduce((s, a) => s + (a.finalBonus || 0), 0), upd = wU.reduce((s, u) => s + (u.amount || 0), 0), prev = calculatePreviousBalance(w, selM), net = (base + bon) - upd + prev;
-            let msg = `*Mahi and Devansh co.*\n*Salary Slip — ${getMonthName(selM)}*\n\nWorker: ${w.name} (${getWorkerCode(w)})\nAttendance: ${eff} Days\nBase Pagar: ₹${base.toFixed(0)}\nTotal Bonus: ₹${bon.toFixed(0)}\nPichla Baki: ₹${prev.toFixed(0)}\nAdvance / Paid: -₹${upd.toFixed(0)}\n------------------\n*Net Payable: ₹${net.toFixed(0)}*`;
+            let eff = calcEffDays(wA), bd = buildWorkerMachineBreakdown(w, selM, wA);
+            let upd = wU.reduce((s, u) => s + (u.amount || 0), 0), prev = calculatePreviousBalance(w, selM), net = (bd.totalPagar + bd.totalBonus) - upd + prev;
+            let mcLines = bd.machines.length
+                ? '\n*Machine-Wise Pagar & Bonus:*\n' + bd.machines.map(m => `• ${m.name}: Pagar ₹${Math.round(m.pagar)} | Bonus ₹${Math.round(m.bonus)}`).join('\n') + '\n'
+                : '';
+            let exPagarLine = bd.totalExtraFixPagar > 0 ? `\nExtra M/C Fix Pagar: ₹${bd.totalExtraFixPagar.toFixed(0)}` : '';
+            let msg = `*Mahi and Devansh co.*\n*Salary Slip — ${getMonthName(selM)}*\n\nWorker: ${w.name} (${getWorkerCode(w)})\nAttendance: ${eff} Days${mcLines}\nBase Pagar: ₹${bd.totalBasePagar.toFixed(0)}${exPagarLine}\nTotal Bonus: ₹${bd.totalBonus.toFixed(0)}\nPichla Baki: ₹${prev.toFixed(0)}\nAdvance / Paid: -₹${upd.toFixed(0)}\n------------------\n*Net Payable: ₹${net.toFixed(0)}*`;
             let phone = (w.mobile || '').replace(/\D/g, ''); if (phone.length === 10) phone = '91' + phone;
             if (markSent) {
                 if (!waSentLog[selM]) waSentLog[selM] = {};
@@ -2624,11 +2647,12 @@
             window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
         }
         function exportSalaryCSV() {
-            let selM = getSelMonth(), rows = [['Worker ID', 'Name', 'Mobile', 'Category', 'Month Rate', 'Days', 'Base Salary', 'Bonus', 'Pichla Baki', 'Advance/Paid', 'Net Payable']];
+            let selM = getSelMonth(), rows = [['Worker ID', 'Name', 'Mobile', 'Category', 'Month Rate', 'Days', 'Base Pagar', 'Extra M/C Fix Pagar', 'Machine Bonus', 'Machine-Wise Breakdown', 'Pichla Baki', 'Advance/Paid', 'Net Payable']];
             workers.forEach(w => {
                 let wA = attendance.filter(a => a.workerId === w.id && a.date.startsWith(selM)), wU = advanceData.filter(u => u.workerId === w.id && u.date.startsWith(selM));
-                let eff = calcEffDays(wA), base = calculateEarnedSalary(w, eff, selM, wA), bon = wA.reduce((s, a) => s + (a.finalBonus || 0), 0), upd = wU.reduce((s, u) => s + (u.amount || 0), 0), prev = calculatePreviousBalance(w, selM), net = (base + bon) - upd + prev;
-                rows.push([getWorkerCode(w), w.name, w.mobile || '', w.type || '', getWorkerSalaryForMonth(w, selM), eff, base.toFixed(0), bon.toFixed(0), prev.toFixed(0), upd.toFixed(0), net.toFixed(0)]);
+                let eff = calcEffDays(wA), bd = buildWorkerMachineBreakdown(w, selM, wA), upd = wU.reduce((s, u) => s + (u.amount || 0), 0), prev = calculatePreviousBalance(w, selM), net = (bd.totalPagar + bd.totalBonus) - upd + prev;
+                let mcTxt = bd.machines.map(m => `${m.name}: Pagar ₹${Math.round(m.pagar)} / Bonus ₹${Math.round(m.bonus)}`).join(' | ');
+                rows.push([getWorkerCode(w), w.name, w.mobile || '', w.type || '', getWorkerSalaryForMonth(w, selM), eff, bd.totalBasePagar.toFixed(0), bd.totalExtraFixPagar.toFixed(0), bd.totalBonus.toFixed(0), mcTxt, prev.toFixed(0), upd.toFixed(0), net.toFixed(0)]);
             });
             downloadCSV(rows, `MahiAndDevanshCo_Salary_${selM}.csv`);
         }
@@ -2964,10 +2988,11 @@
                         badgeCls = 'bg-emerald-600 text-white';
                         statusTxt = `🟢 Done (${entries.length})`;
                         let totSt = entries.reduce((s, e) => s + (e.isAlter ? 0 : e.qty), 0), totAlt = entries.reduce((s, e) => s + (e.isAlter ? e.qty : 0), 0);
+                        let totBon = entries.reduce((s, e) => s + (e.bonus || 0), 0);
                         let wLines = entries.map(e => { let w = workers.find(x => x && x.id === e.att.workerId); return `${(e.att.shift || 'Day') === 'Night' ? '🌙' : '☀️'} ${w ? w.name : 'Unknown'}${e.isExtra ? ' (Ex)' : ''}`; }).join(', ');
                         let qtyTxt = totSt > 0 ? `${totSt.toLocaleString('en-IN')} st` : (totAlt > 0 ? `${totAlt} hr` : 'Saved');
                         let hasLow = entries.some(e => isLowStitchEntry(e.machineType, e.att.mode, e.qty, e.att.status));
-                        bodyHtml = `<div class="no-i18n text-[11px] font-bold text-emerald-950 truncate">${wLines}</div><div class="text-[11px] font-black text-emerald-700 mt-0.5"><span class="no-i18n">${qtyTxt}</span> ${hasLow ? '<span class="bg-rose-600 text-white px-1 rounded text-[9px]">⚠️Low</span>' : '<span class="font-normal text-[10px] text-emerald-600">• History ↗</span>'}</div>`;
+                        bodyHtml = `<div class="no-i18n text-[11px] font-bold text-emerald-950 truncate">${wLines}</div><div class="text-[11px] font-black text-emerald-700 mt-0.5"><span class="no-i18n">${qtyTxt} • ₹${Math.round(totBon)}</span> ${hasLow ? '<span class="bg-rose-600 text-white px-1 rounded text-[9px]">⚠️Low</span>' : ''}</div>`;
                     } else if (pends.length > 0) {
                         pendC++;
                         cls = 'bg-amber-50 hover:bg-amber-100/80 border-amber-400'; badgeCls = 'bg-amber-500 text-white'; statusTxt = '🔔 Approval';
@@ -3036,7 +3061,7 @@
                             <div class="no-i18n font-black text-sm md:text-base text-indigo-950">${wName}</div>
                             <div class="flex flex-wrap items-center gap-1.5 mt-1">${shBadge} <span class="px-2 py-0.5 rounded font-bold ${a.status==='Absent'?'bg-red-100 text-red-700':(a.status==='Half'?'bg-amber-100 text-amber-800':'bg-emerald-100 text-emerald-800')}">${a.status || 'Full'}</span> ${exTag} ${e.runHeads ? `<span class="no-i18n bg-purple-100 text-purple-900 px-2 py-0.5 rounded text-[10px] font-bold">${e.runHeads} Heads</span>` : ''} ${lowTag}</div>
                         </div>
-                        <div class="text-right"><div class="text-[10px] text-slate-500 font-bold">Bonus</div><div class="no-i18n text-base font-black text-emerald-700">₹${(e.bonus || 0).toFixed(0)}</div></div>
+                        <div class="text-right"><div class="text-[10px] text-slate-500 font-bold">Bonus / Fix Pagar</div><div class="no-i18n text-base font-black text-emerald-700">₹${(e.bonus || 0).toFixed(0)}</div></div>
                     </div>
                     <div class="grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-lg border text-center">
                         <div><div class="text-[10px] text-slate-500">Rule / Type</div><div class="no-i18n font-bold text-slate-800 truncate">${e.machineType}</div></div>
@@ -3053,7 +3078,7 @@
                 </div>`;
             }).join('');
 
-            document.getElementById('ac_modal_body').innerHTML = `<div class="grid grid-cols-2 md:grid-cols-4 gap-2.5"><div class="bg-white p-3 rounded-xl border"><div class="text-[10px] font-bold text-slate-500">Entries</div><div class="no-i18n text-base font-black text-indigo-900">${entries.length}</div></div><div class="bg-white p-3 rounded-xl border"><div class="text-[10px] font-bold text-slate-500">Total Stitches</div><div class="no-i18n text-base font-black text-teal-800">${totSt.toLocaleString('en-IN')}${totAlt > 0 ? ` (+${totAlt}hr)` : ''}</div></div><div class="bg-white p-3 rounded-xl border"><div class="text-[10px] font-bold text-slate-500">Total Frames</div><div class="no-i18n text-base font-black text-sky-800">${totFr}</div></div><div class="bg-white p-3 rounded-xl border"><div class="text-[10px] font-bold text-slate-500">Total Bonus</div><div class="no-i18n text-base font-black text-emerald-700">₹${totBon.toFixed(0)}</div></div></div><div class="space-y-2.5">${cardsHtml}</div>`;
+            document.getElementById('ac_modal_body').innerHTML = `<div class="grid grid-cols-2 md:grid-cols-4 gap-2.5"><div class="bg-white p-3 rounded-xl border"><div class="text-[10px] font-bold text-slate-500">Entries</div><div class="no-i18n text-base font-black text-indigo-900">${entries.length}</div></div><div class="bg-white p-3 rounded-xl border"><div class="text-[10px] font-bold text-slate-500">Total Stitches</div><div class="no-i18n text-base font-black text-teal-800">${totSt.toLocaleString('en-IN')}${totAlt > 0 ? ` (+${totAlt}hr)` : ''}</div></div><div class="bg-white p-3 rounded-xl border"><div class="text-[10px] font-bold text-slate-500">Total Frames</div><div class="no-i18n text-base font-black text-sky-800">${totFr}</div></div><div class="bg-white p-3 rounded-xl border"><div class="text-[10px] font-bold text-slate-500">Machine Bonus</div><div class="no-i18n text-base font-black text-emerald-700">₹${totBon.toFixed(0)}</div></div></div><div class="space-y-2.5">${cardsHtml}</div>`;
             document.getElementById('ac_modal_footer').innerHTML = `<button type="button" onclick="document.getElementById('workerAcModal').classList.remove('active'); openNewEntryForMachine('${safeNo}', '${dStr}', '${sh}');" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg text-xs font-black shadow"><i class="fa-solid fa-plus mr-1"></i> Is Machine Par Nayi Entry Karein</button><button type="button" onclick="document.getElementById('workerAcModal').classList.remove('active')" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-4 py-2 rounded-lg text-xs font-bold">Band Karein</button>`;
             document.getElementById('workerAcModal').classList.add('active');
         }
@@ -3067,7 +3092,7 @@
             saveAllLocal(); showToast(`✅ ${status} Haziri Saved!`); refreshAllData(); syncAllToFirebase();
         }
 
-        // ====== DAILY PRODUCTION (WITH LOW-STITCH ALERT) + DAY VS NIGHT + WORKER SEARCH ======
+        // ====== DAILY PRODUCTION (WITH MACHINE-WISE BONUS SPLIT & LOW-STITCH ALERT) + WORKER SEARCH ======
         function openPendingWorkerAtt(wId, dateStr) {
             let dashShift = document.getElementById('dash_filter_shift')?.value;
             openView('v_haziri', 'h_single');
@@ -3087,13 +3112,13 @@
                 let sh = (a.shift || 'Day') === 'Night' ? 'night' : 'day';
                 if (a.machine && a.machine !== 'NONE' && !isAlterMachine(a.machine, a.mode)) {
                     let k = (a.machineNo && a.machineNo !== '-') ? a.machineNo : 'Unassigned';
-                    if (!map[k]) map[k] = { no: k, day: 0, night: 0, dayFr: 0, nightFr: 0 };
-                    map[k][sh] += (a.qty || 0); map[k][sh + 'Fr'] += (a.frame || 0);
+                    if (!map[k]) map[k] = { no: k, day: 0, night: 0, dayFr: 0, nightFr: 0, bonus: 0 };
+                    map[k][sh] += (a.qty || 0); map[k][sh + 'Fr'] += (a.frame || 0); map[k].bonus += ((a.finalBonus || 0) - (a.extraBonus || 0));
                 }
                 if (a.hasExtraMachine && a.extraMachine && a.extraMachine !== 'NONE' && !isAlterMachine(a.extraMachine, a.extraMode)) {
                     let ek = (a.extraMachineNo && a.extraMachineNo !== '-') ? a.extraMachineNo : 'Unassigned';
-                    if (!map[ek]) map[ek] = { no: ek, day: 0, night: 0, dayFr: 0, nightFr: 0 };
-                    map[ek][sh] += (a.extraQty || 0); map[ek][sh + 'Fr'] += (a.extraFrame || 0);
+                    if (!map[ek]) map[ek] = { no: ek, day: 0, night: 0, dayFr: 0, nightFr: 0, bonus: 0 };
+                    map[ek][sh] += (a.extraQty || 0); map[ek][sh + 'Fr'] += (a.extraFrame || 0); map[ek].bonus += (a.extraBonus || 0);
                 }
             });
             let list = Object.values(map).sort((a, b) => a.no.localeCompare(b.no, undefined, { numeric: true }));
@@ -3101,9 +3126,9 @@
             let rows = list.map(m => {
                 let diff = m.day - m.night, tot = m.day + m.night;
                 let diffBadge = diff === 0 ? '<span class="text-slate-400">Equal</span>' : (diff > 0 ? `<span class="text-amber-700 font-bold">☀️ Day +${diff.toLocaleString('en-IN')}</span>` : `<span class="text-indigo-700 font-bold">🌙 Night +${Math.abs(diff).toLocaleString('en-IN')}</span>`);
-                return `<tr class="border-b hover:bg-slate-50"><td class="no-i18n p-2.5 font-black text-teal-800">${m.no}</td><td class="no-i18n p-2.5 text-right font-bold text-amber-800">${m.day.toLocaleString('en-IN')} <span class="text-[10px] text-slate-400">(${m.dayFr}f)</span></td><td class="no-i18n p-2.5 text-right font-bold text-indigo-800">${m.night.toLocaleString('en-IN')} <span class="text-[10px] text-slate-400">(${m.nightFr}f)</span></td><td class="no-i18n p-2.5 text-right font-black text-emerald-700">${tot.toLocaleString('en-IN')}</td><td class="no-i18n p-2.5 text-right text-xs">${diffBadge}</td></tr>`;
+                return `<tr class="border-b hover:bg-slate-50"><td class="no-i18n p-2.5 font-black text-teal-800">${m.no}</td><td class="no-i18n p-2.5 text-right font-bold text-amber-800">${m.day.toLocaleString('en-IN')} <span class="text-[10px] text-slate-400">(${m.dayFr}f)</span></td><td class="no-i18n p-2.5 text-right font-bold text-indigo-800">${m.night.toLocaleString('en-IN')} <span class="text-[10px] text-slate-400">(${m.nightFr}f)</span></td><td class="no-i18n p-2.5 text-right font-black text-emerald-700">${tot.toLocaleString('en-IN')}</td><td class="no-i18n p-2.5 text-right font-black text-emerald-800">₹${Math.round(m.bonus)}</td><td class="no-i18n p-2.5 text-right text-xs">${diffBadge}</td></tr>`;
             }).join('');
-            box.innerHTML = `<h4 class="font-bold text-sm text-indigo-900 mb-2"><i class="fa-solid fa-scale-balanced text-indigo-600 mr-1"></i> Machine-Wise Day vs Night (<span class="no-i18n">${dStr}</span>)</h4><div class="overflow-x-auto border rounded-xl"><table class="w-full text-left text-xs border-collapse"><thead class="bg-indigo-50 text-indigo-900"><tr><th class="p-2.5 border-b">Machine No.</th><th class="p-2.5 border-b text-right">☀️ Day Shift</th><th class="p-2.5 border-b text-right">🌙 Night Shift</th><th class="p-2.5 border-b text-right">24 Hr Total</th><th class="p-2.5 border-b text-right">Lead</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+            box.innerHTML = `<h4 class="font-bold text-sm text-indigo-900 mb-2"><i class="fa-solid fa-scale-balanced text-indigo-600 mr-1"></i> Machine-Wise Day vs Night & Bonus (<span class="no-i18n">${dStr}</span>)</h4><div class="overflow-x-auto border rounded-xl"><table class="w-full text-left text-xs border-collapse"><thead class="bg-indigo-50 text-indigo-900"><tr><th class="p-2.5 border-b">Machine No.</th><th class="p-2.5 border-b text-right">☀️ Day Shift</th><th class="p-2.5 border-b text-right">🌙 Night Shift</th><th class="p-2.5 border-b text-right">24 Hr Total</th><th class="p-2.5 border-b text-right">M/C Bonus</th><th class="p-2.5 border-b text-right">Lead</th></tr></thead><tbody>${rows}</tbody></table></div>`;
         }
         function renderDailyProduction() {
             let out = document.getElementById('dash_daily_output'), pendBox = document.getElementById('dash_pending_box'); if (!out) return;
@@ -3135,20 +3160,23 @@
                 if (isLow) lowC++;
                 let hasNote = a.note && a.note !== '-';
                 let shBadge = (a.shift || 'Day') === 'Night' ? '<span class="bg-indigo-900 text-yellow-300 px-1.5 py-0.5 rounded text-[10px] font-bold">🌙 Night</span>' : '<span class="bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded text-[10px] font-bold">☀️ Day</span>';
+                let mainBon = (a.finalBonus || 0) - (a.extraBonus || 0);
                 let mDet = !isM ? '<span class="text-gray-400">Fixed Worker</span>' : `${a.machineNo ? `<span class="bg-teal-100 text-teal-800 px-1.5 py-0.5 rounded font-bold mr-1">${a.machineNo}</span>` : ''}<b>${a.machine}</b>${a.runningHeads ? ` <span class="text-[10px] text-purple-700 font-bold">(${a.runningHeads}H)</span>` : ''}<div class="mt-0.5">${formatDesignSummaryHtml(a)}</div>`;
                 let qDet = !isM ? '-' : `${(a.qty || 0).toLocaleString('en-IN')} ${isAlt ? 'hr' : 'st'}${isLow ? ' <span class="bg-rose-600 text-white px-1.5 py-0.5 rounded text-[9px] font-black">⚠️ Low</span>' : ''}`, fDet = !isM ? '-' : (a.frame || 0);
+                let bonCell = `₹${Math.round(mainBon)}`;
                 if (a.hasExtraMachine && a.extraMachine && a.extraMachine !== 'NONE') {
-                    let eAlt = isAlterMachine(a.extraMachine, a.extraMode);
+                    let eAlt = isAlterMachine(a.extraMachine, a.extraMode), eIsFix = getPaymentMode(a.extraMode).bonusType === 'fixPagar';
                     if (eAlt) totAlt += (a.extraQty || 0); else totSt += (a.extraQty || 0); totFr += (a.extraFrame || 0);
                     mDet += `<div class="text-[11px] text-amber-700 font-semibold mt-1">+ Extra: ${a.extraMachineNo?'['+a.extraMachineNo+'] ':''}${a.extraMachine}/${a.extraDesign||'-'}</div>`;
                     qDet += `<div class="text-[11px] text-amber-700 font-semibold mt-1">${(a.extraQty || 0).toLocaleString('en-IN')} ${eAlt ? 'hr' : 'st'}</div>`;
                     fDet += `<div class="text-[11px] text-amber-700 font-semibold mt-1">${a.extraFrame || 0}</div>`;
+                    bonCell = `<div class="text-[11px] text-emerald-700">${a.machineNo || 'M'}: ₹${Math.round(mainBon)}</div><div class="text-[11px] text-amber-700">${a.extraMachineNo || 'Ex'}${eIsFix ? ' (Pagar)' : ''}: ₹${Math.round(a.extraBonus || 0)}</div><div class="border-t border-slate-200 mt-0.5 pt-0.5 font-black text-emerald-800">Tot: ₹${Math.round(a.finalBonus || 0)}</div>`;
                 }
                 let noteCell = hasNote ? `<span class="no-i18n inline-block bg-red-50 border border-red-200 text-red-700 px-2 py-1 rounded-md font-semibold text-xs">${a.note}</span>` : '<span class="text-gray-300">-</span>';
-                return `<tr class="border-b hover:bg-slate-50 ${isLow ? 'bg-rose-50/50' : (hasNote ? 'bg-red-50/20' : '')}"><td class="no-i18n p-3 font-semibold">${wLbl}<div class="mt-0.5">${shBadge}${wCat}</div></td><td class="p-3 font-bold ${a.status==='Absent'?'text-red-600':(a.status==='Half'?'text-amber-600':'text-emerald-700')}">${a.status}</td><td class="no-i18n p-3 text-xs">${mDet}</td><td class="no-i18n p-3 text-right font-bold">${qDet}</td><td class="no-i18n p-3 text-right">${fDet}</td><td class="p-3">${noteCell}</td><td class="no-i18n p-3 text-right font-bold text-emerald-600">₹${(a.finalBonus || 0).toFixed(0)}</td></tr>`;
+                return `<tr class="border-b hover:bg-slate-50 ${isLow ? 'bg-rose-50/50' : (hasNote ? 'bg-red-50/20' : '')}"><td class="no-i18n p-3 font-semibold">${wLbl}<div class="mt-0.5">${shBadge}${wCat}</div></td><td class="p-3 font-bold ${a.status==='Absent'?'text-red-600':(a.status==='Half'?'text-amber-600':'text-emerald-700')}">${a.status}</td><td class="no-i18n p-3 text-xs">${mDet}</td><td class="no-i18n p-3 text-right font-bold">${qDet}</td><td class="no-i18n p-3 text-right">${fDet}</td><td class="p-3">${noteCell}</td><td class="no-i18n p-3 text-right font-bold text-emerald-600">${bonCell}</td></tr>`;
             }).join('');
 
-            out.innerHTML = `<div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-4"><div class="p-3 bg-indigo-50 rounded-xl border border-indigo-200"><div class="text-[11px] font-bold text-indigo-700">Present (<span class="no-i18n">${dStr}</span>)</div><div class="no-i18n text-xl font-black text-indigo-900">${new Set(dayAtt.filter(a=>a.status!=='Absent').map(a=>a.workerId)).size} / ${new Set(dayAtt.map(a=>a.workerId)).size}</div></div><div class="p-3 bg-teal-50 rounded-xl border border-teal-200"><div class="text-[11px] font-bold text-teal-700">Total Stitches</div><div class="no-i18n text-xl font-black text-teal-900">${totSt.toLocaleString('en-IN')}${totAlt>0?` (+${totAlt}hr)`:''}</div></div><div class="p-3 bg-sky-50 rounded-xl border border-sky-200"><div class="text-[11px] font-bold text-sky-700">Total Frames</div><div class="no-i18n text-xl font-black text-sky-900">${totFr}</div></div><div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200"><div class="text-[11px] font-bold text-emerald-700">Total Bonus</div><div class="no-i18n text-xl font-black text-emerald-800">₹${totBon.toFixed(0)}</div></div><div class="p-3 ${lowC > 0 ? 'bg-rose-100 border-rose-400' : 'bg-slate-50 border-slate-200'} rounded-xl border"><div class="text-[11px] font-bold text-rose-700">⚠️ Low Output</div><div class="no-i18n text-xl font-black text-rose-800">${lowC}</div></div></div><div class="overflow-x-auto border rounded-xl"><table class="w-full text-left text-xs md:text-sm border-collapse min-w-[680px]"><thead class="bg-slate-100"><tr><th class="p-3 border-b">Worker & Shift</th><th class="p-3 border-b">Status</th><th class="p-3 border-b">Machine & Designs</th><th class="p-3 border-b text-right">Stitches/Hrs</th><th class="p-3 border-b text-right">Frame</th><th class="p-3 border-b text-red-700">Notes</th><th class="p-3 border-b text-right">Bonus</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
+            out.innerHTML = `<div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-4"><div class="p-3 bg-indigo-50 rounded-xl border border-indigo-200"><div class="text-[11px] font-bold text-indigo-700">Present (<span class="no-i18n">${dStr}</span>)</div><div class="no-i18n text-xl font-black text-indigo-900">${new Set(dayAtt.filter(a=>a.status!=='Absent').map(a=>a.workerId)).size} / ${new Set(dayAtt.map(a=>a.workerId)).size}</div></div><div class="p-3 bg-teal-50 rounded-xl border border-teal-200"><div class="text-[11px] font-bold text-teal-700">Total Stitches</div><div class="no-i18n text-xl font-black text-teal-900">${totSt.toLocaleString('en-IN')}${totAlt>0?` (+${totAlt}hr)`:''}</div></div><div class="p-3 bg-sky-50 rounded-xl border border-sky-200"><div class="text-[11px] font-bold text-sky-700">Total Frames</div><div class="no-i18n text-xl font-black text-sky-900">${totFr}</div></div><div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200"><div class="text-[11px] font-bold text-emerald-700">Total Bonus</div><div class="no-i18n text-xl font-black text-emerald-800">₹${totBon.toFixed(0)}</div></div><div class="p-3 ${lowC > 0 ? 'bg-rose-100 border-rose-400' : 'bg-slate-50 border-slate-200'} rounded-xl border"><div class="text-[11px] font-bold text-rose-700">⚠️ Low Output</div><div class="no-i18n text-xl font-black text-rose-800">${lowC}</div></div></div><div class="overflow-x-auto border rounded-xl"><table class="w-full text-left text-xs md:text-sm border-collapse min-w-[680px]"><thead class="bg-slate-100"><tr><th class="p-3 border-b">Worker & Shift</th><th class="p-3 border-b">Status</th><th class="p-3 border-b">Machine & Designs</th><th class="p-3 border-b text-right">Stitches/Hrs</th><th class="p-3 border-b text-right">Frame</th><th class="p-3 border-b text-red-700">Notes</th><th class="p-3 border-b text-right">M/C Bonus</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
         }
         function renderWorkerSearchPanel() {
             let out = document.getElementById('dash_worker_output'); if (!out) return;
@@ -3159,7 +3187,7 @@
             out.innerHTML = matched.slice(0, 5).map(w => {
                 let wA = attendance.filter(a => a && a.workerId === w.id && a.date && a.date.startsWith(selM)).sort((a,b) => new Date(a.date) - new Date(b.date));
                 let wU = advanceData.filter(u => u && u.workerId === w.id && u.date && u.date.startsWith(selM));
-                let eff = calcEffDays(wA), base = calculateEarnedSalary(w, eff, selM, wA), bon = wA.reduce((s, a) => s + (a.finalBonus || 0), 0), upd = wU.reduce((s, u) => s + (u.amount || 0), 0);
+                let eff = calcEffDays(wA), bd = buildWorkerMachineBreakdown(w, selM, wA), upd = wU.reduce((s, u) => s + (u.amount || 0), 0);
                 let fullC = wA.filter(a => (a.status || 'Full') === 'Full' && !String(a.id||'').includes('_EX2_') && !String(a.id||'').includes('_EX1P_') && !String(a.id||'').includes('_EX2P_')).length, halfC = wA.filter(a => a.status === 'Half').length, absC = wA.filter(a => a.status === 'Absent').length;
                 let notesList = wA.filter(a => a.note && a.note !== '-'), wSt = 0, wAlt = 0, wFr = 0;
                 wA.forEach(a => {
@@ -3168,7 +3196,24 @@
                     if (a.hasExtraMachine && a.extraMachine && a.extraMachine !== 'NONE') { let eAlt = isAlterMachine(a.extraMachine, a.extraMode); if (eAlt) wAlt += (a.extraQty || 0); else wSt += (a.extraQty || 0); wFr += (a.extraFrame || 0); }
                 });
                 let notesBox = notesList.length ? `<div class="mb-3 bg-red-50/70 border border-red-200 rounded-lg p-2.5 text-xs"><div class="font-bold text-red-800 mb-1">📝 Notes (${notesList.length}):</div><div class="flex flex-wrap gap-1.5">${notesList.map(n => `<span class="no-i18n bg-white border border-red-200 text-red-700 px-2 py-0.5 rounded font-semibold">${n.date} (${n.status}): ${n.note}</span>`).join('')}</div></div>` : '';
-                return `<div class="border border-indigo-200 rounded-xl p-4 mb-4 bg-indigo-50/20"><div class="flex flex-wrap justify-between items-center gap-2 mb-3"><div><span class="no-i18n bg-indigo-600 text-white px-2 py-0.5 rounded text-xs font-bold mr-1.5">${getWorkerCode(w)}</span><span class="no-i18n font-bold text-lg">${w.name}</span> <button type="button" onclick="openWorkerAccountModal('${w.id}')" class="ml-2 bg-indigo-100 text-indigo-800 px-2.5 py-0.5 rounded-lg text-xs font-bold">Open Full A/C ↗</button></div><div class="flex flex-wrap gap-1.5 text-xs font-bold"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">✅ Full: ${fullC}</span><span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded">🌗 Half: ${halfC}</span><span class="bg-red-100 text-red-700 px-2 py-0.5 rounded">❌ Absent: ${absC}</span><span class="no-i18n bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded">Rate: ₹${getWorkerSalaryForMonth(w, selM)}</span></div></div><div class="grid grid-cols-2 md:grid-cols-5 gap-2 mb-3"><div class="bg-white p-2.5 rounded-lg border"><div class="text-[10px] text-gray-500 font-bold">Total Stitches</div><div class="no-i18n text-sm font-black text-teal-800">${wSt.toLocaleString('en-IN')}${wAlt>0?` (+${wAlt}hr)`:''}</div></div><div class="bg-white p-2.5 rounded-lg border"><div class="text-[10px] text-gray-500 font-bold">Total Frames</div><div class="no-i18n text-sm font-black text-sky-800">${wFr}</div></div><div class="bg-white p-2.5 rounded-lg border"><div class="text-[10px] text-gray-500 font-bold">Base Salary</div><div class="no-i18n text-sm font-black text-indigo-800">${eff}d (₹${base.toFixed(0)})</div></div><div class="bg-white p-2.5 rounded-lg border"><div class="text-[10px] text-gray-500 font-bold">Total Bonus</div><div class="no-i18n text-sm font-black text-emerald-700">₹${bon.toFixed(0)}</div></div><div class="bg-white p-2.5 rounded-lg border"><div class="text-[10px] text-gray-500 font-bold">Month Upad</div><div class="no-i18n text-sm font-black text-red-600">₹${upd.toFixed(0)}</div></div></div>${notesBox}<div class="overflow-x-auto border rounded-lg bg-white"><table class="w-full text-left text-xs border-collapse"><thead class="bg-slate-100"><tr><th class="p-2 border-b">Date & Shift</th><th class="p-2 border-b">Status</th><th class="p-2 border-b">M/C & Designs</th><th class="p-2 border-b text-right">Qty</th><th class="p-2 border-b text-right">Frame</th><th class="p-2 border-b text-red-600">Note</th><th class="p-2 border-b text-right">Bonus</th></tr></thead><tbody>${wA.length ? wA.map(a => { let isM = (a.machine && a.machine !== 'NONE'); return `<tr class="border-b"><td class="no-i18n p-2">${a.date} <span class="text-[10px] text-gray-500">(${a.shift||'Day'})</span></td><td class="p-2 font-bold">${a.status}</td><td class="no-i18n p-2">${!isM?'Fixed':`${a.machineNo?'['+a.machineNo+'] ':''}${a.machine}: ${formatDesignSummaryHtml(a)}`}</td><td class="no-i18n p-2 text-right font-bold">${isM?(a.qty||0).toLocaleString('en-IN'):'-'}</td><td class="no-i18n p-2 text-right">${isM?(a.frame||0):'-'}</td><td class="no-i18n p-2 text-red-600 font-semibold">${a.note!=='-'?a.note:'-'}</td><td class="no-i18n p-2 text-right font-bold text-emerald-600">₹${(a.finalBonus||0).toFixed(0)}</td></tr>`; }).join('') : '<tr><td colspan="7" class="p-3 text-center text-gray-400">No entries.</td></tr>'}</tbody></table></div></div>`;
+                let mcPills = renderMachineBreakdownPillsHtml(bd);
+                let matrixHtml = renderWorkerMachineMatrixTableHtml(bd);
+                return `<div class="border border-indigo-200 rounded-xl p-4 mb-4 bg-indigo-50/20">
+                    <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                        <div><span class="no-i18n bg-indigo-600 text-white px-2 py-0.5 rounded text-xs font-bold mr-1.5">${getWorkerCode(w)}</span><span class="no-i18n font-bold text-lg">${w.name}</span> <button type="button" onclick="openWorkerAccountModal('${w.id}')" class="ml-2 bg-indigo-100 text-indigo-800 px-2.5 py-0.5 rounded-lg text-xs font-bold">Open Full A/C ↗</button> <button type="button" onclick="downloadWorkerPDF('${w.id}')" class="ml-1 bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-lg text-xs font-bold">📄 1-Page PDF</button></div>
+                        <div class="flex flex-wrap gap-1.5 text-xs font-bold"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">✅ Full: ${fullC}</span><span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded">🌗 Half: ${halfC}</span><span class="bg-red-100 text-red-700 px-2 py-0.5 rounded">❌ Absent: ${absC}</span><span class="no-i18n bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded">Rate: ₹${getWorkerSalaryForMonth(w, selM)}</span></div>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-2 mb-3">
+                        <div class="bg-white p-2.5 rounded-lg border"><div class="text-[10px] text-gray-500 font-bold">Total Stitches</div><div class="no-i18n text-sm font-black text-teal-800">${wSt.toLocaleString('en-IN')}${wAlt>0?` (+${wAlt}hr)`:''}</div></div>
+                        <div class="bg-white p-2.5 rounded-lg border"><div class="text-[10px] text-gray-500 font-bold">Total Frames</div><div class="no-i18n text-sm font-black text-sky-800">${wFr}</div></div>
+                        <div class="bg-white p-2.5 rounded-lg border"><div class="text-[10px] text-gray-500 font-bold">Total Pagar</div><div class="no-i18n text-sm font-black text-indigo-800">${eff}d (₹${bd.totalPagar.toFixed(0)})</div></div>
+                        <div class="bg-white p-2.5 rounded-lg border"><div class="text-[10px] text-gray-500 font-bold">Machine Bonus</div><div class="no-i18n text-sm font-black text-emerald-700">₹${bd.totalBonus.toFixed(0)}</div></div>
+                        <div class="bg-white p-2.5 rounded-lg border"><div class="text-[10px] text-gray-500 font-bold">Month Upad</div><div class="no-i18n text-sm font-black text-red-600">₹${upd.toFixed(0)}</div></div>
+                    </div>
+                    ${mcPills ? `<div class="mb-3 bg-white p-2.5 rounded-xl border border-teal-200"><div class="text-[11px] font-black text-teal-900 mb-1.5">🏭 Machine-Wise Pagar & Bonus:</div>${mcPills}</div>` : ''}
+                    ${notesBox}
+                    ${matrixHtml}
+                </div>`;
             }).join('');
         }
 
@@ -3218,15 +3263,22 @@
             let sumDiv = document.getElementById('w1_summary'), histSection = document.getElementById('w_history_section'), histBody = document.getElementById('w_history_body');
             if (!sumDiv || !histSection || !histBody) return;
             if (!wId) { sumDiv.innerHTML = ''; histSection.classList.add('hidden'); return; }
-            let selM = getSelMonth(), wAtt = attendance.filter(a => a && a.workerId === wId && a.date && a.date.startsWith(selM)).sort((a,b) => new Date(a.date) - new Date(b.date));
+            let selM = getSelMonth(), w = workers.find(x => x && x.id === wId);
+            let wAtt = attendance.filter(a => a && a.workerId === wId && a.date && a.date.startsWith(selM)).sort((a,b) => new Date(a.date) - new Date(b.date));
             if (!wAtt.length) { sumDiv.innerHTML = '📝 Is mahine koi Haziri nahi.'; histSection.classList.add('hidden'); return; }
             histSection.classList.remove('hidden');
-            sumDiv.innerHTML = `✅ Total Attendance: ${calcEffDays(wAtt)} Days | Last: ${wAtt[wAtt.length - 1].date}`;
+            let bd = buildWorkerMachineBreakdown(w, selM, wAtt);
+            let mcPills = renderMachineBreakdownPillsHtml(bd);
+            sumDiv.innerHTML = `<div>✅ Total Attendance: ${calcEffDays(wAtt)} Days | Last: ${wAtt[wAtt.length - 1].date}</div>${mcPills ? `<div class="mt-1.5">${mcPills}</div>` : ''}`;
             histBody.innerHTML = wAtt.map(a => {
-                let unit = isAlterMachine(a.machine, a.mode) ? 'hr' : 'st';
+                let unit = isAlterMachine(a.machine, a.mode) ? 'hr' : 'st', mainBon = (a.finalBonus || 0) - (a.extraBonus || 0);
                 let det = (!isM || a.machine === 'NONE') ? 'Fixed Worker' : `${a.machineNo?`<span class="bg-teal-100 text-teal-800 px-1.5 py-0.5 rounded font-bold mr-1">${a.machineNo}</span>`:''}<b>${a.machine}</b>${a.runningHeads ? ` (${a.runningHeads}H)` : ''} (${a.qty||0} ${unit}) <div class="mt-0.5">${formatDesignSummaryHtml(a)}</div>`;
-                if (a.hasExtraMachine && a.extraMachine) det += `<div class="text-[11px] text-amber-700 font-semibold mt-0.5">+ Extra: ${a.extraMachineNo?'['+a.extraMachineNo+'] ':''}${a.extraMachine}/${a.extraDesign||'-'} (${a.extraQty||0})</div>`;
-                return `<tr class="border-b hover:bg-slate-50"><td class="no-i18n p-3">${a.date} <span class="text-[10px] text-gray-500">(${a.shift||'Day'})</span></td><td class="p-3 font-bold">${a.status}</td><td class="no-i18n p-3 text-xs text-gray-600">${det}</td><td class="no-i18n p-3 text-red-500 text-xs font-semibold">${a.note!=='-'?a.note:''}</td><td class="no-i18n p-3 text-right font-bold text-emerald-600">₹${(a.finalBonus||0).toFixed(0)}</td><td class="p-3 text-center whitespace-nowrap"><button type="button" onclick="triggerEditAttendance('${a.id}')" class="text-indigo-600 mr-3"><i class="fa-solid fa-pen"></i></button><button type="button" onclick="deleteAttendance('${a.id}')" class="text-red-500"><i class="fa-solid fa-trash"></i></button></td></tr>`;
+                let bonTxt = `₹${Math.round(mainBon)}`;
+                if (a.hasExtraMachine && a.extraMachine) {
+                    det += `<div class="text-[11px] text-amber-700 font-semibold mt-0.5">+ Extra: ${a.extraMachineNo?'['+a.extraMachineNo+'] ':''}${a.extraMachine}/${a.extraDesign||'-'} (${a.extraQty||0})</div>`;
+                    bonTxt = `<div class="text-[11px]">${a.machineNo||'M'}: ₹${Math.round(mainBon)}</div><div class="text-[11px] text-amber-700">${a.extraMachineNo||'Ex'}: ₹${Math.round(a.extraBonus||0)}</div>`;
+                }
+                return `<tr class="border-b hover:bg-slate-50"><td class="no-i18n p-3">${a.date} <span class="text-[10px] text-gray-500">(${a.shift||'Day'})</span></td><td class="p-3 font-bold">${a.status}</td><td class="no-i18n p-3 text-xs text-gray-600">${det}</td><td class="no-i18n p-3 text-red-500 text-xs font-semibold">${a.note!=='-'?a.note:''}</td><td class="no-i18n p-3 text-right font-bold text-emerald-600">${bonTxt}</td><td class="p-3 text-center whitespace-nowrap"><button type="button" onclick="triggerEditAttendance('${a.id}')" class="text-indigo-600 mr-3"><i class="fa-solid fa-pen"></i></button><button type="button" onclick="deleteAttendance('${a.id}')" class="text-red-500"><i class="fa-solid fa-trash"></i></button></td></tr>`;
             }).join('');
         }
         function calcProductionBonus(pmObj, machine, designCode, qty, frame, dateStr, status, designItems = null) {
@@ -3561,7 +3613,7 @@
             showToast(`✅ ${entries.length} Saved!`); renderBulkAttendanceTable(false); refreshAllData(); syncAllToFirebase();
         }
 
-        // ====== 1 WORKER FULL MONTH BULK (AUTO-DRAFT + DAY-WISE EX-1/EX-2 + 50-50 PARTNER + SAVED HISTORY) ======
+        // ====== 1 WORKER FULL MONTH BULK (AUTO-DRAFT + MACHINE-WISE SPLIT + DAY-WISE EX-1/EX-2 + 50-50 PARTNER) ======
         function setWmSelVal(sel, val) {
             if (!sel || val === undefined || val === null || val === '') return;
             if (!Array.from(sel.options).some(o => o.value === val)) { let opt = document.createElement('option'); opt.value = val; opt.text = val; sel.appendChild(opt); }
@@ -3705,7 +3757,7 @@
             else {
                 let ex1Th = useEx1 ? `<th class="p-2.5 border-b bg-amber-200 text-amber-950 text-center w-12">Ex-1 ✓</th><th class="p-2.5 border-b bg-amber-100 text-amber-950 w-24">Ex-1 M/C</th><th class="p-2.5 border-b bg-amber-100 text-amber-950 w-24">Ex-1 Design</th><th class="p-2.5 border-b bg-amber-100 text-amber-950 w-24">Ex-1 St/Hrs</th><th class="p-2.5 border-b bg-amber-100 text-amber-950 w-16">Ex-1 Fr</th>` : '';
                 let ex2Th = useEx2 ? `<th class="p-2.5 border-b bg-orange-200 text-orange-950 text-center w-12">Ex-2 ✓</th><th class="p-2.5 border-b bg-orange-100 text-orange-950 w-24">Ex-2 M/C</th><th class="p-2.5 border-b bg-orange-100 text-orange-950 w-24">Ex-2 Design</th><th class="p-2.5 border-b bg-orange-100 text-orange-950 w-24">Ex-2 St/Hrs</th><th class="p-2.5 border-b bg-orange-100 text-orange-950 w-16">Ex-2 Fr</th>` : '';
-                head.innerHTML = `<tr><th class="p-2.5 border-b text-center w-10">Save</th><th class="p-2.5 border-b min-w-[165px]">Date & Day</th><th class="p-2.5 border-b w-24">Status</th><th class="p-2.5 border-b w-28">Pay Mode</th><th class="p-2.5 border-b w-24">M/C No.</th><th class="p-2.5 border-b w-28">Rule</th><th class="p-2.5 border-b w-20">Base</th><th class="p-2.5 border-b w-24">Part/Design</th><th class="p-2.5 border-b w-24">Stitches/Hrs</th><th class="p-2.5 border-b w-16">Frame</th>${ex1Th}${ex2Th}<th class="p-2.5 border-b w-20">Custom ₹</th><th class="p-2.5 border-b min-w-[100px]">Remarks</th><th class="p-2.5 border-b text-right w-20">Bonus ₹</th></tr>`;
+                head.innerHTML = `<tr><th class="p-2.5 border-b text-center w-10">Save</th><th class="p-2.5 border-b min-w-[165px]">Date & Day</th><th class="p-2.5 border-b w-24">Status</th><th class="p-2.5 border-b w-28">Pay Mode</th><th class="p-2.5 border-b w-24">M/C No.</th><th class="p-2.5 border-b w-28">Rule</th><th class="p-2.5 border-b w-20">Base</th><th class="p-2.5 border-b w-24">Part/Design</th><th class="p-2.5 border-b w-24">Stitches/Hrs</th><th class="p-2.5 border-b w-16">Frame</th>${ex1Th}${ex2Th}<th class="p-2.5 border-b w-20">Custom ₹</th><th class="p-2.5 border-b min-w-[100px]">Remarks</th><th class="p-2.5 border-b text-right min-w-[92px]">M/C Bonus ₹</th></tr>`;
             }
 
             let pmOpts = paymentModes.filter(Boolean).map(pm => `<option value="${pm.id}">${pm.name}</option>`).join('');
@@ -3737,8 +3789,8 @@
                 let savedActions = exists ? `<span class="inline-flex items-center gap-1 ml-1"><span class="bg-emerald-100 text-emerald-800 border border-emerald-300 px-1.5 py-0.5 rounded text-[10px] font-bold">🔒 Saved</span><button type="button" onclick="triggerEditAttendance('${savedAtt.id}')" class="bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-1.5 py-0.5 rounded text-[10px] font-bold" title="Edit"><i class="fa-solid fa-pen"></i></button><button type="button" onclick="deleteWmDayEntry('${savedAtt.id}','${savedEx2 ? savedEx2.id : ''}')" class="bg-white hover:bg-red-100 text-red-600 border border-red-200 px-1.5 py-0.5 rounded text-[10px] font-bold" title="Delete"><i class="fa-solid fa-trash"></i></button></span>` : '';
 
                 let extraPills = '';
-                if (exists && !useEx1 && savedAtt.hasExtraMachine) extraPills += `<div class="no-i18n mt-1"><span class="bg-amber-100 text-amber-900 border border-amber-300 px-1.5 py-0.5 rounded text-[10px] font-bold">+Ex1: ${savedAtt.extraMachineNo || '-'} (${(savedAtt.extraQty || 0).toLocaleString('en-IN')})</span></div>`;
-                if (exists && !useEx2 && savedEx2) extraPills += `<div class="no-i18n mt-1"><span class="bg-orange-100 text-orange-900 border border-orange-300 px-1.5 py-0.5 rounded text-[10px] font-bold">+Ex2: ${savedEx2.machineNo || '-'} (${(savedEx2.qty || 0).toLocaleString('en-IN')})</span></div>`;
+                if (exists && !useEx1 && savedAtt.hasExtraMachine) extraPills += `<div class="no-i18n mt-1"><span class="bg-amber-100 text-amber-900 border border-amber-300 px-1.5 py-0.5 rounded text-[10px] font-bold">+Ex1: ${savedAtt.extraMachineNo || '-'} (${(savedAtt.extraQty || 0).toLocaleString('en-IN')} • ₹${Math.round(savedAtt.extraBonus || 0)})</span></div>`;
+                if (exists && !useEx2 && savedEx2) extraPills += `<div class="no-i18n mt-1"><span class="bg-orange-100 text-orange-900 border border-orange-300 px-1.5 py-0.5 rounded text-[10px] font-bold">+Ex2: ${savedEx2.machineNo || '-'} (${(savedEx2.qty || 0).toLocaleString('en-IN')} • ₹${Math.round(savedEx2.finalBonus || 0)})</span></div>`;
 
                 if (!isM) {
                     rowsHtml += `<tr class="wm-att-row ${rowCls}" data-date="${dateStr}" data-issun="${isSun}" data-ismach="false" data-prodmode="false" data-exists="${exists}"><td class="p-2 text-center">${exists ? '<span class="text-emerald-600 font-black">✓</span>' : `<input type="checkbox" class="wm-chk w-4 h-4 accent-emerald-600" onchange="updateWmSelectedCount(); saveWmDraft();">`}</td><td class="no-i18n p-2 font-bold whitespace-nowrap">${dateStr} <span class="text-slate-500">(${dayName})</span>${sunTag}${otherTag}${savedActions}</td><td class="p-2"><select class="wm-status w-full border p-1.5 rounded ${exists ? 'bg-white border-emerald-300 text-slate-900' : 'bg-indigo-50'} font-bold" ${disAttr} onchange="onWmRowChange(this, true)"><option value="Full">✅ Full</option><option value="Half">🌗 Half</option><option value="Absent">❌ Absent</option></select></td><td class="p-2"><input type="text" class="wm-note w-full border p-1.5 rounded ${exists ? 'bg-white border-emerald-200 text-slate-800 font-semibold' : 'bg-red-50/40'}" ${disAttr} placeholder="${exists ? '-' : 'Note...'}" oninput="saveWmDraft()"></td></tr>`;
@@ -3753,14 +3805,20 @@
 
             if (sumBar) {
                 let savedDaysTotal = mFull + mHalf + mAbs;
-                sumBar.innerHTML = `<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div class="font-black text-emerald-950 no-i18n">📊 ${getWorkerLabel(w)} (${ym} • ${shift}) — Saved History: <span class="text-emerald-700">${savedDaysTotal} Days</span></div>
-                    <div class="flex flex-wrap gap-1.5 font-bold no-i18n">
-                        <span class="bg-white border border-emerald-300 text-emerald-800 px-2 py-0.5 rounded">✅ Full: ${mFull}</span>
-                        <span class="bg-white border border-amber-300 text-amber-800 px-2 py-0.5 rounded">🌗 Half: ${mHalf}</span>
-                        <span class="bg-white border border-red-200 text-red-700 px-2 py-0.5 rounded">❌ Absent: ${mAbs}</span>
-                        ${isM ? `<span class="bg-white border border-teal-300 text-teal-900 px-2 py-0.5 rounded">🧵 Stitches: ${mSt.toLocaleString('en-IN')}${mAlt > 0 ? ` (+${mAlt}h)` : ''}</span><span class="bg-white border border-sky-300 text-sky-900 px-2 py-0.5 rounded">🖼️ Frames: ${mFr}</span><span class="bg-emerald-600 text-white px-2.5 py-0.5 rounded">💰 Bonus: ₹${Math.round(mBon).toLocaleString('en-IN')}</span>` : ''}
+                let wMonthAtt = attendance.filter(a => a && a.workerId === w.id && a.date && a.date.startsWith(ym));
+                let bd = buildWorkerMachineBreakdown(w, ym, wMonthAtt);
+                let mcPills = renderMachineBreakdownPillsHtml(bd);
+                sumBar.innerHTML = `<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 space-y-2 text-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="font-black text-emerald-950 no-i18n">📊 ${getWorkerLabel(w)} (${ym} • ${shift}) — Saved History: <span class="text-emerald-700">${savedDaysTotal} Days</span></div>
+                        <div class="flex flex-wrap gap-1.5 font-bold no-i18n">
+                            <span class="bg-white border border-emerald-300 text-emerald-800 px-2 py-0.5 rounded">✅ Full: ${mFull}</span>
+                            <span class="bg-white border border-amber-300 text-amber-800 px-2 py-0.5 rounded">🌗 Half: ${mHalf}</span>
+                            <span class="bg-white border border-red-200 text-red-700 px-2 py-0.5 rounded">❌ Absent: ${mAbs}</span>
+                            ${isM ? `<span class="bg-white border border-teal-300 text-teal-900 px-2 py-0.5 rounded">🧵 Stitches: ${mSt.toLocaleString('en-IN')}${mAlt > 0 ? ` (+${mAlt}h)` : ''}</span><span class="bg-white border border-sky-300 text-sky-900 px-2 py-0.5 rounded">🖼️ Frames: ${mFr}</span><span class="bg-emerald-600 text-white px-2.5 py-0.5 rounded">💰 Bonus: ₹${Math.round(mBon).toLocaleString('en-IN')}</span>` : ''}
+                        </div>
                     </div>
+                    ${mcPills ? `<div class="pt-1.5 border-t border-emerald-200"><div class="text-[10px] font-black text-teal-900 mb-1">🏭 Is Mahine Ka Machine-Wise Pagar & Bonus:</div>${mcPills}</div>` : ''}
                 </div>`;
             }
 
@@ -3796,7 +3854,17 @@
                             if (tr.querySelector('.wm-ex2-fr')) tr.querySelector('.wm-ex2-fr').value = ex2 ? (ex2.frame || 0) : '';
                         }
                         let estEl = tr.querySelector('.wm-est');
-                        if (estEl) estEl.innerText = '₹' + Math.round((a.finalBonus || 0) + (ex2 ? (ex2.finalBonus || 0) : 0)).toLocaleString('en-IN');
+                        if (estEl) {
+                            let mBon = (a.finalBonus || 0) - (a.extraBonus || 0), e1Bon = a.hasExtraMachine ? (a.extraBonus || 0) : 0, e2Bon = ex2 ? (ex2.finalBonus || 0) : 0;
+                            let totDayBon = Math.round(mBon + e1Bon + e2Bon);
+                            if (a.hasExtraMachine || ex2) {
+                                let lines = [`<div class="text-[10px] text-teal-800">${a.machineNo || 'M'}: ₹${Math.round(mBon)}</div>`];
+                                if (a.hasExtraMachine) lines.push(`<div class="text-[10px] text-amber-700">${a.extraMachineNo || 'Ex1'}: ₹${Math.round(e1Bon)}</div>`);
+                                if (ex2) lines.push(`<div class="text-[10px] text-orange-700">${ex2.machineNo || 'Ex2'}: ₹${Math.round(e2Bon)}</div>`);
+                                lines.push(`<div class="border-t border-emerald-200 mt-0.5 pt-0.5 font-black text-emerald-800">₹${totDayBon.toLocaleString('en-IN')}</div>`);
+                                estEl.innerHTML = lines.join('');
+                            } else estEl.innerText = '₹' + totDayBon.toLocaleString('en-IN');
+                        }
                     }
                     return;
                 }
@@ -3880,16 +3948,29 @@
                 let estEl = tr.querySelector('.wm-est');
                 if (estEl) {
                     let cust = parseFloat(tr.querySelector('.wm-custom')?.value) || 0;
-                    let totalBon = calcProductionBonus(getPaymentMode(tr.querySelector('.wm-mode').value), tr.querySelector('.wm-machine').value, tr.querySelector('.wm-design').value || '-', mainQty, parseFloat(tr.querySelector('.wm-frame').value) || 0, tr.dataset.date, st) + cust;
-                    if (document.getElementById('wm_use_ex1')?.checked && ex1Active && st !== 'Absent') {
+                    let mainNo = tr.querySelector('.wm-machno')?.value || 'M';
+                    let mainBon = calcProductionBonus(getPaymentMode(tr.querySelector('.wm-mode').value), tr.querySelector('.wm-machine').value, tr.querySelector('.wm-design').value || '-', mainQty, parseFloat(tr.querySelector('.wm-frame').value) || 0, tr.dataset.date, st) + cust;
+                    let ex1Bon = 0, ex2Bon = 0, ex1No = '', ex2No = '';
+                    let hasEx1 = document.getElementById('wm_use_ex1')?.checked && ex1Active && st !== 'Absent';
+                    let hasEx2 = document.getElementById('wm_use_ex2')?.checked && ex2Active && st !== 'Absent';
+                    if (hasEx1) {
+                        ex1No = tr.querySelector('.wm-ex1-machno')?.value || 'Ex1';
                         let ex1Pm = getPaymentMode(document.getElementById('wm_ex1_mode')?.value || 'ExtraStitch'), ex1Rule = document.getElementById('wm_ex1_machine')?.value || tr.querySelector('.wm-machine').value;
-                        totalBon += calcProductionBonus(ex1Pm, ex1Rule, (tr.querySelector('.wm-ex1-des')?.value || '').trim() || '-', parseFloat(tr.querySelector('.wm-ex1-qty')?.value) || 0, parseFloat(tr.querySelector('.wm-ex1-fr')?.value) || 0, tr.dataset.date, st);
+                        ex1Bon = calcProductionBonus(ex1Pm, ex1Rule, (tr.querySelector('.wm-ex1-des')?.value || '').trim() || '-', parseFloat(tr.querySelector('.wm-ex1-qty')?.value) || 0, parseFloat(tr.querySelector('.wm-ex1-fr')?.value) || 0, tr.dataset.date, st);
                     }
-                    if (document.getElementById('wm_use_ex2')?.checked && ex2Active && st !== 'Absent') {
+                    if (hasEx2) {
+                        ex2No = tr.querySelector('.wm-ex2-machno')?.value || 'Ex2';
                         let ex2Pm = getPaymentMode(document.getElementById('wm_ex2_mode')?.value || 'ExtraStitch'), ex2Rule = document.getElementById('wm_ex2_machine')?.value || tr.querySelector('.wm-machine').value;
-                        totalBon += calcProductionBonus(ex2Pm, ex2Rule, (tr.querySelector('.wm-ex2-des')?.value || '').trim() || '-', parseFloat(tr.querySelector('.wm-ex2-qty')?.value) || 0, parseFloat(tr.querySelector('.wm-ex2-fr')?.value) || 0, tr.dataset.date, st);
+                        ex2Bon = calcProductionBonus(ex2Pm, ex2Rule, (tr.querySelector('.wm-ex2-des')?.value || '').trim() || '-', parseFloat(tr.querySelector('.wm-ex2-qty')?.value) || 0, parseFloat(tr.querySelector('.wm-ex2-fr')?.value) || 0, tr.dataset.date, st);
                     }
-                    estEl.innerText = '₹' + totalBon.toFixed(0);
+                    let totalBon = mainBon + ex1Bon + ex2Bon;
+                    if (hasEx1 || hasEx2) {
+                        let lines = [`<div class="text-[10px] text-teal-800">${mainNo}: ₹${Math.round(mainBon)}</div>`];
+                        if (hasEx1) lines.push(`<div class="text-[10px] text-amber-700">${ex1No}: ₹${Math.round(ex1Bon)}</div>`);
+                        if (hasEx2) lines.push(`<div class="text-[10px] text-orange-700">${ex2No}: ₹${Math.round(ex2Bon)}</div>`);
+                        lines.push(`<div class="border-t border-slate-200 mt-0.5 pt-0.5 font-black text-emerald-800">₹${Math.round(totalBon)}</div>`);
+                        estEl.innerHTML = lines.join('');
+                    } else estEl.innerText = '₹' + totalBon.toFixed(0);
                 }
             }
             updateWmSelectedCount();
@@ -4184,7 +4265,7 @@
             }).join('');
         }
 
-        // ====== SALARY ENGINE (FIX 28/30/31 + EXACT 31/30/28 + MID-MONTH JOIN = 30 DIN) ======
+        // ====== SALARY ENGINE + DYNAMIC MACHINE-WISE PAGAR & BONUS MATRIX ENGINE ======
         function calcEffDays(wAtt) { return wAtt.reduce((s, a) => s + (((a.status || 'Full') === 'Full' ? 1 : (a.status === 'Half' ? 0.5 : 0)) * (getPaymentMode(a.mode).dayMult ?? 1)), 0); }
 
         function isMidMonthJoin(worker, monthStr, wAtt = null) {
@@ -4242,6 +4323,137 @@
             let mSal = getWorkerSalaryForMonth(worker, monthStr);
             let info = getWorkerSalaryBasisInfo(worker, monthStr, wAtt);
             return (mSal / info.div) * effDays;
+        }
+
+        function buildWorkerMachineBreakdown(worker, monthStr, wAtt = null) {
+            let list = Array.isArray(wAtt)
+                ? [...wAtt].filter(Boolean)
+                : attendance.filter(a => a && worker && a.workerId === worker.id && a.date && a.date.startsWith(monthStr));
+            list.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+            let sInfo = worker ? getWorkerSalaryBasisInfo(worker, monthStr, list) : { div: 30, label: '-', tDays: 30 };
+            let mSal = worker ? getWorkerSalaryForMonth(worker, monthStr) : 0;
+            let perDay = mSal / sInfo.div;
+
+            let mcMap = {}, dateMap = {};
+            let totalBasePagar = 0, totalExtraFixPagar = 0, totalBonus = 0;
+
+            const ensureMc = (mcName) => {
+                if (!mcMap[mcName]) mcMap[mcName] = { name: mcName, pagar: 0, basePagar: 0, extraFixPagar: 0, bonus: 0, stitches: 0, alterHrs: 0, frames: 0, shifts: 0 };
+                return mcMap[mcName];
+            };
+            const ensureDate = (dStr) => {
+                if (!dateMap[dStr]) dateMap[dStr] = { date: dStr, statuses: new Set(), shifts: new Set(), notes: [], cells: {}, rowPagar: 0, rowBonus: 0, rowTotal: 0 };
+                return dateMap[dStr];
+            };
+            const addCell = (dObj, mcName, baseP, exFixP, bon, qty, isAlt, fr, des) => {
+                let mObj = ensureMc(mcName);
+                mObj.basePagar += baseP; mObj.extraFixPagar += exFixP; mObj.pagar += (baseP + exFixP); mObj.bonus += bon;
+                if (isAlt) mObj.alterHrs += qty; else mObj.stitches += qty;
+                mObj.frames += fr; mObj.shifts += 1;
+
+                if (!dObj.cells[mcName]) dObj.cells[mcName] = { pagar: 0, bonus: 0, qty: 0, isAlter: isAlt, frames: 0, designs: [] };
+                let c = dObj.cells[mcName];
+                c.pagar += (baseP + exFixP); c.bonus += bon; c.qty += qty; c.frames += fr;
+                if (des && des !== '-' && !c.designs.includes(des)) c.designs.push(des);
+
+                dObj.rowPagar += (baseP + exFixP); dObj.rowBonus += bon; dObj.rowTotal += (baseP + exFixP + bon);
+            };
+
+            list.forEach(a => {
+                let dStr = a.date || '-';
+                let dObj = ensureDate(dStr);
+                let st = a.status || 'Full';
+                dObj.statuses.add(st);
+                dObj.shifts.add((a.shift || 'Day')[0]);
+                if (a.note && a.note !== '-' && !dObj.notes.includes(a.note)) dObj.notes.push(a.note);
+
+                let pm = getPaymentMode(a.mode);
+                let dayBase = st === 'Absent' ? 0 : (perDay * (st === 'Full' ? 1 : 0.5) * (pm.dayMult ?? 1));
+                let mainFin = (a.finalBonus || 0) - (a.extraBonus || 0);
+                let mainCustom = a.customBonus || 0;
+                let mainExFix = 0, mainBon = 0;
+                if (pm.bonusType === 'fixPagar') {
+                    mainExFix = Math.max(0, mainFin - mainCustom);
+                    mainBon = mainCustom;
+                } else {
+                    mainBon = mainFin;
+                }
+
+                totalBasePagar += dayBase;
+                totalExtraFixPagar += mainExFix;
+                totalBonus += mainBon;
+
+                let isM = (a.machine && a.machine !== 'NONE');
+                let mainMcName = isM ? ((a.machineNo && a.machineNo !== '-') ? a.machineNo : a.machine) : (worker?.type || 'Fixed Staff');
+                let isAlt = isM && isAlterMachine(a.machine, a.mode);
+
+                if (st !== 'Absent' || dayBase > 0 || mainExFix > 0 || mainBon > 0 || (a.qty || 0) > 0) {
+                    addCell(dObj, mainMcName, dayBase, mainExFix, mainBon, isM ? (a.qty || 0) : 0, isAlt, isM ? (a.frame || 0) : 0, a.design || '-');
+                }
+
+                if (a.hasExtraMachine && a.extraMachine && a.extraMachine !== 'NONE' && st !== 'Absent') {
+                    let exPm = getPaymentMode(a.extraMode);
+                    let exFin = a.extraBonus || 0;
+                    let exFixP = exPm.bonusType === 'fixPagar' ? exFin : 0;
+                    let exBon = exPm.bonusType === 'fixPagar' ? 0 : exFin;
+                    totalExtraFixPagar += exFixP;
+                    totalBonus += exBon;
+                    let exMcName = (a.extraMachineNo && a.extraMachineNo !== '-') ? a.extraMachineNo : a.extraMachine;
+                    let eAlt = isAlterMachine(a.extraMachine, a.extraMode);
+                    addCell(dObj, exMcName, 0, exFixP, exBon, a.extraQty || 0, eAlt, a.extraFrame || 0, a.extraDesign || '-');
+                }
+            });
+
+            let machines = Object.values(mcMap).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+            if (!machines.length && list.length) {
+                machines.push({ name: worker?.type || 'Fixed Staff', pagar: 0, basePagar: 0, extraFixPagar: 0, bonus: 0, stitches: 0, alterHrs: 0, frames: 0, shifts: 0 });
+            }
+            let dates = Object.values(dateMap).sort((a, b) => a.date.localeCompare(b.date)).map(d => ({
+                ...d,
+                statusText: d.statuses.has('Full') ? 'Full' : (d.statuses.has('Half') ? 'Half' : (d.statuses.has('Absent') ? 'Absent' : '-')),
+                shiftText: Array.from(d.shifts).join('+'),
+                noteText: d.notes.join(' • ')
+            }));
+
+            return { machines, dates, totalBasePagar, totalExtraFixPagar, totalPagar: totalBasePagar + totalExtraFixPagar, totalBonus, sInfo };
+        }
+
+        function renderMachineBreakdownPillsHtml(bd, compact = false) {
+            if (!bd || !Array.isArray(bd.machines) || !bd.machines.length) return '';
+            return `<div class="flex flex-wrap gap-1.5">${bd.machines.map(m =>
+                `<span class="no-i18n inline-flex items-center gap-1 bg-teal-50 border border-teal-300 text-teal-950 ${compact ? 'px-1.5 py-0.5 text-[10px]' : 'px-2.5 py-1 text-[11px]'} rounded-lg font-bold">
+                    <span class="bg-teal-700 text-white px-1.5 py-0.2 rounded text-[10px]">${m.name}</span>
+                    <span class="text-indigo-900">Pagar: ₹${Math.round(m.pagar).toLocaleString('en-IN')}</span>
+                    <span class="text-slate-300">|</span>
+                    <span class="text-emerald-700">Bonus: ₹${Math.round(m.bonus).toLocaleString('en-IN')}</span>
+                </span>`
+            ).join('')}</div>`;
+        }
+
+        function renderWorkerMachineMatrixTableHtml(bd) {
+            if (!bd || !bd.dates.length) return '<div class="p-4 text-center text-xs text-slate-400 bg-white rounded-xl border">Is mahine koi attendance entry nahi hai.</div>';
+            let mcs = bd.machines;
+            let row1 = `<th rowspan="2" class="p-2 border bg-indigo-100 text-indigo-950 whitespace-nowrap">Date</th><th rowspan="2" class="p-2 border bg-indigo-100 text-indigo-950 text-center">St.</th>`
+                + mcs.map(m => `<th colspan="2" class="no-i18n p-1.5 border bg-teal-100 text-teal-950 text-center font-black">🏭 ${m.name}</th>`).join('')
+                + `<th rowspan="2" class="p-2 border bg-amber-100 text-amber-950 text-right whitespace-nowrap">Day Total</th><th rowspan="2" class="p-2 border bg-slate-100 text-red-700">Note</th>`;
+            let row2 = mcs.map(() => `<th class="p-1 border bg-indigo-50 text-indigo-900 text-right text-[10px]">Pagar</th><th class="p-1 border bg-emerald-50 text-emerald-800 text-right text-[10px]">Bonus</th>`).join('');
+
+            let bodyRows = bd.dates.map(d => {
+                let stCls = d.statusText === 'Absent' ? 'text-red-600 bg-red-50' : (d.statusText === 'Half' ? 'text-amber-700 bg-amber-50' : 'text-emerald-700');
+                let cellsHtml = mcs.map(m => {
+                    let c = d.cells[m.name];
+                    if (!c) return `<td class="p-1.5 border text-center text-slate-300">-</td><td class="p-1.5 border text-center text-slate-300">-</td>`;
+                    let stTip = c.qty > 0 ? `<div class="text-[9px] text-slate-400 font-normal">${c.qty.toLocaleString('en-IN')}${c.isAlter ? 'h' : ''}</div>` : '';
+                    return `<td class="no-i18n p-1.5 border text-right font-semibold text-indigo-900">${c.pagar > 0 ? '₹' + Math.round(c.pagar) : '-'}</td><td class="no-i18n p-1.5 border text-right font-bold text-emerald-700">${c.bonus > 0 ? '₹' + Math.round(c.bonus) : '-'}${stTip}</td>`;
+                }).join('');
+                return `<tr class="hover:bg-slate-50"><td class="no-i18n p-1.5 border font-semibold whitespace-nowrap">${d.date} <span class="text-[10px] text-slate-400">(${d.shiftText})</span></td><td class="p-1.5 border text-center font-bold text-[11px] ${stCls}">${d.statusText}</td>${cellsHtml}<td class="no-i18n p-1.5 border text-right font-black text-slate-900 bg-amber-50/40">₹${Math.round(d.rowTotal)}</td><td class="no-i18n p-1.5 border text-[10px] text-red-600">${d.noteText || '-'}</td></tr>`;
+            }).join('');
+
+            let footCells = mcs.map(m => `<td class="no-i18n p-2 border text-right font-black text-indigo-950 bg-indigo-50">₹${Math.round(m.pagar).toLocaleString('en-IN')}</td><td class="no-i18n p-2 border text-right font-black text-emerald-800 bg-emerald-50">₹${Math.round(m.bonus).toLocaleString('en-IN')}</td>`).join('');
+            let footHtml = `<tr><td colspan="2" class="p-2 border font-black bg-slate-200 text-slate-900">MACHINE TOTAL</td>${footCells}<td class="no-i18n p-2 border text-right font-black bg-amber-200 text-indigo-950">₹${Math.round(bd.totalPagar + bd.totalBonus).toLocaleString('en-IN')}</td><td class="p-2 border bg-slate-100 text-[10px] font-bold">P: ₹${Math.round(bd.totalPagar)} • B: ₹${Math.round(bd.totalBonus)}</td></tr>`;
+
+            return `<div class="overflow-x-auto border rounded-xl bg-white"><table class="w-full text-left text-xs border-collapse"><thead><tr>${row1}</tr><tr>${row2}</tr></thead><tbody>${bodyRows}</tbody><tfoot>${footHtml}</tfoot></table></div>`;
         }
 
         function calculatePreviousBalance(worker, curM) {
@@ -4348,12 +4560,14 @@
             let vis = workers.filter(w => isWorkerActive(w) || attendance.some(a => a.workerId === w.id && a.date.startsWith(selM)) || advanceData.some(u => u.workerId === w.id && u.date.startsWith(selM)) || Math.round(calculatePreviousBalance(w, selM)) !== 0);
             vis.map(w => {
                 let wA = attendance.filter(a => a.workerId === w.id && a.date.startsWith(selM)), wU = advanceData.filter(u => u.workerId === w.id && u.date.startsWith(selM));
-                let net = (calculateEarnedSalary(w, calcEffDays(wA), selM, wA) + wA.reduce((s, a) => s + (a.finalBonus || 0), 0)) - wU.reduce((s, u) => s + (u.amount || 0), 0) + calculatePreviousBalance(w, selM);
-                totPagar += net > 0 ? net : 0; return { w, net };
+                let bd = buildWorkerMachineBreakdown(w, selM, wA);
+                let net = (bd.totalPagar + bd.totalBonus) - wU.reduce((s, u) => s + (u.amount || 0), 0) + calculatePreviousBalance(w, selM);
+                totPagar += net > 0 ? net : 0; return { w, net, bd };
             }).sort((a, b) => b.net - a.net).forEach(st => {
                 let paidBtn = st.net > 0 ? `<button onclick="markPagarPaid('${st.w.id}')" class="ml-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-2 py-0.5 rounded text-[11px] font-bold shrink-0">Mark Paid</button>` : '';
                 let monthTags = getWorkerPendingMonthsHtml(st.w, selM);
-                let card = `<div class="bg-white p-3 rounded-xl shadow-sm flex justify-between items-start gap-2 border-l-4 ${st.net < 0 ? 'border-red-500' : 'border-emerald-500'} hover:bg-slate-50 transition"><div class="cursor-pointer min-w-0 flex-1" onclick="openWorkerAccountModal('${st.w.id}')"><div class="no-i18n font-bold text-indigo-950 hover:text-indigo-600"><span class="text-indigo-600 text-xs mr-1">[${getWorkerCode(st.w)}]</span>${st.w.name}${!isWorkerActive(st.w)?' <span class="text-[10px] bg-red-100 text-red-700 px-1 rounded">Inactive</span>':''} <span class="text-[10px] text-slate-400 font-normal">(A/C ↗)</span></div>${monthTags}</div><div class="flex items-center shrink-0 pt-0.5"><span class="no-i18n font-bold ${st.net < 0 ? 'text-red-600' : 'text-emerald-700'}">₹${st.net.toFixed(0)}</span>${paidBtn}</div></div>`;
+                let mcPills = renderMachineBreakdownPillsHtml(st.bd, true);
+                let card = `<div class="bg-white p-3 rounded-xl shadow-sm flex justify-between items-start gap-2 border-l-4 ${st.net < 0 ? 'border-red-500' : 'border-emerald-500'} hover:bg-slate-50 transition"><div class="cursor-pointer min-w-0 flex-1" onclick="openWorkerAccountModal('${st.w.id}')"><div class="no-i18n font-bold text-indigo-950 hover:text-indigo-600"><span class="text-indigo-600 text-xs mr-1">[${getWorkerCode(st.w)}]</span>${st.w.name}${!isWorkerActive(st.w)?' <span class="text-[10px] bg-red-100 text-red-700 px-1 rounded">Inactive</span>':''} <span class="text-[10px] text-slate-400 font-normal">(A/C ↗)</span></div>${mcPills ? `<div class="mt-1">${mcPills}</div>` : ''}${monthTags}</div><div class="flex items-center shrink-0 pt-0.5"><span class="no-i18n font-bold ${st.net < 0 ? 'text-red-600' : 'text-emerald-700'}">₹${st.net.toFixed(0)}</span>${paidBtn}</div></div>`;
                 if (st.net < 0) neg += card; else pos += card;
             });
             let tp = document.getElementById('dash_total_pagar'); if (tp) tp.innerText = '₹' + totPagar.toLocaleString('en-IN', { maximumFractionDigits: 0 });
@@ -4365,26 +4579,34 @@
             let selM = getSelMonth(), w = workers.find(x => x && x.id === wId); if (!w) return;
             let wA = attendance.filter(a => a && a.workerId === wId && a.date && a.date.startsWith(selM)).sort((a, b) => new Date(a.date) - new Date(b.date));
             let wU = advanceData.filter(u => u && u.workerId === wId && u.date && u.date.startsWith(selM)).sort((a, b) => new Date(a.date) - new Date(b.date));
-            let eff = calcEffDays(wA), mSal = getWorkerSalaryForMonth(w, selM), sInfo = getWorkerSalaryBasisInfo(w, selM, wA);
-            let base = calculateEarnedSalary(w, eff, selM, wA), bon = wA.reduce((s, a) => s + (a.finalBonus || 0), 0), upd = wU.reduce((s, u) => s + (u.amount || 0), 0), prev = calculatePreviousBalance(w, selM), net = (base + bon) - upd + prev;
-            document.getElementById('ac_modal_title').innerText = `[${getWorkerCode(w)}] ${w.name} — Worker A/C`;
-            document.getElementById('ac_modal_sub').innerText = `${getMonthName(selM)} • ${w.type || '-'} • ${sInfo.label} • Rate: ₹${mSal}`;
+            let eff = calcEffDays(wA), mSal = getWorkerSalaryForMonth(w, selM), bd = buildWorkerMachineBreakdown(w, selM, wA);
+            let upd = wU.reduce((s, u) => s + (u.amount || 0), 0), prev = calculatePreviousBalance(w, selM), net = (bd.totalPagar + bd.totalBonus) - upd + prev;
 
-            let perDay = mSal / sInfo.div, ledger = [];
-            wA.forEach(a => {
-                let st = a.status || 'Full', pm = getPaymentMode(a.mode), isM = (a.machine && a.machine !== 'NONE'), db = st === 'Absent' ? 0 : (perDay * (st === 'Full' ? 1 : 0.5) * (pm.dayMult ?? 1)), cr = db + (a.finalBonus || 0), unit = isAlterMachine(a.machine, a.mode) ? 'hr' : 'st';
-                let det = !isM ? `${st} (Fixed)` : `${st} • ${a.machineNo ? '[' + a.machineNo + '] ' : ''}${a.machine} / ${a.design || '-'} (${(a.qty || 0).toLocaleString('en-IN')} ${unit}, Fr:${a.frame || 0})`;
-                if (a.hasExtraMachine && a.extraMachine) det += ` + Extra [${a.extraMachineNo||'-'}] (${(a.extraQty||0).toLocaleString('en-IN')})`;
-                if (a.note && a.note !== '-') det += ` • Note: ${a.note}`;
-                ledger.push({ date: a.date, type: 'Haziri / Prod.', det, credit: cr, debit: 0 });
-            });
-            wU.forEach(u => ledger.push({ date: u.date, type: 'Upad / Paid', det: u.note || '-', credit: 0, debit: u.amount || 0 }));
-            ledger.sort((a, b) => new Date(a.date) - new Date(b.date));
+            document.getElementById('ac_modal_title').innerText = `[${getWorkerCode(w)}] ${w.name} — Worker A/C (Machine-Wise)`;
+            document.getElementById('ac_modal_sub').innerText = `${getMonthName(selM)} • ${w.type || '-'} • ${bd.sInfo.label} • Rate: ₹${mSal}`;
 
             let monthTags = getWorkerPendingMonthsHtml(w, selM);
-            let rowsHtml = !ledger.length ? `<tr><td colspan="5" class="p-4 text-center text-gray-400">Is mahine koi entry nahi hai.</td></tr>` : ledger.map(r => `<tr class="border-b ${r.debit > 0 ? 'bg-red-50/40' : 'bg-white'}"><td class="no-i18n p-2.5 whitespace-nowrap font-semibold">${r.date}</td><td class="p-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${r.debit > 0 ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-800'}">${r.type}</span></td><td class="no-i18n p-2.5 text-slate-700">${r.det}</td><td class="no-i18n p-2.5 text-right font-bold text-emerald-700">${r.credit > 0 ? '+₹' + r.credit.toFixed(0) : '-'}</td><td class="no-i18n p-2.5 text-right font-bold text-red-600">${r.debit > 0 ? '-₹' + r.debit.toFixed(0) : '-'}</td></tr>`).join('');
-            document.getElementById('ac_modal_body').innerHTML = `<div class="grid grid-cols-2 md:grid-cols-5 gap-2.5"><div class="bg-white p-3 rounded-xl border"><div class="text-[10px] font-bold text-slate-500">Base Salary</div><div class="no-i18n text-sm font-black text-indigo-900">${eff}d • ₹${base.toFixed(0)}</div></div><div class="bg-white p-3 rounded-xl border"><div class="text-[10px] font-bold text-slate-500">Total Bonus</div><div class="no-i18n text-sm font-black text-emerald-700">+₹${bon.toFixed(0)}</div></div><div class="bg-white p-3 rounded-xl border"><div class="text-[10px] font-bold text-slate-500">Pichla Baki</div><div class="no-i18n text-sm font-black ${prev < 0 ? 'text-red-600' : 'text-amber-700'}">${prev >= 0 ? '+' : ''}₹${prev.toFixed(0)}</div></div><div class="bg-white p-3 rounded-xl border"><div class="text-[10px] font-bold text-slate-500">Advance / Paid</div><div class="no-i18n text-sm font-black text-red-600">-₹${upd.toFixed(0)}</div></div><div class="col-span-2 md:col-span-1 p-3 rounded-xl border-2 ${net < 0 ? 'bg-red-50 border-red-300' : 'bg-emerald-50 border-emerald-300'}"><div class="text-[10px] font-bold text-slate-600">Net Balance</div><div class="no-i18n text-base font-black ${net < 0 ? 'text-red-700' : 'text-emerald-800'}">₹${net.toFixed(0)}</div></div></div>${monthTags ? `<div class="bg-white p-2.5 rounded-xl border"><div class="text-[11px] font-bold text-slate-600 mb-1">Month Summary:</div>${monthTags}</div>` : ''}<div class="bg-white rounded-xl border overflow-x-auto"><table class="w-full text-left text-xs border-collapse"><thead class="bg-indigo-50 text-indigo-950"><tr><th class="p-2.5 border-b">Date</th><th class="p-2.5 border-b">Type</th><th class="p-2.5 border-b">Details</th><th class="p-2.5 border-b text-right text-emerald-700">Credit (+)</th><th class="p-2.5 border-b text-right text-red-600">Debit (-)</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
-            document.getElementById('ac_modal_footer').innerHTML = `<div class="flex flex-wrap gap-2"><button type="button" onclick="downloadWorkerPDF('${w.id}')" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-900 px-3 py-2 rounded-lg text-xs font-bold"><i class="fa-solid fa-file-pdf mr-1"></i> PDF Slip</button><button type="button" onclick="shareWorkerWhatsApp('${w.id}')" class="bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-lg text-xs font-bold"><i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp</button><button type="button" onclick="quickUpadFromAc('${w.id}')" class="bg-amber-500 hover:bg-amber-600 text-white px-3 py-2 rounded-lg text-xs font-bold"><i class="fa-solid fa-plus mr-1"></i> Add Upad</button></div><div>${net > 0 ? `<button type="button" onclick="document.getElementById('workerAcModal').classList.remove('active'); markPagarPaid('${w.id}');" class="bg-indigo-700 hover:bg-indigo-800 text-white px-4 py-2 rounded-lg text-xs font-bold shadow"><i class="fa-solid fa-check-double mr-1"></i> Mark Pagar Paid (₹${net.toFixed(0)})</button>` : '<span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">✅ Hisab Clear</span>'}</div>`;
+            let mcPills = renderMachineBreakdownPillsHtml(bd);
+            let matrixHtml = renderWorkerMachineMatrixTableHtml(bd);
+
+            let upadRows = wU.length
+                ? `<div class="bg-white rounded-xl border border-red-200 overflow-x-auto"><div class="bg-red-50 px-3 py-1.5 text-xs font-black text-red-800 border-b border-red-200">💸 Advance / Paid Entries (${wU.length})</div><table class="w-full text-left text-xs border-collapse"><tbody>${wU.map(u => `<tr class="border-b"><td class="no-i18n p-2 font-semibold whitespace-nowrap">${u.date}</td><td class="no-i18n p-2 text-slate-700">${u.note || '-'}</td><td class="no-i18n p-2 text-right font-black text-red-600">-₹${u.amount}</td></tr>`).join('')}</tbody></table></div>`
+                : '';
+
+            document.getElementById('ac_modal_body').innerHTML = `
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-2.5">
+                    <div class="bg-white p-3 rounded-xl border"><div class="text-[10px] font-bold text-slate-500">Total Pagar ${bd.totalExtraFixPagar > 0 ? '(Base+Ex)' : ''}</div><div class="no-i18n text-sm font-black text-indigo-900">${eff}d • ₹${bd.totalPagar.toFixed(0)}</div></div>
+                    <div class="bg-white p-3 rounded-xl border"><div class="text-[10px] font-bold text-slate-500">Machine Bonus</div><div class="no-i18n text-sm font-black text-emerald-700">+₹${bd.totalBonus.toFixed(0)}</div></div>
+                    <div class="bg-white p-3 rounded-xl border"><div class="text-[10px] font-bold text-slate-500">Pichla Baki</div><div class="no-i18n text-sm font-black ${prev < 0 ? 'text-red-600' : 'text-amber-700'}">${prev >= 0 ? '+' : ''}₹${prev.toFixed(0)}</div></div>
+                    <div class="bg-white p-3 rounded-xl border"><div class="text-[10px] font-bold text-slate-500">Advance / Paid</div><div class="no-i18n text-sm font-black text-red-600">-₹${upd.toFixed(0)}</div></div>
+                    <div class="col-span-2 md:col-span-1 p-3 rounded-xl border-2 ${net < 0 ? 'bg-red-50 border-red-300' : 'bg-emerald-50 border-emerald-300'}"><div class="text-[10px] font-bold text-slate-600">Net Balance</div><div class="no-i18n text-base font-black ${net < 0 ? 'text-red-700' : 'text-emerald-800'}">₹${net.toFixed(0)}</div></div>
+                </div>
+                ${mcPills ? `<div class="bg-white p-3 rounded-xl border border-teal-200"><div class="text-[11px] font-black text-teal-900 mb-1.5">🏭 Machine-Wise Pagar & Bonus Summary:</div>${mcPills}</div>` : ''}
+                ${monthTags ? `<div class="bg-white p-2.5 rounded-xl border"><div class="text-[11px] font-bold text-slate-600 mb-1">Month Summary:</div>${monthTags}</div>` : ''}
+                <div><div class="text-xs font-black text-indigo-950 mb-1.5">📅 Har Din Ka Machine-Wise Pagar & Bonus Chart:</div>${matrixHtml}</div>
+                ${upadRows}`;
+
+            document.getElementById('ac_modal_footer').innerHTML = `<div class="flex flex-wrap gap-2"><button type="button" onclick="downloadWorkerPDF('${w.id}')" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-900 px-3 py-2 rounded-lg text-xs font-bold"><i class="fa-solid fa-file-pdf mr-1"></i> 1-Page Machine PDF</button><button type="button" onclick="shareWorkerWhatsApp('${w.id}')" class="bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-lg text-xs font-bold"><i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp</button><button type="button" onclick="quickUpadFromAc('${w.id}')" class="bg-amber-500 hover:bg-amber-600 text-white px-3 py-2 rounded-lg text-xs font-bold"><i class="fa-solid fa-plus mr-1"></i> Add Upad</button></div><div>${net > 0 ? `<button type="button" onclick="document.getElementById('workerAcModal').classList.remove('active'); markPagarPaid('${w.id}');" class="bg-indigo-700 hover:bg-indigo-800 text-white px-4 py-2 rounded-lg text-xs font-bold shadow"><i class="fa-solid fa-check-double mr-1"></i> Mark Pagar Paid (₹${net.toFixed(0)})</button>` : '<span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">✅ Hisab Clear</span>'}</div>`;
             document.getElementById('workerAcModal').classList.add('active');
         }
         function quickUpadFromAc(wId) { document.getElementById('workerAcModal').classList.remove('active'); openView('v_pagar', 'p_single'); let ws = document.getElementById('u_worker'); if (ws) ws.value = wId; document.getElementById('u_amount')?.focus(); }
@@ -4422,7 +4644,7 @@
             compareChart = new Chart(c.getContext('2d'), { type: isPie ? 'pie' : 'bar', data: { labels, datasets: [{ label: type === 'worker' ? 'Total Earned (₹)' : (type === 'month' ? 'Pagar/Month (₹)' : 'Total Stitches'), data, backgroundColor: ['#10b981','#3b82f6','#f59e0b','#ef4444','#8b5cf6','#ec4899','#14b8a6'], borderRadius: isPie ? 0 : 4, maxBarThickness: 40 }] }, options: isPie ? { responsive: true, maintainAspectRatio: false } : { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { autoSkip: false, maxRotation: 45 } }, y: { beginAtZero: true } } } });
         }
 
-        // ====== REPORTS: COMPANY, PAGAR REGISTER (SIGN), MUSTER ROLL (P/H/A), WA QUEUE, WORKER, MACHINE, DESIGN, CHARTS ======
+        // ====== REPORTS: COMPANY, PAGAR REGISTER, MUSTER ROLL, WA QUEUE, WORKER (MACHINE-WISE), MACHINE, DESIGN, CHARTS ======
         function onMusterCellClick(wId, dateStr, existingId) { if (existingId) { triggerEditAttendance(existingId); return; } openPendingWorkerAtt(wId, dateStr); }
         function updateWorkerMobileQuick(wId) {
             let w = workers.find(x => x && x.id === wId); if (!w) return;
@@ -4449,21 +4671,26 @@
             if (type === 'company') {
                 let mA = attendance.filter(a => a.date.startsWith(selM)), mU = advanceData.filter(u => u.date.startsWith(selM));
                 let tB = mA.reduce((s, a) => s + (a.finalBonus || 0), 0), tU = mU.reduce((s, u) => s + (u.amount || 0), 0), tS = workers.reduce((s, w) => { let wA = mA.filter(a => a.workerId === w.id); return s + calculateEarnedSalary(w, calcEffDays(wA), selM, wA); }, 0);
-                html = `<div class="grid grid-cols-2 md:grid-cols-4 gap-4"><div onclick="showAnalysisDetail('base')" class="p-4 bg-indigo-50 rounded-xl cursor-pointer border border-indigo-200"><div class="text-xs font-bold text-indigo-700">Base Salary</div><div class="no-i18n text-2xl font-black">₹${tS.toFixed(0)}</div></div><div onclick="showAnalysisDetail('bonus')" class="p-4 bg-emerald-50 rounded-xl cursor-pointer border border-emerald-200"><div class="text-xs font-bold text-emerald-700">Total Bonus</div><div class="no-i18n text-2xl font-black">₹${tB.toFixed(0)}</div></div><div onclick="showAnalysisDetail('upad')" class="p-4 bg-red-50 rounded-xl cursor-pointer border border-red-200"><div class="text-xs font-bold text-red-700">Total Advance / Paid</div><div class="no-i18n text-2xl font-black text-red-600">₹${tU.toFixed(0)}</div></div><div onclick="showAnalysisDetail('net')" class="p-4 bg-gray-800 rounded-xl cursor-pointer text-white"><div class="text-xs font-bold text-gray-300">Net Payable</div><div class="no-i18n text-2xl font-black">₹${((tS + tB) - tU).toFixed(0)}</div></div></div>`;
+                let mList = Object.values(buildMachineReportData(selM)).filter(m => m.entries.length > 0).sort((a, b) => a.no.localeCompare(b.no, undefined, { numeric: true }));
+                let mcBonusStrip = mList.length
+                    ? `<div class="mt-4 bg-teal-50/70 border border-teal-200 p-3.5 rounded-2xl"><div class="text-xs font-black text-teal-900 mb-2">🏭 Machine-Wise Total Bonus (${getMonthName(selM)}):</div><div class="flex flex-wrap gap-2">${mList.map(m => `<span class="no-i18n bg-white border border-teal-300 px-2.5 py-1 rounded-lg text-xs font-bold"><b class="text-teal-800">${m.no}:</b> <span class="text-emerald-700 font-black">₹${Math.round(m.totalBonus).toLocaleString('en-IN')}</span> <span class="text-[10px] text-slate-400">(${m.entries.length}sh)</span></span>`).join('')}</div></div>`
+                    : '';
+                html = `<div class="grid grid-cols-2 md:grid-cols-4 gap-4"><div onclick="showAnalysisDetail('base')" class="p-4 bg-indigo-50 rounded-xl cursor-pointer border border-indigo-200"><div class="text-xs font-bold text-indigo-700">Base Salary</div><div class="no-i18n text-2xl font-black">₹${tS.toFixed(0)}</div></div><div onclick="showAnalysisDetail('bonus')" class="p-4 bg-emerald-50 rounded-xl cursor-pointer border border-emerald-200"><div class="text-xs font-bold text-emerald-700">Total Bonus</div><div class="no-i18n text-2xl font-black">₹${tB.toFixed(0)}</div></div><div onclick="showAnalysisDetail('upad')" class="p-4 bg-red-50 rounded-xl cursor-pointer border border-red-200"><div class="text-xs font-bold text-red-700">Total Advance / Paid</div><div class="no-i18n text-2xl font-black text-red-600">₹${tU.toFixed(0)}</div></div><div onclick="showAnalysisDetail('net')" class="p-4 bg-gray-800 rounded-xl cursor-pointer text-white"><div class="text-xs font-bold text-gray-300">Net Payable</div><div class="no-i18n text-2xl font-black">₹${((tS + tB) - tU).toFixed(0)}</div></div></div>${mcBonusStrip}`;
             } else if (type === 'register') {
                 let vis = workers.filter(w => isWorkerActive(w) || attendance.some(a => a.workerId === w.id && a.date.startsWith(selM)) || advanceData.some(u => u.workerId === w.id && u.date.startsWith(selM)) || Math.round(calculatePreviousBalance(w, selM)) !== 0);
                 let gBase = 0, gBon = 0, gPrev = 0, gUpd = 0, gNet = 0;
                 let rows = vis.map(w => {
                     let wA = attendance.filter(a => a.workerId === w.id && a.date.startsWith(selM)), wU = advanceData.filter(u => u.workerId === w.id && u.date.startsWith(selM));
-                    let eff = calcEffDays(wA), rate = getWorkerSalaryForMonth(w, selM), base = calculateEarnedSalary(w, eff, selM, wA), bon = wA.reduce((s, a) => s + (a.finalBonus || 0), 0), upd = wU.reduce((s, u) => s + (u.amount || 0), 0), prev = calculatePreviousBalance(w, selM), net = (base + bon) - upd + prev;
-                    gBase += base; gBon += bon; gPrev += prev; gUpd += upd; gNet += net;
-                    return `<tr class="border-b hover:bg-slate-50"><td class="no-i18n p-2.5 font-bold text-indigo-800">${getWorkerCode(w)}</td><td class="no-i18n p-2.5 font-bold cursor-pointer hover:underline" onclick="openWorkerAccountModal('${w.id}')">${w.name}</td><td class="no-i18n p-2.5 text-xs text-slate-500">${w.type||'-'}</td><td class="no-i18n p-2.5 text-right">₹${rate}</td><td class="no-i18n p-2.5 text-center font-bold">${eff}</td><td class="no-i18n p-2.5 text-right">₹${base.toFixed(0)}</td><td class="no-i18n p-2.5 text-right text-emerald-700 font-bold">₹${bon.toFixed(0)}</td><td class="no-i18n p-2.5 text-right ${prev<0?'text-red-600':'text-amber-700'}">₹${prev.toFixed(0)}</td><td class="no-i18n p-2.5 text-right text-red-600">-₹${upd.toFixed(0)}</td><td class="no-i18n p-2.5 text-right font-black ${net<0?'text-red-700':'text-emerald-800'}">₹${net.toFixed(0)}</td><td class="p-2.5 text-center">${net > 0 ? `<button type="button" onclick="markPagarPaid('${w.id}')" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-900 px-2 py-1 rounded text-[11px] font-bold">Mark Paid</button>` : '<span class="text-emerald-600 text-[11px] font-bold">✓ Clear</span>'}</td></tr>`;
+                    let eff = calcEffDays(wA), rate = getWorkerSalaryForMonth(w, selM), bd = buildWorkerMachineBreakdown(w, selM, wA), upd = wU.reduce((s, u) => s + (u.amount || 0), 0), prev = calculatePreviousBalance(w, selM), net = (bd.totalPagar + bd.totalBonus) - upd + prev;
+                    gBase += bd.totalPagar; gBon += bd.totalBonus; gPrev += prev; gUpd += upd; gNet += net;
+                    let mcSub = bd.machines.length ? `<div class="text-[10px] text-teal-800 font-semibold mt-0.5">${bd.machines.map(m => `${m.name}: P₹${Math.round(m.pagar)}/B₹${Math.round(m.bonus)}`).join(' • ')}</div>` : '';
+                    return `<tr class="border-b hover:bg-slate-50"><td class="no-i18n p-2.5 font-bold text-indigo-800">${getWorkerCode(w)}</td><td class="no-i18n p-2.5 font-bold cursor-pointer hover:underline" onclick="openWorkerAccountModal('${w.id}')">${w.name}${mcSub}</td><td class="no-i18n p-2.5 text-xs text-slate-500">${w.type||'-'}</td><td class="no-i18n p-2.5 text-right">₹${rate}</td><td class="no-i18n p-2.5 text-center font-bold">${eff}</td><td class="no-i18n p-2.5 text-right">₹${bd.totalPagar.toFixed(0)}</td><td class="no-i18n p-2.5 text-right text-emerald-700 font-bold">₹${bd.totalBonus.toFixed(0)}</td><td class="no-i18n p-2.5 text-right ${prev<0?'text-red-600':'text-amber-700'}">₹${prev.toFixed(0)}</td><td class="no-i18n p-2.5 text-right text-red-600">-₹${upd.toFixed(0)}</td><td class="no-i18n p-2.5 text-right font-black ${net<0?'text-red-700':'text-emerald-800'}">₹${net.toFixed(0)}</td><td class="p-2.5 text-center">${net > 0 ? `<button type="button" onclick="markPagarPaid('${w.id}')" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-900 px-2 py-1 rounded text-[11px] font-bold">Mark Paid</button>` : '<span class="text-emerald-600 text-[11px] font-bold">✓ Clear</span>'}</td></tr>`;
                 }).join('');
                 html = `<div class="flex flex-wrap justify-between items-center gap-2 mb-4">
-                    <div><h3 class="font-black text-base md:text-lg text-emerald-950">💵 Monthly Cash / UPI Pagar Register (<span class="no-i18n">${getMonthName(selM)}</span>)</h3><p class="text-xs text-slate-500">Sabhi workers ek hi 1-Page A4 landscape sheet mein (Worker Sign column ke sath)</p></div>
+                    <div><h3 class="font-black text-base md:text-lg text-emerald-950">💵 Monthly Cash / UPI Pagar Register (<span class="no-i18n">${getMonthName(selM)}</span>)</h3><p class="text-xs text-slate-500">Sabhi workers ek hi 1-Page A4 landscape sheet mein (Machine-Wise Pagar/Bonus & Worker Sign ke sath)</p></div>
                     <button type="button" onclick="downloadPagarRegisterPDF()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-black shadow"><i class="fa-solid fa-print mr-1"></i> Download 1-Page Register PDF (With Sign)</button>
                 </div>
-                <div class="overflow-x-auto border rounded-xl"><table class="w-full text-left text-xs border-collapse min-w-[820px]"><thead class="bg-emerald-50 text-emerald-950"><tr><th class="p-2.5 border-b">ID</th><th class="p-2.5 border-b">Worker Name</th><th class="p-2.5 border-b">Category</th><th class="p-2.5 border-b text-right">Rate</th><th class="p-2.5 border-b text-center">Days</th><th class="p-2.5 border-b text-right">Base</th><th class="p-2.5 border-b text-right">Bonus</th><th class="p-2.5 border-b text-right">Prev</th><th class="p-2.5 border-b text-right">Upad</th><th class="p-2.5 border-b text-right">Net Payable</th><th class="p-2.5 border-b text-center">Action</th></tr></thead><tbody>${rows}</tbody><tfoot class="bg-amber-100 font-black"><tr class="no-i18n"><td colspan="5" class="p-2.5">TOTAL (${vis.length} Workers)</td><td class="p-2.5 text-right">₹${gBase.toFixed(0)}</td><td class="p-2.5 text-right text-emerald-800">₹${gBon.toFixed(0)}</td><td class="p-2.5 text-right">₹${gPrev.toFixed(0)}</td><td class="p-2.5 text-right text-red-700">-₹${gUpd.toFixed(0)}</td><td class="p-2.5 text-right text-indigo-950 text-sm">₹${gNet.toFixed(0)}</td><td></td></tr></tfoot></table></div>`;
+                <div class="overflow-x-auto border rounded-xl"><table class="w-full text-left text-xs border-collapse min-w-[820px]"><thead class="bg-emerald-50 text-emerald-950"><tr><th class="p-2.5 border-b">ID</th><th class="p-2.5 border-b">Worker Name & Machine Split</th><th class="p-2.5 border-b">Category</th><th class="p-2.5 border-b text-right">Rate</th><th class="p-2.5 border-b text-center">Days</th><th class="p-2.5 border-b text-right">Total Pagar</th><th class="p-2.5 border-b text-right">M/C Bonus</th><th class="p-2.5 border-b text-right">Prev</th><th class="p-2.5 border-b text-right">Upad</th><th class="p-2.5 border-b text-right">Net Payable</th><th class="p-2.5 border-b text-center">Action</th></tr></thead><tbody>${rows}</tbody><tfoot class="bg-amber-100 font-black"><tr class="no-i18n"><td colspan="5" class="p-2.5">TOTAL (${vis.length} Workers)</td><td class="p-2.5 text-right">₹${gBase.toFixed(0)}</td><td class="p-2.5 text-right text-emerald-800">₹${gBon.toFixed(0)}</td><td class="p-2.5 text-right">₹${gPrev.toFixed(0)}</td><td class="p-2.5 text-right text-red-700">-₹${gUpd.toFixed(0)}</td><td class="p-2.5 text-right text-indigo-950 text-sm">₹${gNet.toFixed(0)}</td><td></td></tr></tfoot></table></div>`;
             } else if (type === 'muster') {
                 let tDays = getDaysInMonth(selM), vis = workers.filter(w => isWorkerActive(w) || attendance.some(a => a.workerId === w.id && a.date.startsWith(selM)));
                 let thDays = '';
@@ -4502,21 +4729,23 @@
                 let sentC = vis.filter(w => sentMap[w.id]).length;
                 let rows = vis.map(w => {
                     let wA = attendance.filter(a => a.workerId === w.id && a.date.startsWith(selM)), wU = advanceData.filter(u => u.workerId === w.id && u.date.startsWith(selM));
-                    let net = (calculateEarnedSalary(w, calcEffDays(wA), selM, wA) + wA.reduce((s, a) => s + (a.finalBonus || 0), 0)) - wU.reduce((s, u) => s + (u.amount || 0), 0) + calculatePreviousBalance(w, selM);
-                    let sentAt = sentMap[w.id];
+                    let bd = buildWorkerMachineBreakdown(w, selM, wA);
+                    let net = (bd.totalPagar + bd.totalBonus) - wU.reduce((s, u) => s + (u.amount || 0), 0) + calculatePreviousBalance(w, selM);
+                    let sentAt = sentMap[w.id], mcPills = renderMachineBreakdownPillsHtml(bd, true);
                     return `<div class="p-3 rounded-xl border ${sentAt ? 'bg-emerald-50/60 border-emerald-300' : 'bg-white border-slate-200'} flex flex-wrap justify-between items-center gap-2 text-xs">
-                        <div class="no-i18n"><span class="bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded font-bold mr-1">${getWorkerCode(w)}</span><b class="text-sm text-slate-900">${w.name}</b><span class="ml-2 font-black ${net < 0 ? 'text-red-600' : 'text-emerald-700'}">Net: ₹${net.toFixed(0)}</span><div class="text-[11px] text-slate-500 mt-0.5">📞 ${w.mobile || '<span class="text-red-500 font-bold">Mobile No. Nahi Hai</span>'} <button type="button" onclick="updateWorkerMobileQuick('${w.id}')" class="ml-1.5 text-indigo-600 underline font-bold">✏️ Edit No.</button></div></div>
+                        <div class="no-i18n"><span class="bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded font-bold mr-1">${getWorkerCode(w)}</span><b class="text-sm text-slate-900">${w.name}</b><span class="ml-2 font-black ${net < 0 ? 'text-red-600' : 'text-emerald-700'}">Net: ₹${net.toFixed(0)}</span>${mcPills ? `<div class="mt-1">${mcPills}</div>` : ''}<div class="text-[11px] text-slate-500 mt-0.5">📞 ${w.mobile || '<span class="text-red-500 font-bold">Mobile No. Nahi Hai</span>'} <button type="button" onclick="updateWorkerMobileQuick('${w.id}')" class="ml-1.5 text-indigo-600 underline font-bold">✏️ Edit No.</button></div></div>
                         <div class="flex items-center gap-2">${sentAt ? `<span class="no-i18n bg-emerald-600 text-white px-2.5 py-1 rounded-lg font-bold">✓ Sent (${sentAt})</span>` : ''}<button type="button" onclick="shareWorkerWhatsApp('${w.id}', true)" class="bg-green-600 hover:bg-green-700 text-white px-3.5 py-2 rounded-xl font-black shadow"><i class="fa-brands fa-whatsapp mr-1"></i> ${sentAt ? 'Resend Slip' : 'Send Slip'}</button></div>
                     </div>`;
                 }).join('');
-                html = `<div class="flex flex-wrap justify-between items-center gap-2 mb-4 pb-2 border-b"><div><h3 class="font-black text-base md:text-lg text-green-900"><i class="fa-brands fa-whatsapp text-green-600 mr-1"></i> WhatsApp Slip Queue (<span class="no-i18n">${getMonthName(selM)}</span>)</h3><p class="text-xs text-slate-500">Sent: <b>${sentC} / ${vis.length}</b> • Ek-ek worker par tap karke WhatsApp slip bhejein</p></div><button type="button" onclick="resetWaSentMonth()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border px-3 py-1.5 rounded-lg text-xs font-bold">↺ Reset Sent Ticks</button></div><div class="space-y-2">${rows}</div>`;
+                html = `<div class="flex flex-wrap justify-between items-center gap-2 mb-4 pb-2 border-b"><div><h3 class="font-black text-base md:text-lg text-green-900"><i class="fa-brands fa-whatsapp text-green-600 mr-1"></i> WhatsApp Slip Queue (<span class="no-i18n">${getMonthName(selM)}</span>)</h3><p class="text-xs text-slate-500">Sent: <b>${sentC} / ${vis.length}</b> • Slip mein har machine ka Pagar & Bonus alag-alag jayega</p></div><button type="button" onclick="resetWaSentMonth()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border px-3 py-1.5 rounded-lg text-xs font-bold">↺ Reset Sent Ticks</button></div><div class="space-y-2">${rows}</div>`;
             } else if (type === 'worker') {
-                html = `<div class="mb-4 flex flex-wrap justify-between items-center gap-2"><h3 class="font-bold text-lg text-indigo-800">Worker ID Wise Report (<span class="no-i18n">${getMonthName(selM)}</span>)</h3><input type="text" onkeyup="filterReportCards(this.value,'worker-rep-card')" placeholder="🔍 Search ID or Name..." class="border p-2 rounded-lg bg-indigo-50 text-sm w-full md:w-64"></div>` +
+                html = `<div class="mb-4 flex flex-wrap justify-between items-center gap-2"><h3 class="font-bold text-lg text-indigo-800">Worker ID Wise Report — Machine-Wise Pagar & Bonus (<span class="no-i18n">${getMonthName(selM)}</span>)</h3><input type="text" onkeyup="filterReportCards(this.value,'worker-rep-card')" placeholder="🔍 Search ID or Name..." class="border p-2 rounded-lg bg-indigo-50 text-sm w-full md:w-64"></div>` +
                     workers.map(w => {
                         let wA = attendance.filter(a => a.workerId === w.id && a.date.startsWith(selM)).sort((a,b) => new Date(a.date) - new Date(b.date)), wU = advanceData.filter(u => u.workerId === w.id && u.date.startsWith(selM));
-                        let eff = calcEffDays(wA), sInfo = getWorkerSalaryBasisInfo(w, selM, wA), base = calculateEarnedSalary(w, eff, selM, wA), bon = wA.reduce((s, a) => s + (a.finalBonus || 0), 0), upd = wU.reduce((s, u) => s + (u.amount || 0), 0);
-                        let curNet = (base + bon) - upd, prev = calculatePreviousBalance(w, selM), net = curNet + prev, monthTags = getWorkerPendingMonthsHtml(w, selM);
-                        return `<div class="worker-rep-card border rounded-xl mb-3" data-key="${getWorkerCode(w).toLowerCase()} ${w.name.toLowerCase()}"><div class="bg-slate-50 p-4 flex justify-between items-center cursor-pointer" onclick="document.getElementById('det_${w.id}').classList.toggle('hidden')"><div><h3 class="no-i18n font-bold text-lg"><span class="bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded text-xs mr-2">${getWorkerCode(w)}</span>${w.name} <span class="text-xs text-gray-500">(Rate: ₹${getWorkerSalaryForMonth(w, selM)} • ${sInfo.label})</span></h3><div class="no-i18n text-xs mt-1">Days: <b>${eff}</b> | Base: ₹${base.toFixed(0)} | Bonus: <b class="text-emerald-700">₹${bon.toFixed(0)}</b> | Upad/Paid: <b class="text-red-600">₹${upd.toFixed(0)}</b></div><div class="text-xs mt-1 flex flex-wrap gap-2 items-center"><span class="no-i18n bg-white border px-2 py-0.5 rounded font-semibold text-slate-700">Month Net: <b>₹${curNet.toFixed(0)}</b></span><span class="border px-2 py-0.5 rounded font-bold ${prev < 0 ? 'bg-red-50 text-red-700 border-red-200' : (prev > 0 ? 'bg-amber-50 text-amber-800 border-amber-300' : 'bg-slate-100 text-slate-500')}">Pichla Baki: <span class="no-i18n">${prev > 0 ? '+' : ''}₹${prev.toFixed(0)}</span></span><span class="no-i18n bg-indigo-100 text-indigo-900 border border-indigo-200 px-2 py-0.5 rounded font-black">Net: ₹${net.toFixed(0)}</span></div>${monthTags}</div><i class="fa-solid fa-chevron-down text-indigo-600"></i></div><div id="det_${w.id}" class="hidden p-4 border-t bg-white"><div class="flex flex-wrap gap-2 mb-3"><button onclick="downloadWorkerPDF('${w.id}')" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-3 py-2 rounded-lg font-bold text-xs"><i class="fa-solid fa-file-pdf mr-1"></i> 1-Page PDF Slip</button><button onclick="shareWorkerWhatsApp('${w.id}', true)" class="bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-lg font-bold text-xs"><i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp</button><button onclick="openWorkerAccountModal('${w.id}')" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-800 px-3 py-2 rounded-lg font-bold text-xs"><i class="fa-solid fa-book mr-1"></i> Open Full A/C</button>${net > 0 ? `<button onclick="markPagarPaid('${w.id}')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-lg font-bold text-xs"><i class="fa-solid fa-check-double mr-1"></i> Mark Pagar Paid (₹${net.toFixed(0)})</button>` : '<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-2 rounded-lg font-bold text-xs">✅ Hisab Clear</span>'}</div><div class="overflow-x-auto"><table class="w-full text-sm text-left border"><thead class="bg-gray-100"><tr><th class="p-2">Date & Shift</th><th class="p-2">Details & Designs</th><th class="p-2 text-right">Bonus</th></tr></thead><tbody>${wA.length ? wA.map(a => `<tr class="border-b"><td class="no-i18n p-2">${a.date} (${a.shift||'Day'})</td><td class="no-i18n p-2">${a.machineNo?`[${a.machineNo}] `:''}${a.status} (${a.machine!=='NONE'?a.machine:'Fixed'}) ${formatDesignSummaryHtml(a)}${a.hasExtraMachine?`<div class="text-xs text-amber-700">+ Extra [${a.extraMachineNo||'-'}] (${a.extraQty||0})</div>`:''}<div class="text-xs text-red-500">${a.note!=='-'?a.note:''}</div></td><td class="no-i18n p-2 text-right font-bold text-emerald-600">₹${(a.finalBonus||0).toFixed(0)}</td></tr>`).join('') : '<tr><td colspan="3" class="p-2 text-center text-gray-400">No Data</td></tr>'}</tbody></table></div></div></div>`;
+                        let eff = calcEffDays(wA), bd = buildWorkerMachineBreakdown(w, selM, wA), upd = wU.reduce((s, u) => s + (u.amount || 0), 0);
+                        let curNet = (bd.totalPagar + bd.totalBonus) - upd, prev = calculatePreviousBalance(w, selM), net = curNet + prev, monthTags = getWorkerPendingMonthsHtml(w, selM);
+                        let mcPills = renderMachineBreakdownPillsHtml(bd, true), matrixHtml = renderWorkerMachineMatrixTableHtml(bd);
+                        return `<div class="worker-rep-card border rounded-xl mb-3" data-key="${getWorkerCode(w).toLowerCase()} ${w.name.toLowerCase()}"><div class="bg-slate-50 p-4 flex justify-between items-center cursor-pointer" onclick="document.getElementById('det_${w.id}').classList.toggle('hidden')"><div class="min-w-0 flex-1"><h3 class="no-i18n font-bold text-lg"><span class="bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded text-xs mr-2">${getWorkerCode(w)}</span>${w.name} <span class="text-xs text-gray-500">(Rate: ₹${getWorkerSalaryForMonth(w, selM)} • ${bd.sInfo.label})</span></h3><div class="no-i18n text-xs mt-1">Days: <b>${eff}</b> | Pagar: ₹${bd.totalPagar.toFixed(0)} | Bonus: <b class="text-emerald-700">₹${bd.totalBonus.toFixed(0)}</b> | Upad/Paid: <b class="text-red-600">₹${upd.toFixed(0)}</b></div>${mcPills ? `<div class="mt-1.5">${mcPills}</div>` : ''}<div class="text-xs mt-1.5 flex flex-wrap gap-2 items-center"><span class="no-i18n bg-white border px-2 py-0.5 rounded font-semibold text-slate-700">Month Net: <b>₹${curNet.toFixed(0)}</b></span><span class="border px-2 py-0.5 rounded font-bold ${prev < 0 ? 'bg-red-50 text-red-700 border-red-200' : (prev > 0 ? 'bg-amber-50 text-amber-800 border-amber-300' : 'bg-slate-100 text-slate-500')}">Pichla Baki: <span class="no-i18n">${prev > 0 ? '+' : ''}₹${prev.toFixed(0)}</span></span><span class="no-i18n bg-indigo-100 text-indigo-900 border border-indigo-200 px-2 py-0.5 rounded font-black">Net: ₹${net.toFixed(0)}</span></div>${monthTags}</div><i class="fa-solid fa-chevron-down text-indigo-600 ml-2"></i></div><div id="det_${w.id}" class="hidden p-4 border-t bg-white space-y-3"><div class="flex flex-wrap gap-2"><button onclick="downloadWorkerPDF('${w.id}')" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-3 py-2 rounded-lg font-bold text-xs"><i class="fa-solid fa-file-pdf mr-1"></i> 1-Page Machine PDF</button><button onclick="shareWorkerWhatsApp('${w.id}', true)" class="bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-lg font-bold text-xs"><i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp</button><button onclick="openWorkerAccountModal('${w.id}')" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-800 px-3 py-2 rounded-lg font-bold text-xs"><i class="fa-solid fa-book mr-1"></i> Open Full A/C</button>${net > 0 ? `<button onclick="markPagarPaid('${w.id}')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-lg font-bold text-xs"><i class="fa-solid fa-check-double mr-1"></i> Mark Pagar Paid (₹${net.toFixed(0)})</button>` : '<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-2 rounded-lg font-bold text-xs">✅ Hisab Clear</span>'}</div>${matrixHtml}</div></div>`;
                     }).join('');
             } else if (type === 'machine') {
                 let list = Object.values(buildMachineReportData(selM)).sort((a, b) => a.no.localeCompare(b.no, undefined, { numeric: true }));
@@ -4540,7 +4769,17 @@
         function showAnalysisDetail(type) {
             let selM = getSelMonth(), mA = attendance.filter(a => a.date.startsWith(selM)), mU = advanceData.filter(u => u.date.startsWith(selM)), title = "", head = "", body = "";
             if (type === 'base') { title = "Base Salary"; head = "<tr><th class='p-2'>Worker</th><th class='p-2'>Days</th><th class='p-2 text-right'>Base</th></tr>"; body = workers.map(w => { let wA = mA.filter(a => a.workerId === w.id), e = calcEffDays(wA), b = calculateEarnedSalary(w, e, selM, wA); return b > 0 ? `<tr class='border-b'><td class='no-i18n p-2 font-bold'>${getWorkerLabel(w)}</td><td class='no-i18n p-2'>${e}</td><td class='no-i18n p-2 text-right font-bold'>₹${b.toFixed(0)}</td></tr>` : ''; }).join(''); }
-            else if (type === 'bonus') { title = "Total Bonus"; head = "<tr><th class='p-2'>Date</th><th class='p-2'>Worker</th><th class='p-2'>Machine / Design</th><th class='p-2 text-right'>Bonus</th></tr>"; body = mA.filter(a => a.finalBonus > 0).map(a => `<tr class='border-b'><td class='no-i18n p-2'>${a.date}</td><td class='no-i18n p-2 font-bold'>${getWorkerLabel(workers.find(x => x.id === a.workerId))}</td><td class='no-i18n p-2'>${a.machine} / ${a.design}</td><td class='no-i18n p-2 text-right font-bold text-emerald-600'>₹${a.finalBonus.toFixed(0)}</td></tr>`).join(''); }
+            else if (type === 'bonus') {
+                title = "Machine-Wise Bonus Detail";
+                head = "<tr><th class='p-2'>Date</th><th class='p-2'>Worker</th><th class='p-2'>Machine No. / Design</th><th class='p-2 text-right'>M/C Bonus</th></tr>";
+                let rows = [];
+                mA.forEach(a => {
+                    let wLbl = getWorkerLabel(workers.find(x => x.id === a.workerId)), mb = (a.finalBonus || 0) - (a.extraBonus || 0);
+                    if (mb > 0) rows.push(`<tr class='border-b'><td class='no-i18n p-2'>${a.date}</td><td class='no-i18n p-2 font-bold'>${wLbl}</td><td class='no-i18n p-2'><b>${a.machineNo || a.machine}</b> / ${a.design || '-'}</td><td class='no-i18n p-2 text-right font-bold text-emerald-600'>₹${mb.toFixed(0)}</td></tr>`);
+                    if (a.hasExtraMachine && (a.extraBonus || 0) > 0) rows.push(`<tr class='border-b bg-amber-50/40'><td class='no-i18n p-2'>${a.date}</td><td class='no-i18n p-2 font-bold'>${wLbl}</td><td class='no-i18n p-2'><b>${a.extraMachineNo || a.extraMachine}</b> (Ex) / ${a.extraDesign || '-'}</td><td class='no-i18n p-2 text-right font-bold text-amber-700'>₹${(a.extraBonus || 0).toFixed(0)}</td></tr>`);
+                });
+                body = rows.join('');
+            }
             else if (type === 'upad') { title = "Advance / Paid"; head = "<tr><th class='p-2'>Date</th><th class='p-2'>Worker</th><th class='p-2'>Reason</th><th class='p-2 text-right'>Amount</th></tr>"; body = mU.map(u => `<tr class='border-b'><td class='no-i18n p-2'>${u.date}</td><td class='no-i18n p-2 font-bold'>${getWorkerLabel(workers.find(x => x.id === u.workerId))}</td><td class='no-i18n p-2'>${u.note}</td><td class='no-i18n p-2 text-right font-bold text-red-600'>₹${u.amount}</td></tr>`).join(''); }
             else { title = "Net Payable"; head = "<tr><th class='p-2'>Worker</th><th class='p-2 text-right'>Earned</th><th class='p-2 text-right'>Upad/Paid</th><th class='p-2 text-right'>Net</th></tr>"; body = workers.map(w => { let wA = mA.filter(a => a.workerId === w.id), e = calculateEarnedSalary(w, calcEffDays(wA), selM, wA) + wA.reduce((s, a) => s + (a.finalBonus || 0), 0), u = mU.filter(x => x.workerId === w.id).reduce((s, x) => s + (x.amount || 0), 0); return (e - u) !== 0 ? `<tr class='border-b'><td class='no-i18n p-2 font-bold'>${getWorkerLabel(w)}</td><td class='no-i18n p-2 text-right'>₹${e.toFixed(0)}</td><td class='no-i18n p-2 text-right text-red-500'>-₹${u.toFixed(0)}</td><td class='no-i18n p-2 text-right font-bold'>₹${(e-u).toFixed(0)}</td></tr>` : ''; }).join(''); }
             document.getElementById('analysisModalTitle').innerText = title; document.getElementById('analysisModalHead').innerHTML = head; document.getElementById('analysisModalBody').innerHTML = body || "<tr><td colspan='4' class='text-center p-4'>No Data</td></tr>"; document.getElementById('analysisModal').classList.add('active');
@@ -4585,22 +4824,78 @@
             }
         }
 
-        function downloadWorkerPDF(wId) {
-            let selM = getSelMonth(), w = workers.find(x => x.id === wId), wA = attendance.filter(a => a.workerId === wId && a.date.startsWith(selM)).sort((a,b) => new Date(a.date) - new Date(b.date)), wU = advanceData.filter(u => u.workerId === wId && u.date.startsWith(selM));
-            let eff = calcEffDays(wA), sInfo = getWorkerSalaryBasisInfo(w, selM, wA), base = calculateEarnedSalary(w, eff, selM, wA), bon = wA.reduce((s, a) => s + (a.finalBonus || 0), 0), upd = wU.reduce((s, u) => s + (u.amount || 0), 0), prev = calculatePreviousBalance(w, selM), mSal = getWorkerSalaryForMonth(w, selM);
-            let perDay = mSal / sInfo.div;
-            document.getElementById('slip_month').innerText = getMonthName(selM); document.getElementById('slip_code').innerText = getWorkerCode(w); document.getElementById('slip_name').innerText = w.name; document.getElementById('slip_cat').innerText = w.type || '-'; document.getElementById('slip_rule').innerText = sInfo.label; document.getElementById('slip_salary').innerText = mSal; document.getElementById('slip_days').innerText = eff;
-            document.getElementById('slip_daily_logs').innerHTML = !wA.length ? '<tr><td colspan="6" style="text-align:center;">No Data</td></tr>' : wA.map(a => {
-                let st = a.status || 'Full', isM = (a.machine && a.machine !== 'NONE'), pm = getPaymentMode(a.mode), unit = isAlterMachine(a.machine, a.mode) ? 'hr' : 'st', desText = (Array.isArray(a.designItems) && a.designItems.length > 1) ? a.designItems.map(it => `${it.design}(${it.qty})`).join(', ') : (a.design || '-'), det = !isM ? 'Fixed Worker' : `${a.machineNo ? '['+a.machineNo+'] ' : ''}${a.machine} / ${desText}`;
-                if (a.hasExtraMachine && a.extraMachine) det += ` | +Ex[${a.extraMachineNo||'-'}] ${a.extraQty||0}`;
-                let db = st === 'Absent' ? 0 : (perDay * (st === 'Full' ? 1 : 0.5) * (pm.dayMult ?? 1));
-                return `<tr><td style="padding:2px 4px; font-size:10px; white-space:nowrap;">${a.date} (${(a.shift||'Day')[0]})</td><td style="padding:2px 4px; font-size:10px;">${det} <span style="color:#475569;">(${st})</span></td><td style="padding:2px 4px; font-size:10px;">${!isM ? '-' : `F:${a.frame||0}, ${(a.qty||0).toLocaleString('en-IN')} ${unit}`}</td><td style="padding:2px 4px; font-size:10px; text-align:right;">₹${db.toFixed(0)}</td><td style="padding:2px 4px; font-size:10px; text-align:right;">₹${(a.finalBonus||0).toFixed(0)}</td><td style="padding:2px 4px; color:red; font-size:9px;">${a.note!=='-'?a.note:''}</td></tr>`;
-            }).join('');
-            document.getElementById('slip_base').innerText = '₹' + base.toFixed(0); document.getElementById('slip_bonus').innerText = '₹' + bon.toFixed(0);
+        // WORKER 1-PAGE PDF: DYNAMIC MACHINE COLUMNS (PAGAR & BONUS ALAG) × HAR DIN KA ROW
+        async function downloadWorkerPDF(wId) {
+            let selM = getSelMonth(), w = workers.find(x => x.id === wId); if (!w) return;
+            let wA = attendance.filter(a => a.workerId === wId && a.date.startsWith(selM)).sort((a,b) => new Date(a.date) - new Date(b.date));
+            let wU = advanceData.filter(u => u.workerId === wId && u.date.startsWith(selM));
+            let eff = calcEffDays(wA), bd = buildWorkerMachineBreakdown(w, selM, wA);
+            let upd = wU.reduce((s, u) => s + (u.amount || 0), 0), prev = calculatePreviousBalance(w, selM), mSal = getWorkerSalaryForMonth(w, selM);
+            let mcs = bd.machines;
+
+            document.getElementById('slip_month').innerText = getMonthName(selM);
+            document.getElementById('slip_code').innerText = getWorkerCode(w);
+            document.getElementById('slip_name').innerText = w.name;
+            document.getElementById('slip_cat').innerText = w.type || '-';
+            document.getElementById('slip_rule').innerText = bd.sInfo.label;
+            document.getElementById('slip_salary').innerText = mSal;
+            document.getElementById('slip_days').innerText = eff;
+
+            let mcSumBox = document.getElementById('slip_mc_summary');
+            if (mcSumBox) {
+                mcSumBox.innerHTML = mcs.length
+                    ? `<div style="display:flex; flex-wrap:wrap; gap:6px; border:1px solid #0f766e; background:#f0fdfa; padding:4px 6px; font-size:10px;">
+                        <strong style="color:#115e59;">Machine-Wise Total:</strong>
+                        ${mcs.map(m => `<span style="background:#ffffff; border:1px solid #0d9488; padding:1px 5px; border-radius:3px;"><strong>${m.name}</strong> — Pagar: <strong>₹${Math.round(m.pagar)}</strong> | Bonus: <strong style="color:#15803d;">₹${Math.round(m.bonus)}</strong></span>`).join('')}
+                       </div>`
+                    : '';
+            }
+
+            let headEl = document.getElementById('slip_table_head'), bodyEl = document.getElementById('slip_daily_logs'), footEl = document.getElementById('slip_table_foot');
+            if (!mcs.length || !bd.dates.length) {
+                headEl.innerHTML = `<tr><th style="padding:3px 4px; font-size:10px;">Date</th><th style="padding:3px 4px; font-size:10px;">Status</th><th style="padding:3px 4px; font-size:10px;">Pagar ₹</th><th style="padding:3px 4px; font-size:10px;">Bonus ₹</th><th style="padding:3px 4px; font-size:10px;">Remarks</th></tr>`;
+                bodyEl.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:8px;">No Data</td></tr>`;
+                footEl.innerHTML = '';
+            } else {
+                let hr1 = `<th rowspan="2" style="padding:2px 4px; font-size:9.5px; text-align:left; background:#e0e7ff;">Date</th><th rowspan="2" style="padding:2px 3px; font-size:9.5px; text-align:center; background:#e0e7ff;">St.</th>`
+                    + mcs.map(m => `<th colspan="2" style="padding:2px 4px; font-size:10px; text-align:center; background:#ccfbf1; color:#115e59;">${m.name}</th>`).join('')
+                    + `<th rowspan="2" style="padding:2px 4px; font-size:9.5px; text-align:right; background:#fef3c7;">Day Total</th><th rowspan="2" style="padding:2px 4px; font-size:9.5px; text-align:left; background:#f1f5f9;">Remarks</th>`;
+                let hr2 = mcs.map(() => `<th style="padding:2px 3px; font-size:9px; text-align:right; background:#eef2ff;">Pagar</th><th style="padding:2px 3px; font-size:9px; text-align:right; background:#dcfce7;">Bonus</th>`).join('');
+                headEl.innerHTML = `<tr>${hr1}</tr><tr>${hr2}</tr>`;
+
+                bodyEl.innerHTML = bd.dates.map(d => {
+                    let stShort = d.statusText === 'Absent' ? 'A' : (d.statusText === 'Half' ? 'H' : 'P');
+                    let stCol = d.statusText === 'Absent' ? 'color:#dc2626; font-weight:bold;' : (d.statusText === 'Half' ? 'color:#b45309; font-weight:bold;' : 'color:#15803d; font-weight:bold;');
+                    let cells = mcs.map(m => {
+                        let c = d.cells[m.name];
+                        if (!c) return `<td style="padding:2px 3px; font-size:9.5px; text-align:center; color:#94a3b8;">-</td><td style="padding:2px 3px; font-size:9.5px; text-align:center; color:#94a3b8;">-</td>`;
+                        return `<td style="padding:2px 3px; font-size:9.5px; text-align:right;">${c.pagar > 0 ? '₹' + Math.round(c.pagar) : '-'}</td><td style="padding:2px 3px; font-size:9.5px; text-align:right; color:#15803d; font-weight:bold;">${c.bonus > 0 ? '₹' + Math.round(c.bonus) : '-'}</td>`;
+                    }).join('');
+                    return `<tr><td style="padding:2px 4px; font-size:9.5px; white-space:nowrap;">${d.date} (${d.shiftText})</td><td style="padding:2px 3px; font-size:9.5px; text-align:center; ${stCol}">${stShort}</td>${cells}<td style="padding:2px 4px; font-size:9.5px; text-align:right; font-weight:bold; background:#fffbeb;">₹${Math.round(d.rowTotal)}</td><td style="padding:2px 4px; font-size:8.5px; color:#dc2626;">${d.noteText || ''}</td></tr>`;
+                }).join('');
+
+                let fCells = mcs.map(m => `<td style="padding:3px 3px; font-size:10px; text-align:right; background:#e0e7ff; color:#1e1b4b;">₹${Math.round(m.pagar)}</td><td style="padding:3px 3px; font-size:10px; text-align:right; background:#dcfce7; color:#14532d;">₹${Math.round(m.bonus)}</td>`).join('');
+                footEl.innerHTML = `<tr><td colspan="2" style="padding:3px 4px; font-size:10px; background:#e2e8f0;">TOTAL</td>${fCells}<td style="padding:3px 4px; font-size:10.5px; text-align:right; background:#fef08a;">₹${Math.round(bd.totalPagar + bd.totalBonus)}</td><td style="padding:3px 4px; font-size:9px;">P:₹${Math.round(bd.totalPagar)} B:₹${Math.round(bd.totalBonus)}</td></tr>`;
+            }
+
+            document.getElementById('slip_base').innerText = '₹' + bd.totalBasePagar.toFixed(0);
+            let exRow = document.getElementById('slip_extrapagar_row'), exEl = document.getElementById('slip_extrapagar');
+            if (exRow && exEl) {
+                exRow.style.display = bd.totalExtraFixPagar > 0 ? 'table-row' : 'none';
+                exEl.innerText = '₹' + bd.totalExtraFixPagar.toFixed(0);
+            }
+            document.getElementById('slip_bonus').innerText = '₹' + bd.totalBonus.toFixed(0);
             let pe = document.getElementById('slip_prev'); pe.innerText = (prev >= 0 ? '+' : '') + '₹' + prev.toFixed(0); pe.style.color = prev >= 0 ? '#4f46e5' : 'red';
-            document.getElementById('slip_upad').innerText = '-₹' + upd.toFixed(0); document.getElementById('slip_net').innerText = '₹' + ((base + bon) - upd + prev).toFixed(0);
-            generateOnePagePDF(document.getElementById('payslip-container'), `MahiAndDevanshCo_${getWorkerCode(w)}_${w.name}_${selM}.pdf`, 'portrait');
+            document.getElementById('slip_upad').innerText = '-₹' + upd.toFixed(0);
+            document.getElementById('slip_net').innerText = '₹' + ((bd.totalPagar + bd.totalBonus) - upd + prev).toFixed(0);
+
+            let el = document.getElementById('payslip-container');
+            let orient = mcs.length >= 3 ? 'landscape' : 'portrait';
+            el.style.width = orient === 'landscape' ? '275mm' : '190mm';
+            await generateOnePagePDF(el, `MahiAndDevanshCo_${getWorkerCode(w)}_${w.name}_${selM}.pdf`, orient);
+            el.style.width = '190mm';
         }
+
         function downloadMachinePDF(machNo) {
             let selM = getSelMonth(), m = buildMachineReportData(selM)[machNo]; if (!m) return;
             document.getElementById('mslip_month').innerText = getMonthName(selM); document.getElementById('mslip_no').innerText = m.no; document.getElementById('mslip_type').innerText = m.types.size ? Array.from(m.types).join(', ') : (m.defaultType || '-'); document.getElementById('mslip_entries').innerText = m.entries.length; document.getElementById('mslip_stitches').innerText = m.totalStitches.toLocaleString('en-IN'); document.getElementById('mslip_frames').innerText = m.totalFrames; document.getElementById('mslip_bonus').innerText = '₹' + m.totalBonus.toFixed(0);
@@ -4615,9 +4910,10 @@
             let gBase = 0, gBon = 0, gPrev = 0, gUpd = 0, gNet = 0;
             document.getElementById('reg_tbody').innerHTML = vis.map(w => {
                 let wA = attendance.filter(a => a.workerId === w.id && a.date.startsWith(selM)), wU = advanceData.filter(u => u.workerId === w.id && u.date.startsWith(selM));
-                let eff = calcEffDays(wA), rate = getWorkerSalaryForMonth(w, selM), base = calculateEarnedSalary(w, eff, selM, wA), bon = wA.reduce((s, a) => s + (a.finalBonus || 0), 0), upd = wU.reduce((s, u) => s + (u.amount || 0), 0), prev = calculatePreviousBalance(w, selM), net = (base + bon) - upd + prev;
-                gBase += base; gBon += bon; gPrev += prev; gUpd += upd; gNet += net;
-                return `<tr><td><b>${getWorkerCode(w)}</b></td><td><b>${w.name}</b></td><td>${w.type||'-'}</td><td style="text-align:right;">₹${rate}</td><td style="text-align:center;">${eff}</td><td style="text-align:right;">₹${base.toFixed(0)}</td><td style="text-align:right;">₹${bon.toFixed(0)}</td><td style="text-align:right;">₹${prev.toFixed(0)}</td><td style="text-align:right;">-₹${upd.toFixed(0)}</td><td style="text-align:right; font-weight:bold;">₹${net.toFixed(0)}</td><td style="height:22px;"></td></tr>`;
+                let eff = calcEffDays(wA), rate = getWorkerSalaryForMonth(w, selM), bd = buildWorkerMachineBreakdown(w, selM, wA), upd = wU.reduce((s, u) => s + (u.amount || 0), 0), prev = calculatePreviousBalance(w, selM), net = (bd.totalPagar + bd.totalBonus) - upd + prev;
+                gBase += bd.totalPagar; gBon += bd.totalBonus; gPrev += prev; gUpd += upd; gNet += net;
+                let mcNote = bd.machines.length ? `<div style="font-size:8.5px; color:#0f766e;">${bd.machines.map(m => `${m.name}: P₹${Math.round(m.pagar)}/B₹${Math.round(m.bonus)}`).join(' | ')}</div>` : '';
+                return `<tr><td><b>${getWorkerCode(w)}</b></td><td><b>${w.name}</b>${mcNote}</td><td>${w.type||'-'}</td><td style="text-align:right;">₹${rate}</td><td style="text-align:center;">${eff}</td><td style="text-align:right;">₹${bd.totalPagar.toFixed(0)}</td><td style="text-align:right;">₹${bd.totalBonus.toFixed(0)}</td><td style="text-align:right;">₹${prev.toFixed(0)}</td><td style="text-align:right;">-₹${upd.toFixed(0)}</td><td style="text-align:right; font-weight:bold;">₹${net.toFixed(0)}</td><td style="height:22px;"></td></tr>`;
             }).join('');
             document.getElementById('reg_tfoot').innerHTML = `<tr><td colspan="5">GRAND TOTAL (${vis.length} Workers)</td><td style="text-align:right;">₹${gBase.toFixed(0)}</td><td style="text-align:right;">₹${gBon.toFixed(0)}</td><td style="text-align:right;">₹${gPrev.toFixed(0)}</td><td style="text-align:right;">-₹${gUpd.toFixed(0)}</td><td style="text-align:right;">₹${gNet.toFixed(0)}</td><td></td></tr>`;
             generateOnePagePDF(document.getElementById('register-pdf-container'), `MahiAndDevanshCo_PagarRegister_${selM}.pdf`, 'landscape');
@@ -4659,7 +4955,7 @@
                 let w = workers.find(x => x && x.id === p.workerId), items = (Array.isArray(p.designItems) && p.designItems.length) ? p.designItems : [{ design: p.design, qty: p.qty, frame: p.frame }];
                 let estBonus = calcProductionBonus(getPaymentMode('Normal'), p.machine, p.design, p.qty, p.frame, p.date, 'Full', items);
                 let exBonus = p.hasExtraMachine ? calcProductionBonus(getPaymentMode('ExtraStitch'), p.extraMachine, p.extraDesign, p.extraQty, p.extraFrame, p.date, 'Full') : 0;
-                let extraHtml = p.hasExtraMachine ? `<div class="no-i18n text-xs text-amber-800 bg-amber-100/70 border border-amber-300 px-2 py-1 rounded mt-1.5 font-semibold">+ Extra M/C: [${p.extraMachineNo || '-'}] ${p.extraMachine} | Design: ${p.extraDesign} | Stitches: ${p.extraQty.toLocaleString('en-IN')} | Frame: ${p.extraFrame}</div>` : '';
+                let extraHtml = p.hasExtraMachine ? `<div class="no-i18n text-xs text-amber-800 bg-amber-100/70 border border-amber-300 px-2 py-1 rounded mt-1.5 font-semibold">+ Extra M/C: [${p.extraMachineNo || '-'}] ${p.extraMachine} | Design: ${p.extraDesign} | Stitches: ${p.extraQty.toLocaleString('en-IN')} | Frame: ${p.extraFrame} | Est. Bonus: ₹${Math.round(exBonus)}</div>` : '';
                 let photoHtml = p.photoThumb ? `<img src="${p.photoThumb}" onclick="openPhotoZoom(this.src)" class="w-full md:w-44 h-36 object-contain bg-slate-900 rounded-xl border-2 border-indigo-300 shadow cursor-pointer shrink-0" title="Click to Zoom HD Photo">` : '';
                 let warnHtml = (!isAlterMachine(p.machine, 'Normal') && (p.qty < 50000 || p.qty > 600000)) ? `<div class="text-xs text-red-700 bg-red-100 border border-red-300 px-2 py-1 rounded mt-1.5 font-black">⚠️ Stitches Check Karein (${p.qty.toLocaleString('en-IN')})</div>` : '';
                 return `<div class="p-4 rounded-2xl border-2 border-amber-300 bg-amber-50/40 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
@@ -4667,10 +4963,10 @@
                         ${photoHtml}
                         <div class="min-w-0 flex-1">
                             <div class="no-i18n font-black text-base text-slate-800">${w ? getWorkerLabel(w) : 'Unknown'} <span class="text-xs font-normal text-slate-500">(${p.date} • ${p.shift} Shift • ${p.submittedAt || ''})</span></div>
-                            <div class="no-i18n text-xs text-slate-700 mt-1"><span class="bg-teal-600 text-white px-2 py-0.5 rounded font-bold mr-1">${p.machineNo || '-'}</span><b>${p.machine}</b> | Total Stitches: <b class="text-indigo-700 text-sm">${p.qty.toLocaleString('en-IN')}</b> | Frame: <b>${p.frame}</b></div>
+                            <div class="no-i18n text-xs text-slate-700 mt-1"><span class="bg-teal-600 text-white px-2 py-0.5 rounded font-bold mr-1">${p.machineNo || '-'}</span><b>${p.machine}</b> | Total Stitches: <b class="text-indigo-700 text-sm">${p.qty.toLocaleString('en-IN')}</b> | Frame: <b>${p.frame}</b> | Est. Bonus: <b class="text-emerald-700">₹${Math.round(estBonus)}</b></div>
                             <div class="no-i18n mt-1.5">${formatDesignSummaryHtml(p)}</div>
                             ${extraHtml}${warnHtml}
-                            <div class="text-xs mt-1.5"><span class="text-emerald-700 font-black">Estimated Bonus: <span class="no-i18n">₹${(estBonus + exBonus).toFixed(0)}</span></span> ${p.note !== '-' ? `<span class="no-i18n text-red-600 font-semibold ml-2">📝 Note: ${p.note}</span>` : ''}</div>
+                            <div class="text-xs mt-1.5"><span class="text-emerald-700 font-black">Total Est. Bonus: <span class="no-i18n">₹${(estBonus + exBonus).toFixed(0)}</span></span> ${p.note !== '-' ? `<span class="no-i18n text-red-600 font-semibold ml-2">📝 Note: ${p.note}</span>` : ''}</div>
                         </div>
                     </div>
                     <div class="flex flex-wrap gap-2 shrink-0 w-full md:w-auto">
