@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Mahi and Devansh co. — Owner App</title>
-    <link rel="icon" type="image/png" sizes="192x192" href="icon.png?v=4">
-    <link rel="apple-touch-icon" href="icon.png?v=4">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#1e1b4b">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -49,7 +49,7 @@
                 <button type="button" onclick="setAppLanguage('en')" data-lang-btn="en" class="lang-btn px-3.5 py-1.5 rounded-full text-xs font-black border bg-indigo-600 text-white">English</button>
                 <button type="button" onclick="setAppLanguage('gu')" data-lang-btn="gu" class="lang-btn px-3.5 py-1.5 rounded-full text-xs font-black border bg-slate-100 text-slate-700">ગુજરાતી</button>
             </div>
-            <img src="logo.png?v=4" onerror="this.style.display='none'" class="w-36 h-auto mx-auto mb-2.5 object-contain" alt="Logo">
+            <img src="logo.png" onerror="this.style.display='none'" class="w-36 h-auto mx-auto mb-2.5 object-contain" alt="Logo">
             <h1 class="text-xl font-black text-indigo-950">Mahi and Devansh co.</h1>
             <p class="text-xs font-bold text-indigo-600 mb-4" data-i18n="login_sub">Owner Admin Panel (Live Firebase)</p>
             <form onsubmit="handleAppLogin(event)" class="space-y-3 text-left">
@@ -69,7 +69,7 @@
     <header class="sticky top-0 z-50 bg-indigo-950 text-white shadow-md px-3 md:px-5 py-2">
         <div class="w-full flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 cursor-pointer min-w-0" onclick="openView('v_home')">
-                <img src="icon.png?v=4" onerror="this.style.display='none'" class="w-8 h-8 md:w-9 md:h-9 rounded-xl shadow object-cover shrink-0 bg-white/10" alt="Icon">
+                <img src="icon.png" onerror="this.style.display='none'" class="w-8 h-8 md:w-9 md:h-9 rounded-xl shadow object-cover shrink-0 bg-white/10" alt="Icon">
                 <div class="min-w-0">
                     <div class="font-black text-sm md:text-base truncate leading-tight">Mahi & Devansh</div>
                     <div class="text-[10px] text-indigo-300 truncate hidden sm:block" data-i18n="hdr_sub">Owner Panel</div>
@@ -118,17 +118,29 @@
             </div>
             <div id="home_alerts_strip" class="hidden space-y-2"></div>
 
+            <!-- BONUS OFF WARNING STRIP (SHOWN WHEN ALL M/C BONUS IS TURNED OFF) -->
+            <div id="bonus_off_banner" class="hidden bg-rose-600 text-white p-3 rounded-2xl shadow flex flex-wrap justify-between items-center gap-2 text-xs font-black">
+                <div>🔴 <span data-i18n="bonus_off_warn">ALL MACHINE BONUS IS OFF — Only Base Pagar & Machine Fix Pagar are active.</span></div>
+                <button type="button" data-live-req="1" onclick="toggleAllMachineBonus()" class="bg-white text-rose-700 px-3 py-1.5 rounded-xl font-black shadow">🟢 Turn Bonus ON</button>
+            </div>
+
             <div class="bg-gradient-to-r from-indigo-950 via-indigo-900 to-indigo-800 text-white p-4 md:p-5 rounded-3xl shadow-lg">
                 <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
                     <div>
                         <div class="text-[11px] font-bold text-indigo-300 uppercase tracking-wider" data-i18n="live_summary">Live Factory Summary</div>
                         <div class="text-base md:text-xl font-black" id="dash_month_label"></div>
                     </div>
-                    <div class="flex items-center gap-1">
-                        <button type="button" onclick="shiftWorkDate(-1)" class="bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-lg text-xs font-bold"><i class="fa-solid fa-chevron-left"></i></button>
-                        <input type="date" id="home_date" onchange="syncWorkDate(this.value)" class="bg-white/15 border border-white/25 text-white px-2 py-1 rounded-lg text-xs font-bold outline-none">
-                        <button type="button" onclick="shiftWorkDate(1)" class="bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-lg text-xs font-bold"><i class="fa-solid fa-chevron-right"></i></button>
-                        <button type="button" onclick="setWorkToday()" class="bg-amber-400 text-indigo-950 px-2.5 py-1.5 rounded-lg text-xs font-black" data-i18n="today">Today</button>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <!-- MASTER ALL-MACHINE BONUS ON/OFF SWITCH BUTTON -->
+                        <button type="button" id="home_bonus_toggle_btn" data-live-req="1" onclick="toggleAllMachineBonus()" class="bonus-toggle-btn bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-xl text-xs font-black shadow border border-white/25">
+                            🎁 M/C Bonus: 🟢 ON
+                        </button>
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="shiftWorkDate(-1)" class="bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-lg text-xs font-bold"><i class="fa-solid fa-chevron-left"></i></button>
+                            <input type="date" id="home_date" onchange="syncWorkDate(this.value)" class="bg-white/15 border border-white/25 text-white px-2 py-1 rounded-lg text-xs font-bold outline-none">
+                            <button type="button" onclick="shiftWorkDate(1)" class="bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-lg text-xs font-bold"><i class="fa-solid fa-chevron-right"></i></button>
+                            <button type="button" onclick="setWorkToday()" class="bg-amber-400 text-indigo-950 px-2.5 py-1.5 rounded-lg text-xs font-black" data-i18n="today">Today</button>
+                        </div>
                     </div>
                 </div>
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -193,7 +205,7 @@
                     <h3 class="font-black text-sm md:text-base text-indigo-950"><i class="fa-solid fa-clipboard-list text-indigo-600 mr-1"></i> <span data-i18n="today_work_title">Today's Work & Pending</span></h3>
                     <div class="flex flex-wrap items-center gap-1.5 text-xs">
                         <select id="dash_filter_shift" onchange="renderDailyProduction()" class="border border-indigo-200 p-1.5 rounded-lg bg-slate-50 font-bold">
-                            <option value="ALL" data-i18n="all_shifts">All Shifts</option>
+                            <option value="ALL" data-i18n="all_shifts">☀️🌙 Both</option>
                             <option value="Day" data-i18n="day_shift">☀️ Day</option>
                             <option value="Night" data-i18n="night_shift">🌙 Night</option>
                         </select>
@@ -296,7 +308,7 @@
                         </div>
                     </div>
 
-                    <!-- EXTRA MACHINES 1 & 2 (SAME AS MONTH BULK) -->
+                    <!-- EXTRA MACHINES 1 & 2 (SUPPORTS FIX PAGAR + BONUS MODE) -->
                     <div class="machine-only-field grid grid-cols-1 lg:grid-cols-2 gap-3">
                         <div class="bg-amber-50 p-3.5 rounded-2xl border-2 border-amber-200">
                             <label class="flex items-center gap-2 cursor-pointer font-black text-amber-950 text-xs md:text-sm select-none">
@@ -351,7 +363,7 @@
                             <input type="text" id="h_note" placeholder="Note..." class="w-full border border-red-200 p-2.5 rounded-xl bg-red-50/30 text-sm">
                         </div>
                         <div class="bg-emerald-50 border-2 border-emerald-300 p-3 rounded-2xl text-center">
-                            <div class="text-[10px] font-bold text-emerald-700 uppercase" data-i18n="est_bonus">Estimated Bonus</div>
+                            <div class="text-[10px] font-bold text-emerald-700 uppercase" data-i18n="est_bonus">Estimated Extra Pagar & Bonus</div>
                             <div id="h_live_bonus_val" class="text-xl font-black text-emerald-800">₹0</div>
                         </div>
                     </div>
@@ -741,7 +753,7 @@
                 </div>
             </div>
 
-            <!-- MASTER TAB 2: MACHINES & RATES -->
+            <!-- MASTER TAB 2: MACHINES & RATES (+ FRAME-WISE BONUS LAYERS + GLOBAL BONUS SWITCH) -->
             <div id="m_machines" class="master-panel space-y-4">
                 <div class="bg-white p-4 md:p-5 rounded-2xl shadow-sm border border-teal-200">
                     <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-2 mb-3">
@@ -774,14 +786,18 @@
                     <div class="border rounded-xl bg-slate-50 text-sm divide-y" id="machineNumberList"></div>
                 </div>
 
+                <!-- MACHINE & ALTER RATES + FRAME-WISE BONUS LAYERS -->
                 <div class="bg-white p-4 md:p-5 rounded-2xl shadow-sm border border-amber-200">
-                    <h3 class="font-black text-base mb-3 text-amber-800 border-b pb-2">Machine & Alter Rates + Low-Stitch Alert</h3>
+                    <div class="flex flex-wrap justify-between items-center gap-2 mb-3 border-b pb-2">
+                        <h3 class="font-black text-base text-amber-800">Machine & Alter Rates + Frame Bonus Layers</h3>
+                        <button type="button" data-live-req="1" onclick="toggleAllMachineBonus()" class="bonus-toggle-btn bg-emerald-600 text-white px-3 py-1.5 rounded-xl text-xs font-black shadow">🎁 M/C Bonus: 🟢 ON</button>
+                    </div>
                     <form id="m_form" onsubmit="saveMachineRule(event)" class="space-y-3 mb-4">
                         <input type="hidden" id="m_edit_id">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
                             <div><label class="block font-bold mb-1">Rule Type *</label><select id="m_unitType" onchange="onMachineUnitTypeChange()" class="w-full border border-indigo-300 p-2 rounded-xl bg-indigo-50 font-bold"><option value="stitch">🧵 Machine Stitch (Per 1000)</option><option value="alter">⏱️ Alter Hourly (Per Hour)</option></select></div>
                             <div><label class="block font-bold mb-1">Rule Name *</label><input type="text" id="m_name" placeholder="e.g. Type 25" required class="w-full border p-2 rounded-xl bg-slate-50 font-bold"></div>
-                            <div><label class="block font-bold text-amber-900 mb-1">Fix Pagar/Month (Extra M/C)</label><input type="number" id="m_fixSal" placeholder="0" class="w-full border p-2 rounded-xl bg-amber-50"></div>
+                            <div><label class="block font-bold text-amber-900 mb-1">Fix Pagar/Month (Extra M/C Pagar / Pagar+Bonus)</label><input type="number" id="m_fixSal" placeholder="e.g. 15000" class="w-full border border-amber-300 p-2 rounded-xl bg-amber-50 font-bold"></div>
                             <div><label class="block font-bold text-rose-700 mb-1">⚠️ Low-Stitch Alert Limit</label><input type="number" id="m_lowAlert" placeholder="e.g. 150000" class="w-full border border-rose-300 p-2 rounded-xl bg-rose-50/50 font-bold"></div>
                             <div class="md:col-span-2"><select id="m_rateMode" onchange="toggleMachineRateMode()" class="w-full border border-amber-300 p-2 rounded-xl bg-amber-50 font-bold"><option value="single">Single Rate (Min Target ke upar)</option><option value="slabs">Layered Rates / Slabs</option></select></div>
                         </div>
@@ -793,11 +809,20 @@
                             <div class="flex justify-between items-center mb-2 pb-1 border-b"><h4 class="font-bold text-indigo-900 text-xs" id="m_slab_title">Rate Slabs</h4><button type="button" onclick="addRateSlabRow()" class="bg-indigo-600 text-white px-2.5 py-1 rounded text-xs font-bold">+ Layer</button></div>
                             <div id="m_rate_slabs_container" class="space-y-2"></div>
                         </div>
-                        <div class="border p-3 rounded-xl bg-amber-50/60 space-y-2">
-                            <h4 class="font-bold text-amber-900 text-xs">Fixed Target Bonus Layers</h4>
-                            <div class="grid grid-cols-2 gap-2"><input type="number" step="any" id="m_lim1" placeholder="T1 Limit" class="p-1.5 rounded border text-xs"><input type="number" id="m_bon1" placeholder="T1 ₹" class="p-1.5 rounded border text-xs"></div>
-                            <div class="grid grid-cols-2 gap-2"><input type="number" step="any" id="m_lim2" placeholder="T2 Limit" class="p-1.5 rounded border text-xs"><input type="number" id="m_bon2" placeholder="T2 ₹" class="p-1.5 rounded border text-xs"></div>
-                            <div class="grid grid-cols-2 gap-2"><input type="number" step="any" id="m_lim3" placeholder="T3 Limit" class="p-1.5 rounded border text-xs"><input type="number" id="m_bon3" placeholder="T3 ₹" class="p-1.5 rounded border text-xs"></div>
+                        <!-- BOTH STITCH/HOUR TARGET LAYERS AND FRAME-WISE BONUS LAYERS -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                            <div class="border p-3 rounded-xl bg-amber-50/60 space-y-2">
+                                <h4 class="font-bold text-amber-900">🧵 Stitch / Hour Target Bonus Layers</h4>
+                                <div class="grid grid-cols-2 gap-2"><input type="number" step="any" id="m_lim1" placeholder="T1 Stitches/Hrs" class="p-1.5 rounded border bg-white"><input type="number" id="m_bon1" placeholder="T1 Bonus ₹" class="p-1.5 rounded border bg-white"></div>
+                                <div class="grid grid-cols-2 gap-2"><input type="number" step="any" id="m_lim2" placeholder="T2 Stitches/Hrs" class="p-1.5 rounded border bg-white"><input type="number" id="m_bon2" placeholder="T2 Bonus ₹" class="p-1.5 rounded border bg-white"></div>
+                                <div class="grid grid-cols-2 gap-2"><input type="number" step="any" id="m_lim3" placeholder="T3 Stitches/Hrs" class="p-1.5 rounded border bg-white"><input type="number" id="m_bon3" placeholder="T3 Bonus ₹" class="p-1.5 rounded border bg-white"></div>
+                            </div>
+                            <div class="border p-3 rounded-xl bg-sky-50/70 border-sky-200 space-y-2">
+                                <h4 class="font-bold text-sky-900">🖼️ Frame-Wise Bonus Layers (Machine Rule)</h4>
+                                <div class="grid grid-cols-2 gap-2"><input type="number" step="any" id="m_flim1" placeholder="F1 Frames (e.g. 10)" class="p-1.5 rounded border bg-white"><input type="number" id="m_fbon1" placeholder="F1 Bonus ₹" class="p-1.5 rounded border bg-white"></div>
+                                <div class="grid grid-cols-2 gap-2"><input type="number" step="any" id="m_flim2" placeholder="F2 Frames (e.g. 15)" class="p-1.5 rounded border bg-white"><input type="number" id="m_fbon2" placeholder="F2 Bonus ₹" class="p-1.5 rounded border bg-white"></div>
+                                <div class="grid grid-cols-2 gap-2"><input type="number" step="any" id="m_flim3" placeholder="F3 Frames (e.g. 20)" class="p-1.5 rounded border bg-white"><input type="number" id="m_fbon3" placeholder="F3 Bonus ₹" class="p-1.5 rounded border bg-white"></div>
+                            </div>
                         </div>
                         <div class="flex gap-2"><button type="submit" data-live-req="1" class="bg-amber-600 text-white w-full py-2.5 rounded-xl font-black text-sm">Save Rule</button><button type="button" id="m_btn_cancel" onclick="cancelEditMachineRule()" class="hidden bg-slate-400 text-white px-4 rounded-xl font-bold text-sm">Cancel</button></div>
                     </form>
@@ -838,17 +863,26 @@
                 </div>
             </div>
 
-            <!-- MASTER TAB 4: PAYMENT MODES & BACKUP -->
+            <!-- MASTER TAB 4: PAYMENT MODES (+ FIX PAGAR + BONUS) & BACKUP -->
             <div id="m_settings" class="master-panel space-y-4">
                 <div class="bg-white p-4 md:p-5 rounded-2xl shadow-sm border border-purple-200">
-                    <h3 class="font-black text-base mb-3 text-purple-800 border-b pb-2">Payment Modes (Fix 28/30/31, Exact 31/30/28, Extra, 50-50)</h3>
+                    <h3 class="font-black text-base mb-3 text-purple-800 border-b pb-2">Payment Modes (Fix 28/30/31, Extra Fix Pagar + Bonus, 50-50)</h3>
                     <form id="pm_form" onsubmit="savePaymentMode(event)" class="space-y-2.5 mb-4 bg-purple-50/60 p-3.5 rounded-xl border border-purple-200 text-xs">
                         <input type="hidden" id="pm_edit_id">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                             <div class="md:col-span-2"><label class="block font-bold text-purple-900 mb-1">Mode Name *</label><input type="text" id="pm_name" required class="w-full border p-2 rounded-lg bg-white"></div>
                             <div><label class="block font-bold text-purple-900 mb-1">Base Salary Count</label><select id="pm_dayMult" class="w-full border p-2 rounded-lg bg-white font-semibold"><option value="1">Full Base (1 Day)</option><option value="0.5">Half Base (0.5 Day)</option><option value="0">No Base (0 Day)</option><option value="1.5">1.5x Base</option><option value="2">Double Base (2 Days)</option></select></div>
                             <div><label class="block font-bold text-indigo-900 mb-1">Month Salary Rule</label><select id="pm_salBasis" class="w-full border border-indigo-300 p-2 rounded-lg bg-indigo-50/50 font-bold"><option value="default">Worker Profile Rule</option><option value="FixedMonth30">Fix Mahina (28/30/31 Fix • Mid=30)</option><option value="ExactMonth">Exact Month (31→31, 30→30, 28→28)</option><option value="Always30">Always ÷30</option></select></div>
-                            <div><label class="block font-bold text-purple-900 mb-1">Bonus Rule</label><select id="pm_bonusType" class="w-full border p-2 rounded-lg bg-white font-semibold"><option value="stitch">Machine Stitch + Layers</option><option value="fixPagar">Machine Fix Pagar / Month</option><option value="alter">Alter Hourly Rate</option><option value="none">No Auto Bonus</option></select></div>
+                            <div>
+                                <label class="block font-bold text-purple-900 mb-1">Bonus / Extra Pagar Rule</label>
+                                <select id="pm_bonusType" class="w-full border p-2 rounded-lg bg-white font-semibold">
+                                    <option value="stitch">Machine Stitch + Frame + Design Bonus</option>
+                                    <option value="fixPagar">Machine Fix Pagar / Month (Only Pagar)</option>
+                                    <option value="fixPagarPlusBonus">Machine Fix Pagar / Month + Bonus (Dono)</option>
+                                    <option value="alter">Alter Hourly Rate</option>
+                                    <option value="none">No Auto Bonus</option>
+                                </select>
+                            </div>
                             <div><label class="block font-bold text-purple-900 mb-1">Bonus Share</label><select id="pm_bonusMult" class="w-full border p-2 rounded-lg bg-white font-semibold"><option value="1">100% (1x)</option><option value="0.5">50% (0.5x)</option><option value="1.5">150% (1.5x)</option><option value="2">200% (2x)</option><option value="0">0%</option></select></div>
                             <div><label class="block font-bold text-purple-900 mb-1">Flat Bonus (₹)</label><input type="number" id="pm_flatBonus" value="0" class="w-full border p-2 rounded-lg bg-white"></div>
                             <div class="flex items-center gap-2 pt-4"><input type="checkbox" id="pm_isShared" class="w-4 h-4 accent-purple-600"><label for="pm_isShared" class="font-bold text-purple-900">2 Workers Shared (50-50)?</label></div>
@@ -858,7 +892,15 @@
                     <div class="border rounded-xl bg-slate-50 text-sm divide-y" id="paymentModeList"></div>
                 </div>
 
+                <!-- GLOBAL BONUS SWITCH + FIREBASE, PIN, WA & BACKUP -->
                 <div class="bg-white p-4 md:p-5 rounded-2xl shadow-sm border border-slate-300 space-y-4 text-xs md:text-sm">
+                    <div class="bg-indigo-50 border-2 border-indigo-200 p-3.5 rounded-xl flex flex-wrap justify-between items-center gap-2">
+                        <div>
+                            <div class="font-black text-indigo-950">🎁 All Machine Auto Bonus Control</div>
+                            <div class="text-[11px] text-slate-600">Sabhi machines ka auto Stitch / Frame / Design bonus ek button se ON ya OFF karein (Pagar & Fix Pagar chalu rahega)</div>
+                        </div>
+                        <button type="button" data-live-req="1" onclick="toggleAllMachineBonus()" class="bonus-toggle-btn bg-emerald-600 text-white px-4 py-2 rounded-xl font-black text-xs shadow">🎁 M/C Bonus: 🟢 ON</button>
+                    </div>
                     <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-xl flex flex-wrap justify-between items-center gap-2">
                         <div><b>🔥 Firebase Live Cloud:</b> <code>mahi-devansh-app</code></div>
                         <button type="button" onclick="syncAllToFirebase(true)" class="bg-emerald-600 text-white px-3.5 py-2 rounded-xl font-bold text-xs shadow"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> Force Sync Now</button>
@@ -932,7 +974,7 @@
     <!-- HIDDEN 1-PAGE PDF 1: WORKER MACHINE-WISE PAYSLIP -->
     <div id="payslip-container" class="payslip-box" style="padding:6px; font-size:11px;">
         <div style="text-align:center; margin-bottom:6px;">
-            <img src="logo.png?v=4" onerror="this.style.display='none'" style="width:82px; height:auto; margin:0 auto 2px auto; display:block;" alt="Logo">
+            <img src="logo.png" onerror="this.style.display='none'" style="width:82px; height:auto; margin:0 auto 2px auto; display:block;" alt="Logo">
             <h1 style="font-size:19px; font-weight:bold; margin:0; color:#312e81;">Mahi and Devansh co.</h1>
             <p style="font-size:11px; margin:2px 0 0 0;">Worker Machine-Wise Salary & Bonus Statement | Month: <span id="slip_month" style="font-weight:bold;"></span></p>
         </div>
@@ -945,7 +987,7 @@
         <table style="margin-bottom:6px;">
             <tr><td style="font-weight:bold; padding:3px 5px; font-size:11px;">Total Base Pagar Earned</td><td style="text-align:right; padding:3px 5px; font-size:11px; font-weight:bold;" id="slip_base">₹0</td></tr>
             <tr id="slip_extrapagar_row" style="display:none;"><td style="font-weight:bold; color:#0f766e; padding:3px 5px; font-size:11px;">Extra Machine Fix Pagar</td><td style="text-align:right; font-weight:bold; color:#0f766e; padding:3px 5px; font-size:11px;" id="slip_extrapagar">₹0</td></tr>
-            <tr><td style="font-weight:bold; color:green; padding:3px 5px; font-size:11px;">Total Machine Bonus (Stitch / Alter)</td><td style="text-align:right; font-weight:bold; color:green; padding:3px 5px; font-size:11px;" id="slip_bonus">₹0</td></tr>
+            <tr><td style="font-weight:bold; color:green; padding:3px 5px; font-size:11px;">Total Machine Bonus (Stitch / Frame / Alter)</td><td style="text-align:right; font-weight:bold; color:green; padding:3px 5px; font-size:11px;" id="slip_bonus">₹0</td></tr>
             <tr><td style="font-weight:bold; color:#4f46e5; padding:3px 5px; font-size:11px;">Pichla Baki</td><td style="text-align:right; font-weight:bold; padding:3px 5px; font-size:11px;" id="slip_prev">₹0</td></tr>
             <tr><td style="font-weight:bold; color:red; padding:3px 5px; font-size:11px;">Total Advance / Paid</td><td style="text-align:right; font-weight:bold; color:red; padding:3px 5px; font-size:11px;" id="slip_upad">-₹0</td></tr>
             <tr style="background-color:#fef08a;"><th style="text-align:left; font-size:13px; padding:4px 5px;">Net Salary Payable</th><th style="text-align:right; font-size:15px; padding:4px 5px;" id="slip_net">₹0</th></tr>
@@ -956,7 +998,7 @@
     <!-- HIDDEN 1-PAGE PDF 2: MACHINE REPORT -->
     <div id="machine-pdf-container" class="payslip-box" style="padding:6px; font-size:11px;">
         <div style="text-align:center; margin-bottom:8px;">
-            <img src="logo.png?v=4" onerror="this.style.display='none'" style="width:85px; height:auto; margin:0 auto 3px auto; display:block;" alt="Logo">
+            <img src="logo.png" onerror="this.style.display='none'" style="width:85px; height:auto; margin:0 auto 3px auto; display:block;" alt="Logo">
             <h1 style="font-size:19px; font-weight:bold; margin:0; color:#0f766e;">Mahi and Devansh co.</h1>
             <p style="font-size:11px; margin:2px 0 0 0;">Machine Production Report | Month: <span id="mslip_month" style="font-weight:bold;"></span></p>
         </div>
@@ -993,7 +1035,7 @@
     <!-- HIDDEN 1-PAGE PDF 5: OFFICE ROKDA (CASH BOOK) MONTH STATEMENT -->
     <div id="cashbook-pdf-container" class="payslip-box" style="padding:6px; font-size:11px;">
         <div style="text-align:center; margin-bottom:6px;">
-            <img src="logo.png?v=4" onerror="this.style.display='none'" style="width:80px; height:auto; margin:0 auto 2px auto; display:block;" alt="Logo">
+            <img src="logo.png" onerror="this.style.display='none'" style="width:80px; height:auto; margin:0 auto 2px auto; display:block;" alt="Logo">
             <h1 style="font-size:19px; font-weight:bold; margin:0; color:#92400e;">Mahi and Devansh co. — Office Rokda (Cash Statement)</h1>
             <p style="font-size:11px; margin:2px 0 0 0;">Month: <span id="cbpdf_month" style="font-weight:bold;"></span> | Printed: <span id="cbpdf_date"></span></p>
         </div>
@@ -1031,6 +1073,7 @@
                 nav_reports: "Reports", nav_master: "Master",
                 live_lock_msg: "App is NOT Live — Data Entry is locked for safety. Connect internet.", retry_live: "Connect Live",
                 migrate_msg: "Local data found! Upload once to Firebase Cloud.", upload_btn: "Upload to Firebase",
+                bonus_off_warn: "ALL MACHINE BONUS IS OFF — Only Base Pagar & Machine Fix Pagar are active.",
                 live_summary: "Live Factory Summary", today: "Today", kpi_present: "Present Today", kpi_stitches: "Today's Stitches",
                 kpi_rokda: "Office Cash (Rokda)", tap_cashbook: "Cash Statement ↗", kpi_pagar: "Net Salary Payable", tap_ac: "Worker A/C ↗",
                 tile_haziri: "Attendance & M/C Grid", tile_haziri_sub: "Day/Night Grid & Single",
@@ -1046,7 +1089,7 @@
                 lbl_worker: "Worker *", lbl_mc_no: "Machine No. *", lbl_heads: "Heads", lbl_rule: "Machine Rule *", lbl_paymode: "Payment Mode *",
                 lbl_partner: "2nd Partner Worker (50-50) *", lbl_designs: "Designs, Stitches & Frames", new_design: "New Design",
                 lbl_custom: "Custom Bonus (₹):", lbl_extra1_mc: "➕ Extra Machine 1 (Optional)", lbl_extra2_mc: "➕ Extra Machine 2 (Optional)",
-                lbl_note: "Remarks / Leave Reason", est_bonus: "Estimated Bonus", save_entry: "Save Entry", cancel: "Cancel",
+                lbl_note: "Remarks / Leave Reason", est_bonus: "Estimated Extra Pagar & Bonus", save_entry: "Save Entry", cancel: "Cancel",
                 worker_month_list: "Selected Worker's Month Entries", col_date: "Date", col_status: "Status", col_details: "Machine & Design",
                 col_note: "Note", col_bonus: "Bonus", wmonth_hdr: "1 Worker — Full Month Bulk Attendance", lbl_month: "Month *",
                 mark_all_full: "✅ Mark Pending Full", mark_sun_off: "📅 Full + Sun Off", copy_row1: "⬇️ Copy Row 1 Down", clear_all: "Clear All",
@@ -1074,6 +1117,7 @@
                 nav_reports: "રિપોર્ટ્સ", nav_master: "માસ્ટર",
                 live_lock_msg: "એપ લાઇવ નથી — સલામતી માટે ડેટા એન્ટ્રી બંધ છે. ઇન્ટરનેટ ચાલુ કરો.", retry_live: "લાઇવ જોડો",
                 migrate_msg: "જૂનો લોકલ ડેટા મળ્યો છે! એકવાર ફાયરબેઝ પર અપલોડ કરો.", upload_btn: "ફાયરબેઝ પર અપલોડ કરો",
+                bonus_off_warn: "બધા મશીનનું ઓટો બોનસ બંધ છે — ફક્ત બેઝ પગાર અને મશીન ફિક્સ પગાર ચાલુ છે.",
                 live_summary: "આજનો લાઇવ કારખાના સારાંશ", today: "આજ", kpi_present: "આજે હાજર", kpi_stitches: "આજના સ્ટિચ",
                 kpi_rokda: "ઓફિસ રોકડા (કેશ)", tap_cashbook: "રોકડા સ્ટેટમેન્ટ ↗", kpi_pagar: "કુલ બાકી પગાર", tap_ac: "વર્કર ખાતું ↗",
                 tile_haziri: "હાજરી અને મશીન ગ્રીડ", tile_haziri_sub: "દિવસ/રાત ગ્રીડ અને સિંગલ",
@@ -1089,7 +1133,7 @@
                 lbl_worker: "વર્કર *", lbl_mc_no: "મશીન નં. *", lbl_heads: "હેડ્સ", lbl_rule: "મશીન નિયમ *", lbl_paymode: "પગાર મોડ *",
                 lbl_partner: "બીજો પાર્ટનર વર્કર (50-50) *", lbl_designs: "ડિઝાઇન, સ્ટિચ અને ફ્રેમ", new_design: "નવી ડિઝાઇન",
                 lbl_custom: "અલગ બોનસ (₹):", lbl_extra1_mc: "➕ એક્સ્ટ્રા મશીન 1 (વૈકલ્પિક)", lbl_extra2_mc: "➕ એક્સ્ટ્રા મશીન 2 (વૈકલ્પિક)",
-                lbl_note: "નોંધ / રજાનું કારણ", est_bonus: "અંદાજિત બોનસ", save_entry: "એન્ટ્રી સેવ કરો", cancel: "રદ કરો",
+                lbl_note: "નોંધ / રજાનું કારણ", est_bonus: "અંદાજિત એક્સ્ટ્રા પગાર અને બોનસ", save_entry: "એન્ટ્રી સેવ કરો", cancel: "રદ કરો",
                 worker_month_list: "પસંદ કરેલ વર્કરની મહિનાની હાજરી", col_date: "તારીખ", col_status: "સ્થિતિ", col_details: "મશીન અને ડિઝાઇન",
                 col_note: "નોંધ", col_bonus: "બોનસ", wmonth_hdr: "1 વર્કર — આખા મહિનાની બલ્ક હાજરી", lbl_month: "મહિનો *",
                 mark_all_full: "✅ બાકી બધા ફુલ કરો", mark_sun_off: "📅 ફુલ + રવિવાર રજા", copy_row1: "⬇️ 1લી લાઇન બધામાં કોપી", clear_all: "સાફ કરો",
@@ -1122,6 +1166,7 @@
                 let k = el.getAttribute('data-i18n'), val = t(k);
                 if (val && el.textContent !== val) el.textContent = val;
             });
+            updateBonusToggleUI();
         }
         function setAppLanguage(lang) {
             currentLang = lang === 'gu' ? 'gu' : 'en';
@@ -1130,7 +1175,7 @@
             showToast(currentLang === 'gu' ? '🌐 ભાષા: ગુજરાતી' : '🌐 Language: English');
         }
 
-        // ====== IST / TIMEZONE-SAFE LOCAL DATE HELPERS (FIXES < > DATE BUTTON BUG) ======
+        // ====== IST / TIMEZONE-SAFE LOCAL DATE HELPERS ======
         function formatLocalYMD(dt) {
             let y = dt.getFullYear(), m = String(dt.getMonth() + 1).padStart(2, '0'), d = String(dt.getDate()).padStart(2, '0');
             return `${y}-${m}-${d}`;
@@ -1139,8 +1184,7 @@
         function addDaysToYMD(ymdStr, days) {
             let parts = String(ymdStr || getTodayYMD()).split('-').map(Number);
             if (parts.length !== 3 || parts.some(isNaN)) return getTodayYMD();
-            let dt = new Date(parts[0], parts[1] - 1, parts[2] + days);
-            return formatLocalYMD(dt);
+            return formatLocalYMD(new Date(parts[0], parts[1] - 1, parts[2] + days));
         }
 
         // ====== FIREBASE INIT, OWNER-ONLY AUTH & STRICT LIVE-ONLY GUARD ======
@@ -1165,14 +1209,16 @@
             { id: 'Normal', name: 'Normal (Base + Bonus)', dayMult: 1, salBasis: 'default', bonusType: 'stitch', bonusMult: 1, flatBonus: 0, isShared: false },
             { id: 'FixMonth', name: 'Fix Mahina (28/30/31 Fix • Mid=30)', dayMult: 1, salBasis: 'FixedMonth30', bonusType: 'stitch', bonusMult: 1, flatBonus: 0, isShared: false },
             { id: 'ExactMonth', name: 'Exact Month Days (31→31, 30→30, 28→28)', dayMult: 1, salBasis: 'ExactMonth', bonusType: 'stitch', bonusMult: 1, flatBonus: 0, isShared: false },
-            { id: 'ExtraStitch', name: 'Extra Machine (Stitch Bonus)', dayMult: 0, salBasis: 'default', bonusType: 'stitch', bonusMult: 1, flatBonus: 0, isShared: false },
-            { id: 'ExtraPagar', name: 'Extra Machine (Fix Pagar/Month)', dayMult: 0, salBasis: 'default', bonusType: 'fixPagar', bonusMult: 1, flatBonus: 0, isShared: false },
+            { id: 'ExtraStitch', name: 'Extra Machine (Stitch/Frame Bonus)', dayMult: 0, salBasis: 'default', bonusType: 'stitch', bonusMult: 1, flatBonus: 0, isShared: false },
+            { id: 'ExtraPagar', name: 'Extra Machine (Fix Pagar/Month Only)', dayMult: 0, salBasis: 'default', bonusType: 'fixPagar', bonusMult: 1, flatBonus: 0, isShared: false },
+            { id: 'ExtraPagarPlusBonus', name: 'Extra M/C (Fix Pagar/Mo + Bonus)', dayMult: 0, salBasis: 'default', bonusType: 'fixPagarPlusBonus', bonusMult: 1, flatBonus: 0, isShared: false },
             { id: 'Shared50', name: 'Shared 50-50 (2 Workers = 1 M/C)', dayMult: 0.5, salBasis: 'default', bonusType: 'stitch', bonusMult: 0.5, flatBonus: 0, isShared: true },
             { id: 'ExtraShared50', name: 'Extra Machine 50-50 (2 Workers Shared)', dayMult: 0, salBasis: 'default', bonusType: 'stitch', bonusMult: 0.5, flatBonus: 0, isShared: true }
         ];
 
         let deferredPrompt = null, unsubFloor = null, unsubPrivate = null;
         let isAppLive = false;
+        let allMachineBonusOn = localStorage.getItem('karkhana_allBonusOn') !== 'false';
         let floorSnapState = { loaded: false, exists: false, data: null, fromCache: true };
         let privateSnapState = { loaded: false, exists: false, data: null, fromCache: true };
         let attExtras = {}, waSentLog = {};
@@ -1187,6 +1233,60 @@
         let attendance = [], advanceData = [], cashBook = [], pendingEntries = [], handoverNotes = [], maintenanceLogs = [];
         let currentView = 'v_home', currentReportType = 'worker', currentMasterTab = 'm_workers';
         let activeSubTabs = { v_haziri: 'h_single_grid', v_pagar: 'p_balance' };
+
+        // ====== GLOBAL ALL-MACHINE BONUS ON/OFF SWITCH ======
+        function updateBonusToggleUI() {
+            let on = allMachineBonusOn !== false;
+            document.getElementById('bonus_off_banner')?.classList.toggle('hidden', on);
+            let txt = currentLang === 'gu'
+                ? (on ? '🎁 બધા મશીન બોનસ: 🟢 ચાલુ' : '🎁 બધા મશીન બોનસ: 🔴 બંધ')
+                : (on ? '🎁 M/C Bonus: 🟢 ON' : '🎁 M/C Bonus: 🔴 OFF');
+            document.querySelectorAll('.bonus-toggle-btn').forEach(btn => {
+                btn.textContent = txt;
+                btn.classList.remove('bg-emerald-500', 'hover:bg-emerald-600', 'bg-emerald-600', 'bg-rose-600', 'hover:bg-rose-700');
+                if (on) btn.classList.add('bg-emerald-500', 'hover:bg-emerald-600');
+                else btn.classList.add('bg-rose-600', 'hover:bg-rose-700');
+            });
+        }
+        function recalculateMonthEntriesBonus(ymStr) {
+            let cnt = 0;
+            attendance.forEach(a => {
+                if (!a || !a.date || !a.date.startsWith(ymStr)) return;
+                let st = a.status || 'Full', isM = a.machine && a.machine !== 'NONE';
+                let items = (Array.isArray(a.designItems) && a.designItems.length) ? a.designItems : [{ design: a.design || '-', qty: a.qty || 0, frame: a.frame || 0 }];
+                let prim = (isM && st !== 'Absent') ? calcProductionBonus(getPaymentMode(a.mode || 'Normal'), a.machine, a.design || '-', a.qty || 0, a.frame || 0, a.date, st, items) : 0;
+                let exBon = (a.hasExtraMachine && a.extraMachine && a.extraMachine !== 'NONE' && st !== 'Absent')
+                    ? calcProductionBonus(getPaymentMode(a.extraMode || 'ExtraStitch'), a.extraMachine, a.extraDesign || '-', a.extraQty || 0, a.extraFrame || 0, a.date, st) : 0;
+                a.extraBonus = exBon;
+                a.finalBonus = prim + exBon + (a.customBonus || 0);
+                cnt++;
+            });
+            return cnt;
+        }
+        function toggleAllMachineBonus() {
+            if (!requireLive()) return;
+            let nextState = !allMachineBonusOn;
+            let msg = nextState
+                ? '🟢 Sabhi Machines ka Auto Bonus CHALU (ON) karein?'
+                : '🔴 Sabhi Machines ka Auto Bonus BAND (OFF) karein?\n(Workers ka Base Pagar & Machine Fix Pagar chalu rahega, sirf auto Stitch/Frame/Design Bonus ₹0 ho jayega.)';
+            if (!confirm(msg)) return;
+            allMachineBonusOn = nextState;
+            localStorage.setItem('karkhana_allBonusOn', String(allMachineBonusOn));
+            updateBonusToggleUI();
+
+            let selM = getSelMonth();
+            let monthHas = attendance.some(a => a && a.date && a.date.startsWith(selM));
+            if (monthHas && confirm(`Kya ${getMonthName(selM)} ki pehle se saved entries par bhi "${allMachineBonusOn ? 'BONUS CHALU' : 'BONUS BAND'}" apply karein?`)) {
+                let updated = recalculateMonthEntriesBonus(selM);
+                showToast(`✅ ${updated} entries recalculated!`);
+            } else {
+                showToast(allMachineBonusOn ? '🟢 All M/C Bonus ON!' : '🔴 All M/C Bonus OFF!');
+            }
+            saveAllLocal();
+            updateLiveBonusPreview();
+            refreshCurrentView();
+            syncAllToFirebase();
+        }
 
         function isManagerEmail(email) {
             let e = String(email || '').trim().toLowerCase();
@@ -1215,7 +1315,7 @@
             document.getElementById('hdr_install_btn')?.classList.remove('hidden');
         });
         async function triggerPwaInstall() {
-            if (!deferredPrompt) { alert('Chrome menu (⋮) → "Install app" par tap karein.'); return; }
+            if (!deferredPrompt) { alert('Chrome menu (⋮) → "Add to Home screen" → "Install" par tap karein.'); return; }
             deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null;
             document.getElementById('login_install_btn')?.classList.add('hidden');
             document.getElementById('hdr_install_btn')?.classList.add('hidden');
@@ -1326,6 +1426,7 @@
             if (banner) banner.classList.add('hidden');
             let p = privateSnapState.data;
             if (p) {
+                if (p.allMachineBonusOn !== undefined) allMachineBonusOn = p.allMachineBonusOn !== false;
                 if (p.adminPassword !== undefined && String(p.adminPassword).trim() !== '') adminPassword = String(p.adminPassword).trim();
                 if (p.ownerWa !== undefined) ownerWa = String(p.ownerWa);
                 if (p.alterRule && typeof p.alterRule === 'object') { alterRule = { ...alterRule, ...p.alterRule }; alterRate = parseFloat(alterRule.rate) || 120; }
@@ -1350,7 +1451,7 @@
                 if (Array.isArray(f.handoverNotes)) handoverNotes = f.handoverNotes.filter(Boolean);
                 if (Array.isArray(f.maintenanceLogs)) maintenanceLogs = f.maintenanceLogs.filter(Boolean);
             }
-            migrateWorkersData(); enrichAttendanceWithBonuses();
+            migrateWorkersData(); enrichAttendanceWithBonuses(); updateBonusToggleUI();
             if (document.getElementById('owner_wa_input')) document.getElementById('owner_wa_input').value = ownerWa;
             saveAllLocal(); refreshDropdowns(); refreshCurrentView();
             if (!navigator.onLine) updateLiveLockUI(false, '🟡 Offline', 'text-yellow-300');
@@ -1370,7 +1471,7 @@
                 let machineRulesPublic = machineRules.filter(Boolean).map(m => ({ id: m.id, name: m.name || '', unitType: m.unitType || 'stitch', lowAlert: m.lowAlert || 0 }));
                 let cleanAtt = attendance.filter(Boolean).map(a => { let c = { ...a }; delete c.customBonus; delete c.extraBonus; delete c.finalBonus; return c; });
                 let floorPayload = cleanForFirestore({ ownerWa, workersPublic, machineNumbers, workerTypes, lots, designsPublic, machineRulesPublic, attendance: cleanAtt, pendingEntries, handoverNotes, maintenanceLogs, updatedAt: nowIso });
-                let privatePayload = cleanForFirestore({ adminPassword: String(adminPassword), ownerWa, alterRate: alterRule.rate, alterRule, paymentModes, workers, designs, machineRules, advanceData, cashBook, attExtras, waSentLog, updatedAt: nowIso });
+                let privatePayload = cleanForFirestore({ allMachineBonusOn, adminPassword: String(adminPassword), ownerWa, alterRate: alterRule.rate, alterRule, paymentModes, workers, designs, machineRules, advanceData, cashBook, attExtras, waSentLog, updatedAt: nowIso });
                 const batch = db.batch(); batch.set(floorDocRef, floorPayload); batch.set(privateDocRef, privatePayload);
                 await batch.commit();
                 document.getElementById('migrate_banner')?.classList.add('hidden');
@@ -1383,6 +1484,7 @@
         }
         function saveAllLocal() {
             try {
+                localStorage.setItem('karkhana_allBonusOn', String(allMachineBonusOn));
                 localStorage.setItem('karkhana_adminPass', String(adminPassword)); localStorage.setItem('karkhana_ownerWa', ownerWa);
                 localStorage.setItem('karkhana_alterRate', String(alterRule.rate)); localStorage.setItem('karkhana_alterRule', JSON.stringify(alterRule));
                 localStorage.setItem('karkhana_paymentModes', JSON.stringify(paymentModes)); localStorage.setItem('karkhana_machineNumbers', JSON.stringify(machineNumbers));
@@ -1400,7 +1502,7 @@
             saveAllLocal(); refreshCurrentView(); syncAllToFirebase(true); showToast("🧹 Entries Cleared!");
         }
         function downloadBackupJSON() {
-            let payload = { appName: 'Mahi and Devansh co.', backupDate: new Date().toISOString(), adminPassword, ownerWa, alterRate: alterRule.rate, alterRule, paymentModes, machineNumbers, workerTypes, workers, lots, designs, machineRules, attendance, advanceData, cashBook, pendingEntries, handoverNotes, maintenanceLogs, waSentLog };
+            let payload = { appName: 'Mahi and Devansh co.', backupDate: new Date().toISOString(), allMachineBonusOn, adminPassword, ownerWa, alterRate: alterRule.rate, alterRule, paymentModes, machineNumbers, workerTypes, workers, lots, designs, machineRules, attendance, advanceData, cashBook, pendingEntries, handoverNotes, maintenanceLogs, waSentLog };
             let a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })); a.download = `MahiAndDevanshCo_Backup_${getTodayYMD()}.json`; a.click();
             showToast('Backup Downloaded!');
         }
@@ -1411,6 +1513,7 @@
             reader.onload = function(ev) {
                 try {
                     let d = JSON.parse(ev.target.result);
+                    if (d.allMachineBonusOn !== undefined) allMachineBonusOn = d.allMachineBonusOn !== false;
                     if (d.adminPassword) adminPassword = String(d.adminPassword).trim();
                     if (d.ownerWa !== undefined) ownerWa = String(d.ownerWa);
                     if (d.alterRule) { alterRule = { ...alterRule, ...d.alterRule }; alterRate = parseFloat(alterRule.rate) || 120; }
@@ -1428,7 +1531,7 @@
                     if (Array.isArray(d.handoverNotes)) handoverNotes = d.handoverNotes;
                     if (Array.isArray(d.maintenanceLogs)) maintenanceLogs = d.maintenanceLogs;
                     if (d.waSentLog && typeof d.waSentLog === 'object') waSentLog = d.waSentLog;
-                    migrateWorkersData(); saveAllLocal(); refreshDropdowns(); resetAttDesignRows(); refreshCurrentView(); syncAllToFirebase(true); showToast('✅ Backup Restored!');
+                    migrateWorkersData(); updateBonusToggleUI(); saveAllLocal(); refreshDropdowns(); resetAttDesignRows(); refreshCurrentView(); syncAllToFirebase(true); showToast('✅ Backup Restored!');
                 } catch (err) { alert('Invalid Backup File!'); }
                 e.target.value = '';
             };
@@ -1512,9 +1615,7 @@
             let curMonthRecs = attendance
                 .filter(a => a && a.workerId === wId && a.date && a.date.startsWith(ymStr) && a.id !== excludeId && !String(a.id || '').includes('_EX2_') && !String(a.id || '').includes('_EX1P_') && !String(a.id || '').includes('_EX2P_'))
                 .sort((a, b) => a.date.localeCompare(b.date));
-            if (curMonthRecs.length) {
-                return { shift: curMonthRecs[0].shift || 'Day', lockedThisMonth: true, source: 'current', firstDate: curMonthRecs[0].date };
-            }
+            if (curMonthRecs.length) return { shift: curMonthRecs[0].shift || 'Day', lockedThisMonth: true, source: 'current', firstDate: curMonthRecs[0].date };
             let priorRecs = attendance
                 .filter(a => a && a.workerId === wId && a.date && a.date.substring(0, 7) < ymStr && !String(a.id || '').includes('_EX2_') && !String(a.id || '').includes('_EX1P_') && !String(a.id || '').includes('_EX2P_'))
                 .sort((a, b) => b.date.localeCompare(a.date));
@@ -1539,7 +1640,7 @@
             let ym = dateStr.substring(0, 7), exp = getWorkerExpectedMonthShift(wId, ym, excludeId);
             if (exp.lockedThisMonth && exp.shift && exp.shift !== shift) {
                 let w = workers.find(x => x && x.id === wId);
-                return { ok: false, hardBlock: true, msg: `🚫 MONTH SHIFT LOCK: ${w ? w.name : 'Worker'} is mahine (${ym}) mein ${exp.shift} Shift mein laga hua hai (${exp.firstDate} se). Poora mahina ${exp.shift} hi chalega — agle mahine ${shift} mein jayega!` };
+                return { ok: false, hardBlock: true, msg: `🚫 MONTH SHIFT LOCK: ${w ? w.name : 'Worker'} is mahine (${ym}) mein ${exp.shift} Shift mein laga hua hai (${exp.firstDate} se). Poora mahina ${exp.shift} hi chalega!` };
             }
             return { ok: true, expected: exp };
         }
@@ -1732,20 +1833,23 @@
             let date = document.getElementById('h_date')?.value || getTodayYMD(), pmObj = getPaymentMode(document.getElementById('h_mode')?.value), machine = document.getElementById('h_machine')?.value || '', mainNo = document.getElementById('h_machine_no')?.value || machine || 'M/C';
             let designItems = readAttDesignRows(), qty = designItems.reduce((s, i) => s + i.qty, 0), frame = designItems.reduce((s, i) => s + i.frame, 0);
             let designCode = designItems.map(i => i.design).filter(d => d && d !== '-').join(', ') || '-', customBonus = parseFloat(document.getElementById('h_custom')?.value) || 0;
-            let primaryBonus = calcProductionBonus(pmObj, machine, designCode, qty, frame, date, status, designItems), extraBonus = 0, extra2Bonus = 0, parts = [];
-            parts.push(`${mainNo}:₹${Math.round(primaryBonus + customBonus)}`);
+            let pSplit = calcProductionSplit(pmObj, machine, designCode, qty, frame, date, status, designItems);
+            let tot = pSplit.total + customBonus, parts = [];
+            parts.push(`${mainNo}:${pSplit.fixPagar > 0 ? 'P₹' + Math.round(pSplit.fixPagar) + '+' : ''}B₹${Math.round(pSplit.bonus + customBonus)}`);
             if (document.getElementById('h_has_extra')?.checked) {
                 let exPm = getPaymentMode(document.getElementById('h_extra_mode')?.value), exNo = document.getElementById('h_extra_machine_no')?.value || 'Ex1';
-                extraBonus = calcProductionBonus(exPm, document.getElementById('h_extra_machine')?.value, document.getElementById('h_extra_design')?.value || '-', parseFloat(document.getElementById('h_extra_qty')?.value) || 0, parseFloat(document.getElementById('h_extra_frame')?.value) || 0, date, status);
-                parts.push(`${exNo}:₹${Math.round(extraBonus)}`);
+                let e1 = calcProductionSplit(exPm, document.getElementById('h_extra_machine')?.value, document.getElementById('h_extra_design')?.value || '-', parseFloat(document.getElementById('h_extra_qty')?.value) || 0, parseFloat(document.getElementById('h_extra_frame')?.value) || 0, date, status);
+                tot += e1.total;
+                parts.push(`${exNo}:${e1.fixPagar > 0 ? 'P₹' + Math.round(e1.fixPagar) + (e1.bonus > 0 ? '+B₹' + Math.round(e1.bonus) : '') : 'B₹' + Math.round(e1.bonus)}`);
             }
             if (document.getElementById('h_has_extra2')?.checked) {
                 let ex2Pm = getPaymentMode(document.getElementById('h_extra2_mode')?.value), ex2No = document.getElementById('h_extra2_machine_no')?.value || 'Ex2';
-                extra2Bonus = calcProductionBonus(ex2Pm, document.getElementById('h_extra2_machine')?.value, document.getElementById('h_extra2_design')?.value || '-', parseFloat(document.getElementById('h_extra2_qty')?.value) || 0, parseFloat(document.getElementById('h_extra2_frame')?.value) || 0, date, status);
-                parts.push(`${ex2No}:₹${Math.round(extra2Bonus)}`);
+                let e2 = calcProductionSplit(ex2Pm, document.getElementById('h_extra2_machine')?.value, document.getElementById('h_extra2_design')?.value || '-', parseFloat(document.getElementById('h_extra2_qty')?.value) || 0, parseFloat(document.getElementById('h_extra2_frame')?.value) || 0, date, status);
+                tot += e2.total;
+                parts.push(`${ex2No}:${e2.fixPagar > 0 ? 'P₹' + Math.round(e2.fixPagar) + (e2.bonus > 0 ? '+B₹' + Math.round(e2.bonus) : '') : 'B₹' + Math.round(e2.bonus)}`);
             }
-            let tot = primaryBonus + extraBonus + extra2Bonus + customBonus;
-            valEl.innerHTML = `₹${tot.toFixed(0)}${parts.length > 1 ? `<div class="text-[10px] font-bold text-slate-600 mt-0.5">${parts.join(' + ')}</div>` : ''}`;
+            let offTag = !allMachineBonusOn ? `<div class="text-[9px] font-black text-rose-600 mt-0.5">🔴 Auto Bonus OFF</div>` : '';
+            valEl.innerHTML = `₹${tot.toFixed(0)}${parts.length > 1 || pSplit.fixPagar > 0 ? `<div class="text-[10px] font-bold text-slate-600 mt-0.5">${parts.join(' | ')}</div>` : ''}${offTag}`;
         }
 
         // ====== DATA LOADER, HELPERS & DROPDOWNS ======
@@ -1787,6 +1891,10 @@
                 if (!paymentModes.some(p => p && p.id === 'ExactMonth')) { paymentModes.splice(2, 0, { id: 'ExactMonth', name: 'Exact Month Days (31→31, 30→30, 28→28)', dayMult: 1, salBasis: 'ExactMonth', bonusType: 'stitch', bonusMult: 1, flatBonus: 0, isShared: false }); added = true; }
                 localStorage.setItem('karkhana_salmodes_v1', '1');
             }
+            if (!paymentModes.some(p => p && (p.id === 'ExtraPagarPlusBonus' || p.bonusType === 'fixPagarPlusBonus'))) {
+                paymentModes.push({ id: 'ExtraPagarPlusBonus', name: 'Extra M/C (Fix Pagar/Mo + Bonus)', dayMult: 0, salBasis: 'default', bonusType: 'fixPagarPlusBonus', bonusMult: 1, flatBonus: 0, isShared: false });
+                added = true;
+            }
             return added;
         }
         function migrateWorkersData() {
@@ -1812,7 +1920,7 @@
             else workerTypes = [{ id: "C_1", name: 'Machine Worker', hasProduction: true, prodMode: 'true' }, { id: "C_2", name: 'Alter', hasProduction: true, prodMode: 'optional' }, { id: "C_3", name: 'Mending', hasProduction: false, prodMode: 'false' }, { id: "C_4", name: 'Designer', hasProduction: false, prodMode: 'false' }];
             workers = getSafeData('karkhana_workers', []); lots = getSafeData('karkhana_lots', []); designs = getSafeData('karkhana_designs', []);
             machineRules = getSafeData('karkhana_machineRules', [{ id: 'MR1', name: 'Type 25', unitType: 'stitch', rateMode: 'single', min: 185000, rate: 1.75, lowAlert: 0, rateSlabs: [] }]);
-            if (!machineRules.some(r => r && (r.unitType === 'alter' || r.name === 'ALTER'))) machineRules.push({ id: 'MR_ALTER_DEF', name: 'ALTER', unitType: 'alter', fixSal: 0, rateMode: 'single', min: alterRule.minHrs || 0, rate: alterRule.rate || 120, lowAlert: 0, rateSlabs: [], mLim1: 0, mBon1: 0, mLim2: 0, mBon2: 0, mLim3: 0, mBon3: 0 });
+            if (!machineRules.some(r => r && (r.unitType === 'alter' || r.name === 'ALTER'))) machineRules.push({ id: 'MR_ALTER_DEF', name: 'ALTER', unitType: 'alter', fixSal: 0, rateMode: 'single', min: alterRule.minHrs || 0, rate: alterRule.rate || 120, lowAlert: 0, rateSlabs: [], mLim1: 0, mBon1: 0, mLim2: 0, mBon2: 0, mLim3: 0, mBon3: 0, mFLim1: 0, mFBon1: 0, mFLim2: 0, mFBon2: 0, mFLim3: 0, mFBon3: 0 });
             attendance = getSafeData('karkhana_att', []); advanceData = getSafeData('karkhana_upad', []); cashBook = getSafeData('karkhana_cashBook', []); handoverNotes = getSafeData('karkhana_handover', []); maintenanceLogs = getSafeData('karkhana_maint', []);
             if (migrateWorkersData()) saveAllLocal();
         }
@@ -1823,6 +1931,7 @@
             if (modeId === 'ExactMonth') return { id: 'ExactMonth', name: 'Exact Month', dayMult: 1, salBasis: 'ExactMonth', bonusType: 'stitch', bonusMult: 1, flatBonus: 0, isShared: false };
             if (modeId === 'ExtraStitch') return { id: 'ExtraStitch', name: 'Extra Stitch', dayMult: 0, salBasis: 'default', bonusType: 'stitch', bonusMult: 1, flatBonus: 0, isShared: false };
             if (modeId === 'ExtraPagar') return { id: 'ExtraPagar', name: 'Extra Fix Pagar', dayMult: 0, salBasis: 'default', bonusType: 'fixPagar', bonusMult: 1, flatBonus: 0, isShared: false };
+            if (modeId === 'ExtraPagarPlusBonus') return { id: 'ExtraPagarPlusBonus', name: 'Extra M/C (Fix Pagar/Mo + Bonus)', dayMult: 0, salBasis: 'default', bonusType: 'fixPagarPlusBonus', bonusMult: 1, flatBonus: 0, isShared: false };
             if (modeId === 'Shared50') return { id: 'Shared50', name: 'Shared 50-50', dayMult: 0.5, salBasis: 'default', bonusType: 'stitch', bonusMult: 0.5, flatBonus: 0, isShared: true };
             if (modeId === 'ExtraShared50') return { id: 'ExtraShared50', name: 'Extra 50-50', dayMult: 0, salBasis: 'default', bonusType: 'stitch', bonusMult: 0.5, flatBonus: 0, isShared: true };
             return { id: modeId, name: modeId, dayMult: 1, salBasis: 'default', bonusType: 'stitch', bonusMult: 1, flatBonus: 0, isShared: false };
@@ -1900,7 +2009,7 @@
             ['h_mode', 'wm_top_mode'].forEach(id => { let el = document.getElementById(id); if (el) { let prev = el.value; el.innerHTML = pmHtml; if (prev && Array.from(el.options).some(o => o.value === prev)) el.value = prev; } });
             ['h_extra_mode', 'h_extra2_mode', 'wm_ex1_mode', 'wm_ex2_mode'].forEach(id => {
                 let el = document.getElementById(id);
-                if (el) { let prev = el.value; el.innerHTML = extraPmHtml; if (prev && Array.from(el.options).some(o => o.value === prev)) el.value = prev; else if (Array.from(el.options).some(o => o.value === 'ExtraStitch')) el.value = 'ExtraStitch'; }
+                if (el) { let prev = el.value; el.innerHTML = extraPmHtml; if (prev && Array.from(el.options).some(o => o.value === prev)) el.value = prev; else if (Array.from(el.options).some(o => o.value === 'ExtraPagarPlusBonus')) el.value = 'ExtraPagarPlusBonus'; else if (Array.from(el.options).some(o => o.value === 'ExtraStitch')) el.value = 'ExtraStitch'; }
             });
             let tHtml = workerTypes.map(t => t ? `<option value="${t.name}">${t.name}</option>` : '').join('');
             ['w_type', 'bw_type'].forEach(id => { let el = document.getElementById(id); if (el) el.innerHTML = tHtml; });
@@ -1961,8 +2070,7 @@
                     if (stopLog) bandC++;
 
                     const buildShiftHalf = (shiftName, ents) => {
-                        let isDay = shiftName === 'Day', icon = isDay ? '☀️' : '🌙';
-                        let done = ents.length > 0;
+                        let isDay = shiftName === 'Day', icon = isDay ? '☀️' : '🌙', done = ents.length > 0;
                         let bg = done ? 'bg-emerald-50 hover:bg-emerald-100 border-emerald-400' : (stopLog ? 'bg-slate-100 hover:bg-slate-200 border-slate-300' : 'bg-red-50/80 hover:bg-red-100 border-red-300');
                         let dot = done ? `<span class="bg-emerald-600 text-white px-1.5 rounded-full text-[9px] font-black">✓ ${ents.length}</span>` : `<span class="bg-red-500 text-white px-1.5 rounded-full text-[9px] font-black">Baki</span>`;
                         let body = `<div class="text-[10px] font-bold ${stopLog ? 'text-slate-500' : 'text-red-700'} truncate">${stopLog ? 'M/C Band' : 'Tap Entry'}</div>`;
@@ -1983,8 +2091,8 @@
 
                     let cardBorder = stopLog ? 'border-rose-400 bg-rose-50/40' : ((dayEnt.length && nightEnt.length) ? 'border-emerald-400 bg-white' : 'border-slate-200 bg-white');
                     let bandBtn = stopLog
-                        ? `<button type="button" data-live-req="1" onclick="toggleMachineBandQuick('${safeNo}','${dStr}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-0.5 rounded-lg text-[10px] font-black" title="Chalu karein">🟢 Chalu</button>`
-                        : `<button type="button" data-live-req="1" onclick="toggleMachineBandQuick('${safeNo}','${dStr}')" class="bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 px-2 py-0.5 rounded-lg text-[10px] font-black" title="Band mark karein">🔧 Band</button>`;
+                        ? `<button type="button" data-live-req="1" onclick="toggleMachineBandQuick('${safeNo}','${dStr}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-0.5 rounded-lg text-[10px] font-black">🟢 Chalu</button>`
+                        : `<button type="button" data-live-req="1" onclick="toggleMachineBandQuick('${safeNo}','${dStr}')" class="bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 px-2 py-0.5 rounded-lg text-[10px] font-black">🔧 Band</button>`;
 
                     return `<div class="${cardBorder} border-2 p-2.5 rounded-2xl shadow-sm space-y-2">
                         <div class="flex justify-between items-center gap-1">
@@ -2016,7 +2124,6 @@
         function openNewEntryForMachine(machNo, dStr, shiftName) {
             let ym = dStr.substring(0, 7), otherShift = shiftName === 'Day' ? 'Night' : 'Day';
             let activeW = getActiveWorkers();
-            // Pick worker assigned to this machine who matches this shift (not worked opposite shift today)
             let mcWorkers = activeW.filter(w => normMc(w.defaultMachineNo) === normMc(machNo));
             let picked = mcWorkers.find(w => {
                 let workedOther = attendance.some(a => a && a.workerId === w.id && a.date === dStr && (a.shift || 'Day') === otherShift);
@@ -2043,7 +2150,7 @@
             let entries = getMachineDayEntries(machNo, dStr, sh), safeNo = machNo.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
             let totSt = entries.reduce((s, e) => s + (e.isAlter ? 0 : e.qty), 0), totBon = entries.reduce((s, e) => s + (e.bonus || 0), 0);
             document.getElementById('ac_modal_title').innerText = `🏭 ${machNo} — ${dStr} (${sh} Shift)`;
-            document.getElementById('ac_modal_sub').innerText = `Entries: ${entries.length} • Stitches: ${totSt.toLocaleString('en-IN')} • Bonus: ₹${Math.round(totBon)}`;
+            document.getElementById('ac_modal_sub').innerText = `Entries: ${entries.length} • Stitches: ${totSt.toLocaleString('en-IN')} • Bonus/Ex: ₹${Math.round(totBon)}`;
             document.getElementById('ac_modal_body').innerHTML = entries.map(e => {
                 let a = e.att, w = workers.find(x => x && x.id === a.workerId);
                 return `<div class="bg-white p-3 rounded-xl border border-emerald-200 shadow-sm space-y-1.5 text-xs">
@@ -2098,7 +2205,7 @@
             }
             let dayAtt = allDayAtt.filter(a => (shiftFilter === 'ALL' || (a.shift || 'Day') === shiftFilter) && (catFilter === 'ALL' || (workers.find(x => x && x.id === a.workerId)?.type === catFilter)));
             if (!dayAtt.length) { out.innerHTML = `<div class="p-4 text-center text-xs text-slate-400 bg-slate-50 rounded-xl border">${dStr} — No entries yet.</div>`; return; }
-            out.innerHTML = `<div class="overflow-x-auto border rounded-xl"><table class="w-full text-left text-xs border-collapse min-w-[540px]"><thead class="bg-slate-100"><tr><th class="p-2.5 border-b">Worker</th><th class="p-2.5 border-b">Status</th><th class="p-2.5 border-b">Machine & Design</th><th class="p-2.5 border-b text-right">Qty / Fr</th><th class="p-2.5 border-b text-right">M/C Bonus</th></tr></thead><tbody>${dayAtt.map(a => {
+            out.innerHTML = `<div class="overflow-x-auto border rounded-xl"><table class="w-full text-left text-xs border-collapse min-w-[540px]"><thead class="bg-slate-100"><tr><th class="p-2.5 border-b">Worker</th><th class="p-2.5 border-b">Status</th><th class="p-2.5 border-b">Machine & Design</th><th class="p-2.5 border-b text-right">Qty / Fr</th><th class="p-2.5 border-b text-right">M/C Bonus / Ex</th></tr></thead><tbody>${dayAtt.map(a => {
                 let w = workers.find(x => x && x.id === a.workerId), isM = a.machine && a.machine !== 'NONE', isAlt = isM && isAlterMachine(a.machine, a.mode), mainBon = (a.finalBonus || 0) - (a.extraBonus || 0);
                 let isLow = isLowStitchEntry(a.machine, a.mode, a.qty, a.status), bonCell = `₹${Math.round(mainBon)}`;
                 let mDet = !isM ? 'Fixed' : `<span class="bg-teal-100 text-teal-900 px-1.5 py-0.5 rounded font-bold mr-1">${a.machineNo || a.machine}</span>${formatDesignSummaryHtml(a)}`;
@@ -2125,7 +2232,7 @@
             window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
         }
 
-        // ====== SINGLE ATTENDANCE CRUD (WITH EX-1 + EX-2 + SHIFT LOCK) & BONUS ENGINE ======
+        // ====== PRODUCTION BONUS + MACHINE FRAME LAYERS + EXTRA FIX PAGAR + BONUS ENGINE ======
         function toggleWorker2() { let m = document.getElementById('h_mode'), w2 = document.getElementById('worker2_div'); if (m && w2) w2.classList.toggle('hidden', !getPaymentMode(m.value).isShared); }
         function toggleExtraMachineBox() { let cb = document.getElementById('h_has_extra'), box = document.getElementById('extra_machine_box'); if (cb && box) { box.classList.toggle('hidden', !cb.checked); if (cb.checked) autoSelectMachineType('h_extra_machine_no', 'h_extra_machine', 'h_ex_run_heads'); } toggleExtraWorker2(); }
         function toggleExtraWorker2() { let cb = document.getElementById('h_has_extra'), em = document.getElementById('h_extra_mode'), ew2 = document.getElementById('extra_worker2_div'); if (em && ew2) ew2.classList.toggle('hidden', !(cb?.checked && getPaymentMode(em.value).isShared)); }
@@ -2164,47 +2271,72 @@
                 return `<tr class="border-b"><td class="p-2 whitespace-nowrap">${a.date} (${(a.shift || 'Day')[0]})</td><td class="p-2 font-bold">${a.status}</td><td class="p-2 text-xs">${det}</td><td class="p-2 text-red-600 text-xs">${a.note !== '-' ? a.note : ''}</td><td class="p-2 text-right font-bold text-emerald-700">${bonTxt}</td><td class="p-2 text-center whitespace-nowrap"><button type="button" data-live-req="1" onclick="triggerEditAttendance('${a.id}')" class="text-indigo-600 mr-2.5"><i class="fa-solid fa-pen"></i></button><button type="button" data-live-req="1" onclick="deleteAttendance('${a.id}')" class="text-red-500"><i class="fa-solid fa-trash"></i></button></td></tr>`;
             }).join('');
         }
-        function calcProductionBonus(pmObj, machine, designCode, qty, frame, dateStr, status, designItems = null) {
+
+        function calcMachineFixPagarPart(pmObj, machine, dateStr, status) {
             if (status === 'Absent') return 0;
-            let baseAuto = 0, rule = machineRules.find(r => r && r.name === machine);
-            let isAlt = (rule && rule.unitType === 'alter') || machine === 'ALTER' || pmObj.bonusType === 'alter';
-            if (isAlt) {
-                if ((qty || 0) > 0) {
+            if (pmObj.bonusType !== 'fixPagar' && pmObj.bonusType !== 'fixPagarPlusBonus') return 0;
+            let rule = machineRules.find(r => r && r.name === machine);
+            if (!rule || !(rule.fixSal > 0)) return 0;
+            let divDays = (pmObj.salBasis === 'Always30' || pmObj.salBasis === 'FixedMonth30') ? 30 : getDaysInMonth(dateStr.substring(0, 7));
+            let daily = rule.fixSal / (divDays <= 0 ? 30 : divDays);
+            if (status === 'Half') daily /= 2;
+            return daily * (pmObj.bonusMult ?? 1);
+        }
+
+        function calcProductionSplit(pmObj, machine, designCode, qty, frame, dateStr, status, designItems = null) {
+            if (status === 'Absent') return { fixPagar: 0, bonus: 0, total: 0 };
+            let fixPagar = calcMachineFixPagarPart(pmObj, machine, dateStr, status);
+            let bonus = 0;
+            if (allMachineBonusOn !== false) {
+                let baseAuto = 0, rule = machineRules.find(r => r && r.name === machine);
+                let isAlt = (rule && rule.unitType === 'alter') || machine === 'ALTER' || pmObj.bonusType === 'alter';
+                if (isAlt && pmObj.bonusType !== 'fixPagar' && pmObj.bonusType !== 'none') {
+                    if ((qty || 0) > 0) {
+                        if (rule) {
+                            if (rule.rateMode === 'slabs' && Array.isArray(rule.rateSlabs) && rule.rateSlabs.length) {
+                                rule.rateSlabs.forEach(s => { let from = parseFloat(s.from) || 0, to = (s.to !== null && s.to !== '' && parseFloat(s.to) > 0) ? parseFloat(s.to) : Infinity, rate = parseFloat(s.rate) || 0; if (qty > from && to > from && rate > 0) { let sq = Math.min(qty, to) - from; if (sq > 0) baseAuto += sq * rate; } });
+                            } else if (qty > (rule.min || 0)) baseAuto += (qty - (rule.min || 0)) * (rule.rate || 0);
+                            if (rule.mLim1 > 0 && qty >= rule.mLim1) baseAuto += (rule.mBon1 || 0);
+                            if (rule.mLim2 > 0 && qty >= rule.mLim2) baseAuto += (rule.mBon2 || 0);
+                            if (rule.mLim3 > 0 && qty >= rule.mLim3) baseAuto += (rule.mBon3 || 0);
+                        } else baseAuto = Math.max(0, (qty || 0) - (parseFloat(alterRule.minHrs) || 0)) * (parseFloat(alterRule.rate) || 0);
+                    }
+                    if (rule) {
+                        if (rule.mFLim1 > 0 && frame >= rule.mFLim1) baseAuto += (rule.mFBon1 || 0);
+                        if (rule.mFLim2 > 0 && frame >= rule.mFLim2) baseAuto += (rule.mFBon2 || 0);
+                        if (rule.mFLim3 > 0 && frame >= rule.mFLim3) baseAuto += (rule.mFBon3 || 0);
+                    }
+                } else if (pmObj.bonusType === 'stitch' || pmObj.bonusType === 'fixPagarPlusBonus') {
                     if (rule) {
                         if (rule.rateMode === 'slabs' && Array.isArray(rule.rateSlabs) && rule.rateSlabs.length) {
-                            rule.rateSlabs.forEach(s => { let from = parseFloat(s.from) || 0, to = (s.to !== null && s.to !== '' && parseFloat(s.to) > 0) ? parseFloat(s.to) : Infinity, rate = parseFloat(s.rate) || 0; if (qty > from && to > from && rate > 0) { let sq = Math.min(qty, to) - from; if (sq > 0) baseAuto += sq * rate; } });
-                        } else if (qty > (rule.min || 0)) baseAuto += (qty - (rule.min || 0)) * (rule.rate || 0);
-                        if (rule.mLim1 > 0 && qty >= rule.mLim1) baseAuto += rule.mBon1;
-                        if (rule.mLim2 > 0 && qty >= rule.mLim2) baseAuto += rule.mBon2;
-                        if (rule.mLim3 > 0 && qty >= rule.mLim3) baseAuto += rule.mBon3;
-                    } else baseAuto = Math.max(0, (qty || 0) - (parseFloat(alterRule.minHrs) || 0)) * (parseFloat(alterRule.rate) || 0);
-                }
-            } else if (pmObj.bonusType === 'fixPagar') {
-                if (rule && (rule.fixSal || 0) > 0) {
-                    let divDays = (pmObj.salBasis === 'Always30' || pmObj.salBasis === 'FixedMonth30') ? 30 : getDaysInMonth(dateStr.substring(0, 7));
-                    baseAuto = rule.fixSal / divDays; if (status === 'Half') baseAuto /= 2;
-                }
-            } else if (pmObj.bonusType === 'stitch') {
-                if (rule) {
-                    if (rule.rateMode === 'slabs' && Array.isArray(rule.rateSlabs) && rule.rateSlabs.length) {
-                        rule.rateSlabs.forEach(s => { let from = parseFloat(s.from) || 0, to = (s.to !== null && s.to !== '' && parseFloat(s.to) > 0) ? parseFloat(s.to) : Infinity, rate = parseFloat(s.rate) || 0; if (qty > from && to > from && rate > 0) { let sq = Math.min(qty, to) - from; if (sq > 0) baseAuto += (sq / 1000) * rate; } });
-                    } else if (qty > (rule.min || 0)) baseAuto += ((qty - (rule.min || 0)) / 1000) * (rule.rate || 0);
-                    if (rule.mLim1 > 0 && qty >= rule.mLim1) baseAuto += rule.mBon1;
-                    if (rule.mLim2 > 0 && qty >= rule.mLim2) baseAuto += rule.mBon2;
-                    if (rule.mLim3 > 0 && qty >= rule.mLim3) baseAuto += rule.mBon3;
-                }
-                let items = (Array.isArray(designItems) && designItems.length) ? designItems : [{ design: designCode, qty, frame }];
-                items.forEach(it => {
-                    let d = designs.find(x => x && x.code === it.design);
-                    if (d) {
-                        if (d.fixBonus > 0) baseAuto += d.fixBonus;
-                        if (d.fLim1 > 0 && it.frame >= d.fLim1) baseAuto += d.fBon1; if (d.fLim2 > 0 && it.frame >= d.fLim2) baseAuto += d.fBon2; if (d.fLim3 > 0 && it.frame >= d.fLim3) baseAuto += d.fBon3;
-                        if (d.sLim1 > 0 && it.qty >= d.sLim1) baseAuto += d.sBon1; if (d.sLim2 > 0 && it.qty >= d.sLim2) baseAuto += d.sBon2; if (d.sLim3 > 0 && it.qty >= d.sLim3) baseAuto += d.sBon3;
+                            rule.rateSlabs.forEach(s => { let from = parseFloat(s.from) || 0, to = (s.to !== null && s.to !== '' && parseFloat(s.to) > 0) ? parseFloat(s.to) : Infinity, rate = parseFloat(s.rate) || 0; if (qty > from && to > from && rate > 0) { let sq = Math.min(qty, to) - from; if (sq > 0) baseAuto += (sq / 1000) * rate; } });
+                        } else if (qty > (rule.min || 0)) baseAuto += ((qty - (rule.min || 0)) / 1000) * (rule.rate || 0);
+                        if (rule.mLim1 > 0 && qty >= rule.mLim1) baseAuto += (rule.mBon1 || 0);
+                        if (rule.mLim2 > 0 && qty >= rule.mLim2) baseAuto += (rule.mBon2 || 0);
+                        if (rule.mLim3 > 0 && qty >= rule.mLim3) baseAuto += (rule.mBon3 || 0);
+                        // Machine Frame-Wise Bonus Layers (F1, F2, F3)
+                        if (rule.mFLim1 > 0 && frame >= rule.mFLim1) baseAuto += (rule.mFBon1 || 0);
+                        if (rule.mFLim2 > 0 && frame >= rule.mFLim2) baseAuto += (rule.mFBon2 || 0);
+                        if (rule.mFLim3 > 0 && frame >= rule.mFLim3) baseAuto += (rule.mFBon3 || 0);
                     }
-                });
+                    let items = (Array.isArray(designItems) && designItems.length) ? designItems : [{ design: designCode, qty, frame }];
+                    items.forEach(it => {
+                        let d = designs.find(x => x && x.code === it.design);
+                        if (d) {
+                            if (d.fixBonus > 0) baseAuto += d.fixBonus;
+                            if (d.fLim1 > 0 && it.frame >= d.fLim1) baseAuto += d.fBon1; if (d.fLim2 > 0 && it.frame >= d.fLim2) baseAuto += d.fBon2; if (d.fLim3 > 0 && it.frame >= d.fLim3) baseAuto += d.fBon3;
+                            if (d.sLim1 > 0 && it.qty >= d.sLim1) baseAuto += d.sBon1; if (d.sLim2 > 0 && it.qty >= d.sLim2) baseAuto += d.sBon2; if (d.sLim3 > 0 && it.qty >= d.sLim3) baseAuto += d.sBon3;
+                        }
+                    });
+                }
+                bonus = (baseAuto * (pmObj.bonusMult ?? 1)) + (pmObj.bonusType !== 'fixPagar' ? (parseFloat(pmObj.flatBonus) || 0) : 0);
             }
-            return (baseAuto * (pmObj.bonusMult ?? 1)) + (parseFloat(pmObj.flatBonus) || 0);
+            return { fixPagar, bonus, total: fixPagar + bonus };
         }
+        function calcProductionBonus(pmObj, machine, designCode, qty, frame, dateStr, status, designItems = null) {
+            return calcProductionSplit(pmObj, machine, designCode, qty, frame, dateStr, status, designItems).total;
+        }
+
         function saveAttendance(e) {
             e.preventDefault(); if (!requireLive()) return;
             let editId = document.getElementById('h_edit_id').value, status = document.getElementById('h_status').value, note = document.getElementById('h_note').value.trim();
@@ -2212,7 +2344,6 @@
             if (!note) note = "-";
             let date = document.getElementById('h_date').value, shift = document.getElementById('h_shift').value || 'Day', customBonus = parseFloat(document.getElementById('h_custom')?.value) || 0, w1 = document.getElementById('h_worker1').value, wObj = workers.find(x => x && x.id === w1), prodMode = getWorkerProdMode(wObj), isM = (prodMode === 'true' || prodMode === 'optional');
 
-            // STRICT SAME-DAY CROSS-SHIFT & MONTHLY SHIFT LOCK
             let shiftCheck = validateWorkerShiftForDate(w1, date, shift, editId);
             if (!shiftCheck.ok) { alert(shiftCheck.msg); return; }
 
@@ -2233,7 +2364,7 @@
                 machine = document.getElementById('h_machine').value;
                 designItems = readAttDesignRows(); qty = designItems.reduce((s, it) => s + it.qty, 0); frame = designItems.reduce((s, it) => s + it.frame, 0);
                 let desNames = designItems.map(it => it.design).filter(d => d && d !== '-'); designCode = desNames.length ? desNames.join(', ') : '-';
-                if (prodMode !== 'optional' && (pmObj.bonusType === 'stitch' || pmObj.bonusType === 'alter' || isAlterMachine(machine, mode)) && !qty && status !== 'Absent') { alert("Enter Stitches / Hours!"); return; }
+                if (prodMode !== 'optional' && pmObj.bonusType !== 'fixPagar' && pmObj.bonusType !== 'fixPagarPlusBonus' && (pmObj.bonusType === 'stitch' || pmObj.bonusType === 'alter' || isAlterMachine(machine, mode)) && !qty && status !== 'Absent') { alert("Enter Stitches / Hours!"); return; }
                 primaryBonus = calcProductionBonus(pmObj, machine, designCode, qty, frame, date, status, designItems);
 
                 hasExtraMachine = document.getElementById('h_has_extra').checked && status !== 'Absent';
@@ -2243,7 +2374,7 @@
                     extraRunningHeads = parseFloat(document.getElementById('h_ex_run_heads')?.value) || getMachineHeads(extraMachineNo) || 0;
                     extraMachine = document.getElementById('h_extra_machine').value;
                     extraDesign = document.getElementById('h_extra_design').value || "-"; extraQty = parseFloat(document.getElementById('h_extra_qty').value) || 0; extraFrame = parseFloat(document.getElementById('h_extra_frame').value) || 0;
-                    if (extraPmObj.bonusType !== 'fixPagar' && (extraPmObj.bonusType === 'stitch' || extraPmObj.bonusType === 'alter' || isAlterMachine(extraMachine, extraMode)) && !extraQty) { alert("Enter Extra Machine 1 Stitches/Hrs!"); return; }
+                    if (extraPmObj.bonusType !== 'fixPagar' && extraPmObj.bonusType !== 'fixPagarPlusBonus' && (extraPmObj.bonusType === 'stitch' || extraPmObj.bonusType === 'alter' || isAlterMachine(extraMachine, extraMode)) && !extraQty) { alert("Enter Extra Machine 1 Stitches/Hrs!"); return; }
                     extraBonus = calcProductionBonus(extraPmObj, extraMachine, extraDesign, extraQty, extraFrame, date, status);
                     if (extraPmObj.isShared) extraW2 = document.getElementById('h_extra_worker2')?.value || '';
                 }
@@ -2256,7 +2387,7 @@
                     extra2RunningHeads = parseFloat(document.getElementById('h_ex2_run_heads')?.value) || getMachineHeads(extra2MachineNo) || 0;
                     extra2Machine = document.getElementById('h_extra2_machine').value;
                     extra2Design = document.getElementById('h_extra2_design').value || "-"; extra2Qty = parseFloat(document.getElementById('h_extra2_qty').value) || 0; extra2Frame = parseFloat(document.getElementById('h_extra2_frame').value) || 0;
-                    if (extra2PmObj.bonusType !== 'fixPagar' && (extra2PmObj.bonusType === 'stitch' || extra2PmObj.bonusType === 'alter' || isAlterMachine(extra2Machine, extra2Mode)) && !extra2Qty) { alert("Enter Extra Machine 2 Stitches/Hrs!"); return; }
+                    if (extra2PmObj.bonusType !== 'fixPagar' && extra2PmObj.bonusType !== 'fixPagarPlusBonus' && (extra2PmObj.bonusType === 'stitch' || extra2PmObj.bonusType === 'alter' || isAlterMachine(extra2Machine, extra2Mode)) && !extra2Qty) { alert("Enter Extra Machine 2 Stitches/Hrs!"); return; }
                     extra2Bonus = calcProductionBonus(extra2PmObj, extra2Machine, extra2Design, extra2Qty, extra2Frame, date, status);
                     if (extra2PmObj.isShared) extra2W2 = document.getElementById('h_extra2_worker2')?.value || '';
                 }
@@ -2343,9 +2474,9 @@
                     mainNo: document.getElementById('wm_top_machno')?.value || '', mainRule: document.getElementById('wm_top_machine')?.value || '',
                     mainMode: document.getElementById('wm_top_mode')?.value || 'Normal', topW2: document.getElementById('wm_top_worker2')?.value || '',
                     useEx1: !!document.getElementById('wm_use_ex1')?.checked, ex1No: document.getElementById('wm_ex1_machno')?.value || '',
-                    ex1Rule: document.getElementById('wm_ex1_machine')?.value || '', ex1Mode: document.getElementById('wm_ex1_mode')?.value || 'ExtraStitch', ex1W2: document.getElementById('wm_ex1_worker2')?.value || '',
+                    ex1Rule: document.getElementById('wm_ex1_machine')?.value || '', ex1Mode: document.getElementById('wm_ex1_mode')?.value || 'ExtraPagarPlusBonus', ex1W2: document.getElementById('wm_ex1_worker2')?.value || '',
                     useEx2: !!document.getElementById('wm_use_ex2')?.checked, ex2No: document.getElementById('wm_ex2_machno')?.value || '',
-                    ex2Rule: document.getElementById('wm_ex2_machine')?.value || '', ex2Mode: document.getElementById('wm_ex2_mode')?.value || 'ExtraStitch', ex2W2: document.getElementById('wm_ex2_worker2')?.value || ''
+                    ex2Rule: document.getElementById('wm_ex2_machine')?.value || '', ex2Mode: document.getElementById('wm_ex2_mode')?.value || 'ExtraPagarPlusBonus', ex2W2: document.getElementById('wm_ex2_worker2')?.value || ''
                 };
                 let store = JSON.parse(localStorage.getItem('karkhana_draft_wm') || '{}');
                 if (hasAny) store[key] = { top, rows }; else delete store[key];
@@ -2410,11 +2541,13 @@
             let ym = document.getElementById('wm_month')?.value || getSelMonth();
             let days = (pm.salBasis === 'Always30' || pm.salBasis === 'FixedMonth30') ? 30 : getDaysInMonth(ym);
             let parts = [];
-            if (pm.bonusType === 'fixPagar') {
+            if (pm.bonusType === 'fixPagar' || pm.bonusType === 'fixPagarPlusBonus') {
                 let fSal = parseFloat(rule?.fixSal) || 0, perDay = fSal > 0 ? Math.round((fSal / days) * (pm.bonusMult ?? 1)) : 0;
-                parts.push(fSal > 0 ? `Fix Pagar: ₹${fSal}/mo (~₹${perDay}/d)` : `⚠️ Rule Fix Pagar is ₹0`);
+                let suffix = pm.bonusType === 'fixPagarPlusBonus' ? ' + Stitch/Frame Bonus' : ' (Only Pagar)';
+                parts.push(fSal > 0 ? `Fix Pagar: ₹${fSal}/mo (~₹${perDay}/d)${suffix}` : `⚠️ Rule Fix Pagar is ₹0`);
             }
             if (pm.isShared) parts.push('🤝 50-50 Shared');
+            if (!allMachineBonusOn) parts.push('🔴 Auto Bonus OFF');
             parts.push(`Applies only on Ex-${exNum} ✓ days`);
             infoEl.innerText = parts.join(' • ');
         }
@@ -2529,7 +2662,7 @@
             else {
                 let ex1Th = useEx1 ? `<th class="p-2 border-b bg-amber-200 text-amber-950 text-center w-10">Ex1</th><th class="p-2 border-b bg-amber-100">Ex1 M/C</th><th class="p-2 border-b bg-amber-100">Ex1 Des</th><th class="p-2 border-b bg-amber-100">Ex1 St</th><th class="p-2 border-b bg-amber-100">Ex1 Fr</th>` : '';
                 let ex2Th = useEx2 ? `<th class="p-2 border-b bg-orange-200 text-orange-950 text-center w-10">Ex2</th><th class="p-2 border-b bg-orange-100">Ex2 M/C</th><th class="p-2 border-b bg-orange-100">Ex2 Des</th><th class="p-2 border-b bg-orange-100">Ex2 St</th><th class="p-2 border-b bg-orange-100">Ex2 Fr</th>` : '';
-                head.innerHTML = `<tr><th class="p-2 border-b text-center w-10">✓</th><th class="p-2 border-b min-w-[165px]">Date</th><th class="p-2 border-b">Status</th><th class="p-2 border-b">Mode</th><th class="p-2 border-b">M/C No</th><th class="p-2 border-b">Rule</th><th class="p-2 border-b">Base</th><th class="p-2 border-b">Part</th><th class="p-2 border-b">St/Hrs</th><th class="p-2 border-b">Fr</th>${ex1Th}${ex2Th}<th class="p-2 border-b">Cust ₹</th><th class="p-2 border-b">Note</th><th class="p-2 border-b text-right min-w-[90px]">M/C Bonus</th></tr>`;
+                head.innerHTML = `<tr><th class="p-2 border-b text-center w-10">✓</th><th class="p-2 border-b min-w-[165px]">Date</th><th class="p-2 border-b">Status</th><th class="p-2 border-b">Mode</th><th class="p-2 border-b">M/C No</th><th class="p-2 border-b">Rule</th><th class="p-2 border-b">Base</th><th class="p-2 border-b">Part</th><th class="p-2 border-b">St/Hrs</th><th class="p-2 border-b">Fr</th>${ex1Th}${ex2Th}<th class="p-2 border-b">Cust ₹</th><th class="p-2 border-b">Note</th><th class="p-2 border-b text-right min-w-[95px]">M/C Ex/Bonus</th></tr>`;
             }
 
             let pmOpts = paymentModes.filter(Boolean).map(pm => `<option value="${pm.id}">${pm.name}</option>`).join('');
@@ -2764,7 +2897,6 @@
             let wId = document.getElementById('wm_worker')?.value, ym = document.getElementById('wm_month')?.value || getSelMonth(), shift = document.getElementById('wm_shift')?.value || 'Day', w = workers.find(x => x && x.id === wId);
             if (!w) { alert("Select worker!"); return; }
 
-            // MONTHLY SHIFT LOCK CHECK
             let mCheck = getWorkerExpectedMonthShift(wId, ym);
             if (mCheck.lockedThisMonth && mCheck.shift && mCheck.shift !== shift) {
                 alert(`🚫 MONTH SHIFT LOCK: ${w.name} is mahine (${ym}) mein ${mCheck.shift} Shift mein locked hai. Poora mahina ${mCheck.shift} hi chalega!`);
@@ -2795,12 +2927,12 @@
                 if (!isM) entries.push({ id: `A_WM_${ts}_${i}`, workerId: wId, date, shift, status, lotNo: '', mode: 'Normal', machineNo: '', runningHeads: 0, machine: 'NONE', design: '-', designItems: [], frame: 0, qty: 0, customBonus: 0, note, finalBonus: 0, hasExtraMachine: false });
                 else {
                     let mode = tr.querySelector('.wm-mode').value, pmObj = getPaymentMode(mode), machineNo = tr.querySelector('.wm-machno').value || '', machine = tr.querySelector('.wm-machine').value, baseVal = (tr.querySelector('.wm-base')?.value || '').trim(), design = tr.querySelector('.wm-design').value || baseVal || '-', qty = parseFloat(tr.querySelector('.wm-qty').value) || 0, frame = parseFloat(tr.querySelector('.wm-frame').value) || 0, customBonus = parseFloat(tr.querySelector('.wm-custom')?.value) || 0;
-                    if (pMode !== 'optional' && (pmObj.bonusType === 'stitch' || pmObj.bonusType === 'alter' || isAlterMachine(machine, mode)) && !qty && status !== 'Absent') { errs.push(`${date}: Enter Stitches/Hrs.`); return; }
+                    if (pMode !== 'optional' && pmObj.bonusType !== 'fixPagar' && pmObj.bonusType !== 'fixPagarPlusBonus' && (pmObj.bonusType === 'stitch' || pmObj.bonusType === 'alter' || isAlterMachine(machine, mode)) && !qty && status !== 'Absent') { errs.push(`${date}: Enter Stitches/Hrs.`); return; }
                     let mainBon = calcProductionBonus(pmObj, machine, design, qty, frame, date, status);
                     let hasExtraMachine = false, extraMode = '', extraMachineNo = '', extraRunningHeads = 0, extraMachine = '', extraDesign = '-', extraQty = 0, extraFrame = 0, extraBonus = 0;
                     if (useEx1 && status !== 'Absent' && tr.querySelector('.wm-ex1-chk')?.checked) {
                         let e1Pm = getPaymentMode(ex1ModeId), e1Qty = parseFloat(tr.querySelector('.wm-ex1-qty')?.value) || 0, e1Fr = parseFloat(tr.querySelector('.wm-ex1-fr')?.value) || 0, e1Des = (tr.querySelector('.wm-ex1-des')?.value || '').trim() || '-', e1No = tr.querySelector('.wm-ex1-machno')?.value || '', e1Rule = ex1RuleName || machine;
-                        if (e1Pm.bonusType !== 'fixPagar' && (e1Pm.bonusType === 'stitch' || e1Pm.bonusType === 'alter' || isAlterMachine(e1Rule, ex1ModeId)) && !e1Qty) { errs.push(`${date}: Enter Ex-1 Stitches/Hrs.`); return; }
+                        if (e1Pm.bonusType !== 'fixPagar' && e1Pm.bonusType !== 'fixPagarPlusBonus' && (e1Pm.bonusType === 'stitch' || e1Pm.bonusType === 'alter' || isAlterMachine(e1Rule, ex1ModeId)) && !e1Qty) { errs.push(`${date}: Enter Ex-1 Stitches/Hrs.`); return; }
                         hasExtraMachine = true; extraMode = ex1ModeId; extraMachineNo = e1No; extraRunningHeads = getMachineHeads(e1No); extraMachine = e1Rule; extraDesign = e1Des; extraQty = e1Qty; extraFrame = e1Fr;
                         extraBonus = calcProductionBonus(e1Pm, e1Rule, e1Des, e1Qty, e1Fr, date, status);
                         if (e1Pm.isShared && ex1W2 && ex1W2 !== wId) entries.push({ id: `A_WM_EX1P_${ts}_${i}`, workerId: ex1W2, date, shift, status, lotNo: '', mode: (e1Pm.dayMult ?? 0) === 0 ? ex1ModeId : 'ExtraShared50', machineNo: e1No, runningHeads: getMachineHeads(e1No), machine: e1Rule, design: e1Des, designItems: [{ design: e1Des, qty: e1Qty, frame: e1Fr }], frame: e1Fr, qty: e1Qty, customBonus: 0, note: `Ex-1 50-50 with ${w.name}`, hasExtraMachine: false, finalBonus: extraBonus });
@@ -2817,7 +2949,7 @@
 
                     if (useEx2 && status !== 'Absent' && tr.querySelector('.wm-ex2-chk')?.checked) {
                         let e2Pm = getPaymentMode(ex2ModeId), e2Qty = parseFloat(tr.querySelector('.wm-ex2-qty')?.value) || 0, e2Fr = parseFloat(tr.querySelector('.wm-ex2-fr')?.value) || 0, e2Des = (tr.querySelector('.wm-ex2-des')?.value || '').trim() || '-', e2No = tr.querySelector('.wm-ex2-machno')?.value || '', e2Rule = ex2RuleName || machine;
-                        if (e2Pm.bonusType !== 'fixPagar' && (e2Pm.bonusType === 'stitch' || e2Pm.bonusType === 'alter' || isAlterMachine(e2Rule, ex2ModeId)) && !e2Qty) { errs.push(`${date}: Enter Ex-2 Stitches/Hrs.`); return; }
+                        if (e2Pm.bonusType !== 'fixPagar' && e2Pm.bonusType !== 'fixPagarPlusBonus' && (e2Pm.bonusType === 'stitch' || e2Pm.bonusType === 'alter' || isAlterMachine(e2Rule, ex2ModeId)) && !e2Qty) { errs.push(`${date}: Enter Ex-2 Stitches/Hrs.`); return; }
                         let e2Bon = calcProductionBonus(e2Pm, e2Rule, e2Des, e2Qty, e2Fr, date, status);
                         entries.push({ id: `A_WM_EX2_${ts}_${i}`, workerId: wId, date, shift, status, lotNo: '', mode: ex2ModeId, machineNo: e2No, runningHeads: getMachineHeads(e2No), machine: e2Rule, design: e2Des, designItems: [{ design: e2Des, qty: e2Qty, frame: e2Fr }], frame: e2Fr, qty: e2Qty, customBonus: 0, note: note !== '-' ? `Ex-2 • ${note}` : 'Extra M/C 2', hasExtraMachine: false, finalBonus: e2Bon });
                         if (e2Pm.isShared && ex2W2 && ex2W2 !== wId) entries.push({ id: `A_WM_EX2P_${ts}_${i}`, workerId: ex2W2, date, shift, status, lotNo: '', mode: (e2Pm.dayMult ?? 0) === 0 ? ex2ModeId : 'ExtraShared50', machineNo: e2No, runningHeads: getMachineHeads(e2No), machine: e2Rule, design: e2Des, designItems: [{ design: e2Des, qty: e2Qty, frame: e2Fr }], frame: e2Fr, qty: e2Qty, customBonus: 0, note: `Ex-2 50-50 with ${w.name}`, hasExtraMachine: false, finalBonus: e2Bon });
@@ -3059,16 +3191,33 @@
                 let dObj = dateMap[dStr], st = a.status || 'Full';
                 dObj.statuses.add(st); dObj.shifts.add((a.shift || 'Day')[0]);
                 if (a.note && a.note !== '-' && !dObj.notes.includes(a.note)) dObj.notes.push(a.note);
+
                 let pm = getPaymentMode(a.mode), dayBase = st === 'Absent' ? 0 : (perDay * (st === 'Full' ? 1 : 0.5) * (pm.dayMult ?? 1));
                 let mainFin = (a.finalBonus || 0) - (a.extraBonus || 0), mainCustom = a.customBonus || 0;
-                let mainExFix = pm.bonusType === 'fixPagar' ? Math.max(0, mainFin - mainCustom) : 0;
-                let mainBon = pm.bonusType === 'fixPagar' ? mainCustom : mainFin;
+                let mainNonCustom = Math.max(0, mainFin - mainCustom);
+                let mainExFix = 0, mainBon = mainFin;
+                if (pm.bonusType === 'fixPagar') {
+                    mainExFix = mainNonCustom; mainBon = mainCustom;
+                } else if (pm.bonusType === 'fixPagarPlusBonus') {
+                    let cFix = calcMachineFixPagarPart(pm, a.machine, dStr, st);
+                    mainExFix = Math.min(mainNonCustom, cFix);
+                    mainBon = (mainNonCustom - mainExFix) + mainCustom;
+                }
                 totalBasePagar += dayBase; totalExtraFixPagar += mainExFix; totalBonus += mainBon;
+
                 let isM = (a.machine && a.machine !== 'NONE'), mainMcName = isM ? ((a.machineNo && a.machineNo !== '-') ? a.machineNo : a.machine) : (worker?.type || 'Fixed');
                 if (st !== 'Absent' || dayBase > 0 || mainExFix > 0 || mainBon > 0 || (a.qty || 0) > 0) addCell(dObj, mainMcName, dayBase, mainExFix, mainBon, isM ? (a.qty || 0) : 0, isM && isAlterMachine(a.machine, a.mode), isM ? (a.frame || 0) : 0);
+
                 if (a.hasExtraMachine && a.extraMachine && a.extraMachine !== 'NONE' && st !== 'Absent') {
                     let exPm = getPaymentMode(a.extraMode), exFin = a.extraBonus || 0;
-                    let exFixP = exPm.bonusType === 'fixPagar' ? exFin : 0, exBon = exPm.bonusType === 'fixPagar' ? 0 : exFin;
+                    let exFixP = 0, exBon = exFin;
+                    if (exPm.bonusType === 'fixPagar') {
+                        exFixP = exFin; exBon = 0;
+                    } else if (exPm.bonusType === 'fixPagarPlusBonus') {
+                        let cFix = calcMachineFixPagarPart(exPm, a.extraMachine, dStr, st);
+                        exFixP = Math.min(exFin, cFix);
+                        exBon = Math.max(0, exFin - exFixP);
+                    }
                     totalExtraFixPagar += exFixP; totalBonus += exBon;
                     addCell(dObj, (a.extraMachineNo && a.extraMachineNo !== '-') ? a.extraMachineNo : a.extraMachine, 0, exFixP, exBon, a.extraQty || 0, isAlterMachine(a.extraMachine, a.extraMode), a.extraFrame || 0);
                 }
@@ -3218,7 +3367,7 @@
             let upadHtml = wU.length ? `<div class="bg-white rounded-xl border border-red-200 overflow-x-auto"><div class="bg-red-50 px-3 py-1.5 text-xs font-black text-red-800 border-b">💸 Advance / Paid (${wU.length})</div><table class="w-full text-left text-xs"><tbody>${wU.map(u => `<tr class="border-b"><td class="p-2 whitespace-nowrap">${u.date}</td><td class="p-2 font-bold">${getUpadPayMode(u) === 'Cash' ? '💵 Cash' : '📱 UPI'}</td><td class="p-2">${u.note || '-'}</td><td class="p-2 text-right font-black text-red-600">-₹${u.amount}</td></tr>`).join('')}</tbody></table></div>` : '';
             document.getElementById('ac_modal_body').innerHTML = `
                 <div class="grid grid-cols-2 md:grid-cols-5 gap-2">
-                    <div class="bg-white p-2.5 rounded-xl border"><div class="text-[10px] font-bold text-slate-500">Total Pagar</div><div class="text-sm font-black text-indigo-900">${eff}d • ₹${bd.totalPagar.toFixed(0)}</div></div>
+                    <div class="bg-white p-2.5 rounded-xl border"><div class="text-[10px] font-bold text-slate-500">Total Pagar</div><div class="text-sm font-black text-indigo-900">${eff}d • ₹${bd.totalPagar.toFixed(0)}</div>${bd.totalExtraFixPagar > 0 ? `<div class="text-[9px] text-teal-700 font-bold">Ex Fix: ₹${Math.round(bd.totalExtraFixPagar)}</div>` : ''}</div>
                     <div class="bg-white p-2.5 rounded-xl border"><div class="text-[10px] font-bold text-slate-500">M/C Bonus</div><div class="text-sm font-black text-emerald-700">+₹${bd.totalBonus.toFixed(0)}</div></div>
                     <div class="bg-white p-2.5 rounded-xl border"><div class="text-[10px] font-bold text-slate-500">Prev Bal</div><div class="text-sm font-black ${prev < 0 ? 'text-red-600' : 'text-amber-700'}">₹${prev.toFixed(0)}</div></div>
                     <div class="bg-white p-2.5 rounded-xl border"><div class="text-[10px] font-bold text-slate-500">Upad / Paid</div><div class="text-sm font-black text-red-600">-₹${upd.toFixed(0)}</div></div>
@@ -3300,7 +3449,7 @@
                 html = `<div class="flex flex-wrap justify-between items-center gap-2 mb-3"><h3 class="font-black text-base text-indigo-950">📅 Muster Roll (${getMonthName(selM)})</h3><div class="flex gap-1.5"><input type="text" onkeyup="filterReportCards(this.value,'muster-row')" placeholder="🔍 Search..." class="border p-1.5 rounded-lg text-xs w-36"><button type="button" onclick="downloadMusterRollPDF()" class="bg-indigo-600 text-white px-3 py-1.5 rounded-xl text-xs font-black"><i class="fa-solid fa-print mr-1"></i> 1-Page PDF</button></div></div><div class="overflow-x-auto border rounded-xl"><table class="w-full text-left text-xs border-collapse"><thead><tr><th class="p-1.5 border bg-indigo-100 sticky left-0 min-w-[125px]">Worker</th>${thD}<th class="p-1 border bg-emerald-100">P</th><th class="p-1 border bg-amber-100">H</th><th class="p-1 border bg-red-100">A</th><th class="p-1 border bg-indigo-200">Eff</th></tr></thead><tbody>${mRows}</tbody></table></div>`;
             } else if (type === 'machine') {
                 let list = Object.values(buildMachineReportData(selM)).sort((a, b) => a.no.localeCompare(b.no, undefined, { numeric: true }));
-                html = `<h3 class="font-black text-base text-teal-800 mb-3">Machine Report (${getMonthName(selM)})</h3>` + list.map((m, i) => `<div class="border rounded-xl mb-2.5"><div class="bg-teal-50/70 p-3 flex justify-between items-center cursor-pointer" onclick="document.getElementById('mrep_${i}').classList.toggle('hidden')"><div><span class="bg-teal-600 text-white px-2 py-0.5 rounded font-black text-xs mr-1.5">${m.no}</span><span class="text-xs">Shifts:<b>${m.entries.length}</b> | Stitches:<b>${m.totalStitches.toLocaleString('en-IN')}</b> | Bonus:<b class="text-emerald-700">₹${m.totalBonus.toFixed(0)}</b></span></div><i class="fa-solid fa-chevron-down text-teal-700"></i></div><div id="mrep_${i}" class="hidden p-3 border-t"><button onclick="downloadMachinePDF(decodeURIComponent('${encodeURIComponent(m.no)}'))" class="mb-2 bg-teal-100 text-teal-900 px-3 py-1.5 rounded-lg font-bold text-xs"><i class="fa-solid fa-file-pdf mr-1"></i> 1-Page PDF</button><div class="overflow-x-auto"><table class="w-full text-xs text-left border"><thead class="bg-slate-100"><tr><th class="p-1.5">Date</th><th class="p-1.5">Worker</th><th class="p-1.5">Design</th><th class="p-1.5 text-right">Qty</th><th class="p-1.5 text-right">Bonus</th></tr></thead><tbody>${m.entries.map(e => `<tr class="border-b"><td class="p-1.5">${e.date} (${e.shift[0]})</td><td class="p-1.5 font-semibold">${e.workerLabel}</td><td class="p-1.5">${e.design}</td><td class="p-1.5 text-right font-bold">${e.qty.toLocaleString('en-IN')}</td><td class="p-1.5 text-right font-bold text-emerald-700">₹${e.bonus.toFixed(0)}</td></tr>`).join('') || '<tr><td colspan="5" class="p-2 text-center text-slate-400">No entries</td></tr>'}</tbody></table></div></div></div>`).join('');
+                html = `<h3 class="font-black text-base text-teal-800 mb-3">Machine Report (${getMonthName(selM)})</h3>` + list.map((m, i) => `<div class="border rounded-xl mb-2.5"><div class="bg-teal-50/70 p-3 flex justify-between items-center cursor-pointer" onclick="document.getElementById('mrep_${i}').classList.toggle('hidden')"><div><span class="bg-teal-600 text-white px-2 py-0.5 rounded font-black text-xs mr-1.5">${m.no}</span><span class="text-xs">Shifts:<b>${m.entries.length}</b> | Stitches:<b>${m.totalStitches.toLocaleString('en-IN')}</b> | Bonus/Ex:<b class="text-emerald-700">₹${m.totalBonus.toFixed(0)}</b></span></div><i class="fa-solid fa-chevron-down text-teal-700"></i></div><div id="mrep_${i}" class="hidden p-3 border-t"><button onclick="downloadMachinePDF(decodeURIComponent('${encodeURIComponent(m.no)}'))" class="mb-2 bg-teal-100 text-teal-900 px-3 py-1.5 rounded-lg font-bold text-xs"><i class="fa-solid fa-file-pdf mr-1"></i> 1-Page PDF</button><div class="overflow-x-auto"><table class="w-full text-xs text-left border"><thead class="bg-slate-100"><tr><th class="p-1.5">Date</th><th class="p-1.5">Worker</th><th class="p-1.5">Design</th><th class="p-1.5 text-right">Qty</th><th class="p-1.5 text-right">Bonus</th></tr></thead><tbody>${m.entries.map(e => `<tr class="border-b"><td class="p-1.5">${e.date} (${e.shift[0]})</td><td class="p-1.5 font-semibold">${e.workerLabel}</td><td class="p-1.5">${e.design}</td><td class="p-1.5 text-right font-bold">${e.qty.toLocaleString('en-IN')}</td><td class="p-1.5 text-right font-bold text-emerald-700">₹${e.bonus.toFixed(0)}</td></tr>`).join('') || '<tr><td colspan="5" class="p-2 text-center text-slate-400">No entries</td></tr>'}</tbody></table></div></div></div>`).join('');
             } else {
                 let dMap = {};
                 attendance.filter(a => a && a.date && a.date.startsWith(selM)).forEach(a => {
@@ -3454,7 +3603,7 @@
             generateOnePagePDF(document.getElementById('muster-pdf-container'), `MahiAndDevanshCo_MusterRoll_${selM}.pdf`, 'landscape');
         }
 
-        // ====== MASTER CRUD (ALL PROTECTED BY LIVE-ONLY GUARD) ======
+        // ====== MASTER CRUD (WITH MACHINE FRAME BONUS LAYERS & FIX PAGAR + BONUS MODE) ======
         function toggleMachineRateMode() {
             let mode = document.getElementById('m_rateMode').value;
             document.getElementById('m_single_rate_box').classList.toggle('hidden', mode === 'slabs');
@@ -3580,11 +3729,33 @@
             e.preventDefault(); if (!requireLive()) return;
             let id = document.getElementById('m_edit_id').value, g = k => parseFloat(document.getElementById(k)?.value) || 0, unitType = document.getElementById('m_unitType')?.value || 'stitch', rm = document.getElementById('m_rateMode').value, slabs = rm === 'slabs' ? readRateSlabsFromForm() : [];
             if (rm === 'slabs' && !slabs.length) { alert("Add at least 1 slab!"); return; }
-            let p = { id: id || "MR_" + Date.now(), name: document.getElementById('m_name').value.trim(), unitType, fixSal: g('m_fixSal'), lowAlert: g('m_lowAlert'), rateMode: rm, min: rm === 'slabs' ? slabs[0].from : g('m_min'), rate: rm === 'slabs' ? slabs[0].rate : g('m_rate'), rateSlabs: slabs, mLim1: g('m_lim1'), mBon1: g('m_bon1'), mLim2: g('m_lim2'), mBon2: g('m_bon2'), mLim3: g('m_lim3'), mBon3: g('m_bon3') };
+            let p = {
+                id: id || "MR_" + Date.now(), name: document.getElementById('m_name').value.trim(), unitType,
+                fixSal: g('m_fixSal'), lowAlert: g('m_lowAlert'), rateMode: rm,
+                min: rm === 'slabs' ? slabs[0].from : g('m_min'), rate: rm === 'slabs' ? slabs[0].rate : g('m_rate'), rateSlabs: slabs,
+                mLim1: g('m_lim1'), mBon1: g('m_bon1'), mLim2: g('m_lim2'), mBon2: g('m_bon2'), mLim3: g('m_lim3'), mBon3: g('m_bon3'),
+                mFLim1: g('m_flim1'), mFBon1: g('m_fbon1'), mFLim2: g('m_flim2'), mFBon2: g('m_fbon2'), mFLim3: g('m_flim3'), mFBon3: g('m_fbon3')
+            };
             machineRules = id ? machineRules.map(m => m.id === id ? p : m) : [...machineRules, p];
             saveAllLocal(); cancelEditMachineRule(); refreshDropdowns(); renderMasterLists(); syncAllToFirebase(); showToast("Rule Saved!");
         }
-        function editMachineRule(id) { if (!requireLive() || !checkAdmin()) return; let m = machineRules.find(x => x.id === id); if (!m) return; document.getElementById('m_edit_id').value = m.id; document.getElementById('m_name').value = m.name; document.getElementById('m_unitType').value = m.unitType || 'stitch'; onMachineUnitTypeChange(); document.getElementById('m_fixSal').value = m.fixSal || ''; document.getElementById('m_lowAlert').value = m.lowAlert || ''; document.getElementById('m_min').value = m.min ?? ''; document.getElementById('m_rate').value = m.rate ?? ''; const lm = { m_lim1: 'mLim1', m_bon1: 'mBon1', m_lim2: 'mLim2', m_bon2: 'mBon2', m_lim3: 'mLim3', m_bon3: 'mBon3' }; Object.keys(lm).forEach(k => document.getElementById(k).value = m[lm[k]] || ''); let mode = (m.rateMode === 'slabs' && m.rateSlabs?.length) ? 'slabs' : 'single'; document.getElementById('m_rateMode').value = mode; document.getElementById('m_rate_slabs_container').innerHTML = ''; if (mode === 'slabs') m.rateSlabs.forEach(s => addRateSlabRow(s.from, s.to === null ? '' : s.to, s.rate)); toggleMachineRateMode(); document.getElementById('m_btn_cancel').classList.remove('hidden'); }
+        function editMachineRule(id) {
+            if (!requireLive() || !checkAdmin()) return;
+            let m = machineRules.find(x => x.id === id); if (!m) return;
+            document.getElementById('m_edit_id').value = m.id; document.getElementById('m_name').value = m.name;
+            document.getElementById('m_unitType').value = m.unitType || 'stitch'; onMachineUnitTypeChange();
+            document.getElementById('m_fixSal').value = m.fixSal || ''; document.getElementById('m_lowAlert').value = m.lowAlert || '';
+            document.getElementById('m_min').value = m.min ?? ''; document.getElementById('m_rate').value = m.rate ?? '';
+            const lm = {
+                m_lim1: 'mLim1', m_bon1: 'mBon1', m_lim2: 'mLim2', m_bon2: 'mBon2', m_lim3: 'mLim3', m_bon3: 'mBon3',
+                m_flim1: 'mFLim1', m_fbon1: 'mFBon1', m_flim2: 'mFLim2', m_fbon2: 'mFBon2', m_flim3: 'mFLim3', m_fbon3: 'mFBon3'
+            };
+            Object.keys(lm).forEach(k => { let el = document.getElementById(k); if (el) el.value = m[lm[k]] || ''; });
+            let mode = (m.rateMode === 'slabs' && m.rateSlabs?.length) ? 'slabs' : 'single';
+            document.getElementById('m_rateMode').value = mode; document.getElementById('m_rate_slabs_container').innerHTML = '';
+            if (mode === 'slabs') m.rateSlabs.forEach(s => addRateSlabRow(s.from, s.to === null ? '' : s.to, s.rate));
+            toggleMachineRateMode(); document.getElementById('m_btn_cancel').classList.remove('hidden');
+        }
         function cancelEditMachineRule() { document.getElementById('m_edit_id').value = ''; document.getElementById('m_form').reset(); document.getElementById('m_unitType').value = 'stitch'; onMachineUnitTypeChange(); document.getElementById('m_rateMode').value = 'single'; document.getElementById('m_rate_slabs_container').innerHTML = ''; toggleMachineRateMode(); document.getElementById('m_btn_cancel').classList.add('hidden'); }
         function deleteRule(id) { if (!requireLive() || !checkAdmin() || !confirm("Delete?")) return; machineRules = machineRules.filter(r => r.id !== id); saveAllLocal(); refreshDropdowns(); renderMasterLists(); syncAllToFirebase(); }
 
@@ -3600,7 +3771,10 @@
         function deletePaymentMode(id) { if (!requireLive() || paymentModes.length <= 1 || !checkAdmin() || !confirm("Delete?")) return; paymentModes = paymentModes.filter(p => p.id !== id); saveAllLocal(); refreshDropdowns(); renderMasterLists(); syncAllToFirebase(); }
 
         function renderMasterLists() {
-            let pml = document.getElementById('paymentModeList'); if (pml) pml.innerHTML = paymentModes.map(pm => `<div class="p-2.5 border-b flex justify-between items-center text-xs"><div><b>${pm.name}</b><div class="text-slate-500">Base:${pm.dayMult}x | ${pm.bonusType} (${(pm.bonusMult ?? 1) * 100}%)${pm.isShared ? ' | 50-50' : ''}</div></div><div><button type="button" data-live-req="1" onclick="editPaymentMode('${pm.id}')" class="text-blue-600 mr-3"><i class="fa-solid fa-pen"></i></button><button type="button" data-live-req="1" onclick="deletePaymentMode('${pm.id}')" class="text-red-500"><i class="fa-solid fa-trash"></i></button></div></div>`).join('');
+            let pml = document.getElementById('paymentModeList'); if (pml) pml.innerHTML = paymentModes.map(pm => {
+                let bLbl = pm.bonusType === 'fixPagarPlusBonus' ? 'Fix Pagar/Mo + Bonus' : (pm.bonusType === 'fixPagar' ? 'Fix Pagar/Mo Only' : pm.bonusType);
+                return `<div class="p-2.5 border-b flex justify-between items-center text-xs"><div><b>${pm.name}</b><div class="text-slate-500">Base:${pm.dayMult}x | ${bLbl} (${(pm.bonusMult ?? 1) * 100}%)${pm.isShared ? ' | 50-50' : ''}</div></div><div><button type="button" data-live-req="1" onclick="editPaymentMode('${pm.id}')" class="text-blue-600 mr-3"><i class="fa-solid fa-pen"></i></button><button type="button" data-live-req="1" onclick="deletePaymentMode('${pm.id}')" class="text-red-500"><i class="fa-solid fa-trash"></i></button></div></div>`;
+            }).join('');
             let mcl = document.getElementById('machno_count_lbl'); if (mcl) mcl.innerText = machineNumbers.length;
             let mnl = document.getElementById('machineNumberList'); if (mnl) mnl.innerHTML = machineNumbers.map(m => `<div class="p-2.5 border-b flex justify-between items-center text-xs"><div><span class="bg-teal-100 text-teal-900 px-2 py-0.5 rounded font-black mr-1">${m.no}</span>${m.heads ? `<span class="bg-purple-100 text-purple-900 px-1.5 py-0.5 rounded font-bold mr-1">${m.heads}H</span>` : ''}${m.area ? `<span class="bg-indigo-100 text-indigo-900 px-1.5 py-0.5 rounded font-bold mr-1">${m.area}mm</span>` : ''}<span class="text-slate-500">${m.defaultType || ''}</span></div><div><button type="button" data-live-req="1" onclick="editMachineNumber('${m.id}')" class="text-blue-600 mr-3"><i class="fa-solid fa-pen"></i></button><button type="button" data-live-req="1" onclick="deleteMachineNumber('${m.id}')" class="text-red-500"><i class="fa-solid fa-trash"></i></button></div></div>`).join('');
             let catl = document.getElementById('categoryList'); if (catl) catl.innerHTML = workerTypes.map(t => `<div class="p-2.5 border-b flex justify-between items-center text-xs"><div><b>${t.name}</b> <span class="text-slate-500">(${t.prodMode || (t.hasProduction ? 'Machine' : 'Fixed')})</span></div><div><button type="button" data-live-req="1" onclick="editWorkerType('${t.id}')" class="text-blue-600 mr-3"><i class="fa-solid fa-pen"></i></button><button type="button" data-live-req="1" onclick="deleteWorkerType('${t.id}')" class="text-red-500"><i class="fa-solid fa-trash"></i></button></div></div>`).join('');
@@ -3614,7 +3788,13 @@
             let dl = document.getElementById('designList'); if (dl) dl.innerHTML = designs.map(d => `<div class="m-design-row p-2.5 border-b flex justify-between items-center text-xs" data-key="${(d.code || '').toLowerCase()}"><div><b class="text-emerald-900">${d.code}</b> <span class="text-slate-500">(${d.stitches} St, Fix ₹${d.fixBonus || 0})</span></div><div><button type="button" data-live-req="1" onclick="editDesign('${d.id}')" class="text-blue-600 mr-3"><i class="fa-solid fa-pen"></i></button><button type="button" data-live-req="1" onclick="deleteDesign('${d.id}')" class="text-red-500"><i class="fa-solid fa-trash"></i></button></div></div>`).join('');
             let mrl = document.getElementById('machineRuleList'); if (mrl) mrl.innerHTML = machineRules.map(m => {
                 let isAlt = m.unitType === 'alter', desc = (m.rateMode === 'slabs' && m.rateSlabs?.length) ? formatSlabsSummary(m.rateSlabs, isAlt ? '/Hr' : '/1k') : `Min:${m.min}, ₹${m.rate}${isAlt ? '/Hr' : '/1k'}`;
-                return `<div class="p-2.5 border-b flex justify-between items-center text-xs"><div><b>${isAlt ? '⏱️ ' : '🧵 '}${m.name}</b>${m.lowAlert > 0 ? ` <span class="text-rose-700 font-bold">(Low&lt;${m.lowAlert})</span>` : ''}<div class="text-slate-500">${desc}</div></div><div><button type="button" data-live-req="1" onclick="editMachineRule('${m.id}')" class="text-blue-600 mr-3"><i class="fa-solid fa-pen"></i></button><button type="button" data-live-req="1" onclick="deleteRule('${m.id}')" class="text-red-500"><i class="fa-solid fa-trash"></i></button></div></div>`;
+                let fParts = [];
+                if (m.mFLim1 > 0) fParts.push(`${m.mFLim1}f→₹${m.mFBon1 || 0}`);
+                if (m.mFLim2 > 0) fParts.push(`${m.mFLim2}f→₹${m.mFBon2 || 0}`);
+                if (m.mFLim3 > 0) fParts.push(`${m.mFLim3}f→₹${m.mFBon3 || 0}`);
+                let fixTag = m.fixSal > 0 ? ` <span class="bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-bold text-[10px]">Fix ₹${m.fixSal}/mo</span>` : '';
+                let frTag = fParts.length ? `<div class="text-sky-800 font-semibold text-[10px]">🖼️ Frame Layers: ${fParts.join(' | ')}</div>` : '';
+                return `<div class="p-2.5 border-b flex justify-between items-center text-xs"><div><b>${isAlt ? '⏱️ ' : '🧵 '}${m.name}</b>${fixTag}${m.lowAlert > 0 ? ` <span class="text-rose-700 font-bold">(Low&lt;${m.lowAlert})</span>` : ''}<div class="text-slate-500">${desc}</div>${frTag}</div><div><button type="button" data-live-req="1" onclick="editMachineRule('${m.id}')" class="text-blue-600 mr-3"><i class="fa-solid fa-pen"></i></button><button type="button" data-live-req="1" onclick="deleteRule('${m.id}')" class="text-red-500"><i class="fa-solid fa-trash"></i></button></div></div>`;
             }).join('');
         }
 
@@ -3635,6 +3815,7 @@
             document.getElementById('w_code').value = getNextWorkerCode();
             autoSelectMachineType('h_machine_no', 'h_machine', 'h_run_heads');
             applyAppLanguage();
+            updateBonusToggleUI();
             openView('v_home');
         }
 
