@@ -118,7 +118,7 @@
             </div>
             <div id="home_alerts_strip" class="hidden space-y-2"></div>
 
-            <!-- BONUS OFF WARNING STRIP (SHOWN WHEN ALL M/C BONUS IS TURNED OFF) -->
+            <!-- BONUS OFF WARNING STRIP -->
             <div id="bonus_off_banner" class="hidden bg-rose-600 text-white p-3 rounded-2xl shadow flex flex-wrap justify-between items-center gap-2 text-xs font-black">
                 <div>🔴 <span data-i18n="bonus_off_warn">ALL MACHINE BONUS IS OFF — Only Base Pagar & Machine Fix Pagar are active.</span></div>
                 <button type="button" data-live-req="1" onclick="toggleAllMachineBonus()" class="bg-white text-rose-700 px-3 py-1.5 rounded-xl font-black shadow">🟢 Turn Bonus ON</button>
@@ -131,10 +131,7 @@
                         <div class="text-base md:text-xl font-black" id="dash_month_label"></div>
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5">
-                        <!-- MASTER ALL-MACHINE BONUS ON/OFF SWITCH BUTTON -->
-                        <button type="button" id="home_bonus_toggle_btn" data-live-req="1" onclick="toggleAllMachineBonus()" class="bonus-toggle-btn bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-xl text-xs font-black shadow border border-white/25">
-                            🎁 M/C Bonus: 🟢 ON
-                        </button>
+                        <button type="button" id="home_bonus_toggle_btn" data-live-req="1" onclick="toggleAllMachineBonus()" class="bonus-toggle-btn bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-xl text-xs font-black shadow border border-white/25">🎁 M/C Bonus: 🟢 ON</button>
                         <div class="flex items-center gap-1">
                             <button type="button" onclick="shiftWorkDate(-1)" class="bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-lg text-xs font-bold"><i class="fa-solid fa-chevron-left"></i></button>
                             <input type="date" id="home_date" onchange="syncWorkDate(this.value)" class="bg-white/15 border border-white/25 text-white px-2 py-1 rounded-lg text-xs font-bold outline-none">
@@ -171,13 +168,13 @@
                 <button type="button" onclick="openView('v_haziri','h_single_grid')" class="bg-white hover:bg-teal-50 p-3.5 md:p-4 rounded-2xl shadow-sm border-2 border-teal-200 text-left relative active:scale-[0.98] transition">
                     <span id="card_mc_badge" class="absolute top-2.5 right-2.5 bg-teal-100 text-teal-800 text-[10px] font-black px-2 py-0.5 rounded-full">0/0</span>
                     <div class="w-11 h-11 md:w-12 md:h-12 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center text-xl md:text-2xl mb-2"><i class="fa-solid fa-microchip"></i></div>
-                    <div class="font-black text-xs md:text-sm text-slate-900" data-i18n="tile_haziri">Attendance & M/C Grid</div>
-                    <div class="text-[10px] md:text-[11px] text-slate-500 mt-0.5" data-i18n="tile_haziri_sub">Day/Night Grid & Single</div>
+                    <div class="font-black text-xs md:text-sm text-slate-900" data-i18n="tile_haziri">Live Machine Grid</div>
+                    <div class="text-[10px] md:text-[11px] text-slate-500 mt-0.5" data-i18n="tile_haziri_sub">Tap Box = Direct Popup</div>
                 </button>
                 <button type="button" onclick="openView('v_haziri','h_wmonth')" class="bg-white hover:bg-emerald-50 p-3.5 md:p-4 rounded-2xl shadow-sm border-2 border-emerald-200 text-left active:scale-[0.98] transition">
                     <div class="w-11 h-11 md:w-12 md:h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl md:text-2xl mb-2"><i class="fa-solid fa-calendar-week"></i></div>
                     <div class="font-black text-xs md:text-sm text-slate-900" data-i18n="tile_wmonth">1 Worker Month Bulk</div>
-                    <div class="text-[10px] md:text-[11px] text-slate-500 mt-0.5" data-i18n="tile_wmonth_sub">Main + Ex-1/2 & 50-50</div>
+                    <div class="text-[10px] md:text-[11px] text-slate-500 mt-0.5" data-i18n="tile_wmonth_sub">Inline Edit + Ex-1/2 & 50-50</div>
                 </button>
                 <button type="button" onclick="openView('v_pagar','p_balance')" class="bg-white hover:bg-indigo-50 p-3.5 md:p-4 rounded-2xl shadow-sm border-2 border-indigo-200 text-left active:scale-[0.98] transition">
                     <div class="w-11 h-11 md:w-12 md:h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-xl md:text-2xl mb-2"><i class="fa-solid fa-wallet"></i></div>
@@ -218,7 +215,7 @@
             </div>
         </section>
 
-        <!-- VIEW 2: HAZIRI (SPLIT DAY/NIGHT MACHINE GRID + BAND/CHALU + SINGLE WITH EX-1/EX-2 | 1 WORKER MONTH BULK) -->
+        <!-- VIEW 2: HAZIRI (CLEAN LIVE MACHINE BOX GRID -> POPUP | 1 WORKER MONTH BULK INLINE EDIT) -->
         <section id="v_haziri" class="view-sec space-y-4">
             <div class="flex flex-wrap justify-between items-center gap-2 bg-white p-3 rounded-2xl shadow-sm border border-slate-200">
                 <div class="flex items-center gap-2">
@@ -226,15 +223,15 @@
                     <h2 class="font-black text-sm md:text-lg text-teal-950" data-i18n="haziri_hdr">Attendance Entry</h2>
                 </div>
                 <div class="flex gap-1.5">
-                    <button type="button" id="stab_h_single_grid" onclick="openSubTab('v_haziri','h_single_grid')" class="sub-tab-btn bg-teal-600 text-white px-3 py-2 rounded-xl text-xs font-bold"><i class="fa-solid fa-microchip mr-1"></i> <span data-i18n="tab_grid_single">M/C Grid & Single</span></button>
+                    <button type="button" id="stab_h_single_grid" onclick="openSubTab('v_haziri','h_single_grid')" class="sub-tab-btn bg-teal-600 text-white px-3 py-2 rounded-xl text-xs font-bold"><i class="fa-solid fa-microchip mr-1"></i> <span data-i18n="tab_grid_single">Live M/C Grid</span></button>
                     <button type="button" id="stab_h_wmonth" onclick="openSubTab('v_haziri','h_wmonth')" class="sub-tab-btn bg-slate-100 text-slate-700 px-3 py-2 rounded-xl text-xs font-bold"><i class="fa-solid fa-calendar-week mr-1"></i> <span data-i18n="tab_wmonth">1 Worker Month</span></button>
                 </div>
             </div>
 
-            <!-- SUB 1: SPLIT DAY/NIGHT MACHINE GRID + 1-TAP + SINGLE ENTRY (MAIN + EX-1 + EX-2) -->
+            <!-- SUB 1: CLEAN SPLIT DAY/NIGHT MACHINE GRID (NO BOTTOM SINGLE FORM — DIRECT BOX POPUP!) -->
             <div id="h_single_grid" class="sub-panel active space-y-4">
                 <div class="bg-white p-3.5 md:p-4 rounded-2xl shadow-sm border border-teal-200 space-y-3">
-                    <div class="flex flex-wrap justify-between items-center gap-2 pb-2 border-b border-slate-100">
+                    <div class="flex flex-wrap justify-between items-center gap-2 pb-2.5 border-b border-slate-100">
                         <div>
                             <div class="font-black text-sm md:text-base text-teal-900"><i class="fa-solid fa-microchip mr-1"></i> <span data-i18n="mc_grid_title">Live Machine Grid (☀️ Day | 🌙 Night)</span></div>
                             <div id="grid_status_counts" class="text-[11px] font-bold text-slate-600">☀️ 0 • 🌙 0 • 🔧 0</div>
@@ -249,151 +246,35 @@
                                 <option value="Day" data-i18n="day_shift">☀️ Day</option>
                                 <option value="Night" data-i18n="night_shift">🌙 Night</option>
                             </select>
+                            <button type="button" onclick="openManualQuickPopup()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg font-black shadow-sm"><i class="fa-solid fa-plus mr-1"></i> <span data-i18n="quick_entry_btn">Other Entry</span></button>
                         </div>
+                    </div>
+                    <div class="text-[11px] font-semibold text-slate-500 bg-teal-50/50 border border-teal-100 px-3 py-1.5 rounded-xl">
+                        💡 Kisi bhi machine ke <b>☀️ Day</b> ya <b>🌙 Night</b> box par tap karein — seedha <b>New Entry / Update Popup</b> khulega. 1 shift mein 1 normal worker (ya <b>🤝 50-50</b> mein 2 partner) allowed hain.
                     </div>
                     <div id="owner_machine_grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5"></div>
                     <div id="owner_fixed_rollcall"></div>
                 </div>
-
-                <!-- SINGLE ENTRY FORM (MAIN + EXTRA 1 + EXTRA 2) -->
-                <form id="att_form" onsubmit="saveAttendance(event)" class="bg-white p-4 md:p-5 rounded-2xl shadow-sm border-2 border-indigo-200 space-y-4">
-                    <input type="hidden" id="h_edit_id">
-                    <div class="flex flex-wrap justify-between items-center gap-2 pb-2 border-b">
-                        <h3 class="font-black text-sm md:text-base text-indigo-950"><i class="fa-solid fa-pen-to-square text-indigo-600 mr-1"></i> <span id="single_form_hdr" data-i18n="single_entry_hdr">Single Attendance & Production Entry</span></h3>
-                        <button type="button" onclick="repeatLastDesignSingle()" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-800 px-2.5 py-1.5 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-clock-rotate-left mr-1"></i> <span data-i18n="repeat_design">Repeat Last Design</span></button>
-                    </div>
-                    <div id="h_dup_warn" class="hidden bg-red-50 border-2 border-red-400 text-red-700 p-2.5 rounded-xl text-xs font-bold"></div>
-
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
-                        <div><label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lbl_date">Date *</label><input type="date" id="h_date" required onchange="onSingleDateOrWorkerChange(false)" class="w-full border p-2.5 rounded-xl bg-slate-50 font-bold text-sm"></div>
-                        <div><label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lbl_shift">Shift *</label><select id="h_shift" onchange="checkAttDupWarning()" class="w-full border border-indigo-200 p-2.5 rounded-xl bg-indigo-50/60 font-bold text-sm"><option value="Day" data-i18n="day_shift">☀️ Day</option><option value="Night" data-i18n="night_shift">🌙 Night</option></select></div>
-                        <div><label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lbl_status">Status *</label><select id="h_status" onchange="updateLiveBonusPreview()" class="w-full border border-indigo-300 p-2.5 rounded-xl bg-indigo-50 font-bold text-sm"><option value="Full" data-i18n="st_full">✅ Full Day</option><option value="Half" data-i18n="st_half">🌗 Half Day</option><option value="Absent" data-i18n="st_absent">❌ Absent</option></select></div>
-                        <div class="col-span-2 md:col-span-1">
-                            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lbl_worker">Worker *</label>
-                            <input type="text" id="search_w1" onkeyup="filterWorkerSelect(this.value, 'h_worker1')" placeholder="🔍 Search..." class="w-full border border-b-0 p-1.5 text-xs rounded-t-xl bg-indigo-50 outline-none">
-                            <select id="h_worker1" required onchange="onSingleDateOrWorkerChange(true)" class="w-full border p-2 rounded-b-xl bg-slate-50 text-sm font-bold"></select>
-                        </div>
-                    </div>
-                    <div id="w1_summary" class="text-xs font-bold text-indigo-800 bg-indigo-50/50 p-2.5 rounded-xl border border-indigo-100"></div>
-
-                    <!-- MAIN MACHINE -->
-                    <div class="machine-only-field bg-teal-50/40 p-3.5 rounded-2xl border border-teal-200 space-y-3">
-                        <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
-                            <div><label class="block text-xs font-bold text-teal-900 mb-1" data-i18n="lbl_mc_no">Machine No. *</label><select id="h_machine_no" onchange="autoSelectMachineType('h_machine_no', 'h_machine', 'h_run_heads'); updateLiveBonusPreview();" class="w-full border border-teal-300 p-2.5 rounded-xl bg-white font-bold text-sm"></select></div>
-                            <div>
-                                <label class="block text-xs font-bold text-purple-900 mb-1" data-i18n="lbl_heads">Heads</label>
-                                <div class="flex gap-1"><input type="number" step="any" id="h_run_heads" placeholder="Auto" class="w-full border border-purple-300 p-2.5 rounded-xl bg-white font-black text-sm"><button type="button" onclick="toggleHalfHeads('h_machine_no','h_run_heads')" class="bg-purple-200 text-purple-950 px-2.5 rounded-xl text-xs font-black shrink-0">½</button></div>
-                            </div>
-                            <div><label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lbl_rule">Machine Rule *</label><select id="h_machine" onchange="updateLiveBonusPreview()" class="w-full border p-2.5 rounded-xl bg-white text-sm font-semibold"></select></div>
-                            <div><label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lbl_paymode">Payment Mode *</label><select id="h_mode" onchange="toggleWorker2(); updateLiveBonusPreview();" class="w-full border p-2.5 rounded-xl bg-white text-sm font-semibold"></select></div>
-                        </div>
-                        <div id="worker2_div" class="hidden bg-indigo-50 p-3 rounded-xl border border-indigo-200">
-                            <label class="block text-xs font-bold text-indigo-800 mb-1" data-i18n="lbl_partner">2nd Partner Worker (50-50) *</label>
-                            <div class="flex flex-col sm:flex-row gap-2"><input type="text" id="search_w2" onkeyup="filterWorkerSelect(this.value, 'h_worker2')" placeholder="🔍 Search..." class="sm:w-1/3 border border-indigo-300 p-2 text-xs rounded-lg bg-white outline-none"><select id="h_worker2" class="sm:w-2/3 border border-indigo-300 p-2 rounded-lg bg-white text-sm font-bold"></select></div>
-                        </div>
-                        <div class="pt-2 border-t border-teal-200 space-y-2">
-                            <div class="flex flex-wrap justify-between items-center gap-2">
-                                <span class="text-xs font-black text-indigo-900" data-i18n="lbl_designs">Designs, Stitches & Frames</span>
-                                <div class="flex gap-1.5">
-                                    <button type="button" onclick="openQuickDesignModal('single')" class="bg-emerald-600 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-plus mr-1"></i> <span data-i18n="new_design">New Design</span></button>
-                                    <button type="button" onclick="addAttDesignRow()" class="bg-indigo-600 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-plus"></i> Row</button>
-                                </div>
-                            </div>
-                            <div id="h_design_rows" class="space-y-2"></div>
-                            <div id="h_typo_warn" class="hidden bg-red-100 border border-red-400 text-red-800 p-2 rounded-lg text-xs font-bold"></div>
-                            <div class="flex flex-wrap justify-between items-center gap-2 pt-1">
-                                <div id="h_design_totals" class="text-xs font-bold text-indigo-800 flex flex-wrap gap-3"></div>
-                                <div class="flex items-center gap-2"><label class="text-xs font-bold text-emerald-800" data-i18n="lbl_custom">Custom Bonus (₹):</label><input type="number" id="h_custom" value="0" oninput="updateLiveBonusPreview()" class="w-24 border border-emerald-300 p-1.5 rounded-lg bg-white font-bold text-sm text-right"></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- EXTRA MACHINES 1 & 2 (SUPPORTS FIX PAGAR + BONUS MODE) -->
-                    <div class="machine-only-field grid grid-cols-1 lg:grid-cols-2 gap-3">
-                        <div class="bg-amber-50 p-3.5 rounded-2xl border-2 border-amber-200">
-                            <label class="flex items-center gap-2 cursor-pointer font-black text-amber-950 text-xs md:text-sm select-none">
-                                <input type="checkbox" id="h_has_extra" onchange="toggleExtraMachineBox(); updateLiveBonusPreview();" class="w-5 h-5 accent-amber-600 rounded">
-                                <span data-i18n="lbl_extra1_mc">➕ Extra Machine 1 (Optional)</span>
-                            </label>
-                            <div id="extra_machine_box" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3 pt-3 border-t border-amber-200 text-xs">
-                                <div><label class="block font-bold text-amber-900 mb-1">Ex-1 Mode</label><select id="h_extra_mode" onchange="toggleExtraWorker2(); updateLiveBonusPreview();" class="w-full border border-amber-300 p-2 rounded-lg bg-white font-semibold"></select></div>
-                                <div><label class="block font-bold text-amber-900 mb-1">Ex-1 M/C</label><select id="h_extra_machine_no" onchange="autoSelectMachineType('h_extra_machine_no', 'h_extra_machine', 'h_ex_run_heads'); updateLiveBonusPreview();" class="w-full border border-amber-300 p-2 rounded-lg bg-white font-bold"></select></div>
-                                <div><label class="block font-bold text-amber-900 mb-1">Ex-1 Rule</label><select id="h_extra_machine" onchange="updateLiveBonusPreview()" class="w-full border border-amber-300 p-2 rounded-lg bg-white font-semibold"></select></div>
-                                <div><label class="block font-bold text-amber-900 mb-1">Ex-1 Design</label><select id="h_extra_design" onchange="fillExtraDesignStitches(); updateLiveBonusPreview();" class="w-full border border-amber-300 p-2 rounded-lg bg-white"></select></div>
-                                <div><label class="block font-bold text-amber-900 mb-1">Ex-1 St/Hrs</label><input type="number" step="any" id="h_extra_qty" oninput="updateLiveBonusPreview()" class="w-full border border-amber-400 p-2 rounded-lg bg-white font-bold"></div>
-                                <div><label class="block font-bold text-amber-900 mb-1">Ex-1 Frame</label><input type="number" id="h_extra_frame" oninput="updateLiveBonusPreview()" class="w-full border border-amber-300 p-2 rounded-lg bg-white"></div>
-                                <input type="hidden" id="h_ex_run_heads">
-                                <div id="extra_worker2_div" class="hidden col-span-2 sm:col-span-3 bg-white p-2.5 rounded-xl border border-amber-300">
-                                    <label class="block font-bold text-amber-900 mb-1">🤝 Ex-1 2nd Worker (50-50) *</label>
-                                    <div class="flex flex-col sm:flex-row gap-2"><input type="text" id="search_ew2" onkeyup="filterWorkerSelect(this.value, 'h_extra_worker2')" placeholder="🔍 Search..." class="sm:w-1/3 border border-amber-300 p-1.5 rounded-lg bg-amber-50/40 outline-none"><select id="h_extra_worker2" class="sm:w-2/3 border border-amber-300 p-1.5 rounded-lg bg-white font-bold"></select></div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="bg-orange-50 p-3.5 rounded-2xl border-2 border-orange-200">
-                            <label class="flex items-center gap-2 cursor-pointer font-black text-orange-950 text-xs md:text-sm select-none">
-                                <input type="checkbox" id="h_has_extra2" onchange="toggleExtraMachine2Box(); updateLiveBonusPreview();" class="w-5 h-5 accent-orange-600 rounded">
-                                <span data-i18n="lbl_extra2_mc">➕ Extra Machine 2 (Optional)</span>
-                            </label>
-                            <div id="extra_machine2_box" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3 pt-3 border-t border-orange-200 text-xs">
-                                <div><label class="block font-bold text-orange-900 mb-1">Ex-2 Mode</label><select id="h_extra2_mode" onchange="toggleExtra2Worker2(); updateLiveBonusPreview();" class="w-full border border-orange-300 p-2 rounded-lg bg-white font-semibold"></select></div>
-                                <div><label class="block font-bold text-orange-900 mb-1">Ex-2 M/C</label><select id="h_extra2_machine_no" onchange="autoSelectMachineType('h_extra2_machine_no', 'h_extra2_machine', 'h_ex2_run_heads'); updateLiveBonusPreview();" class="w-full border border-orange-300 p-2 rounded-lg bg-white font-bold"></select></div>
-                                <div><label class="block font-bold text-orange-900 mb-1">Ex-2 Rule</label><select id="h_extra2_machine" onchange="updateLiveBonusPreview()" class="w-full border border-orange-300 p-2 rounded-lg bg-white font-semibold"></select></div>
-                                <div><label class="block font-bold text-orange-900 mb-1">Ex-2 Design</label><select id="h_extra2_design" onchange="fillExtra2DesignStitches(); updateLiveBonusPreview();" class="w-full border border-orange-300 p-2 rounded-lg bg-white"></select></div>
-                                <div><label class="block font-bold text-orange-900 mb-1">Ex-2 St/Hrs</label><input type="number" step="any" id="h_extra2_qty" oninput="updateLiveBonusPreview()" class="w-full border border-orange-400 p-2 rounded-lg bg-white font-bold"></div>
-                                <div><label class="block font-bold text-orange-900 mb-1">Ex-2 Frame</label><input type="number" id="h_extra2_frame" oninput="updateLiveBonusPreview()" class="w-full border border-orange-300 p-2 rounded-lg bg-white"></div>
-                                <input type="hidden" id="h_ex2_run_heads">
-                                <div id="extra2_worker2_div" class="hidden col-span-2 sm:col-span-3 bg-white p-2.5 rounded-xl border border-orange-300">
-                                    <label class="block font-bold text-orange-900 mb-1">🤝 Ex-2 2nd Worker (50-50) *</label>
-                                    <div class="flex flex-col sm:flex-row gap-2"><input type="text" id="search_e2w2" onkeyup="filterWorkerSelect(this.value, 'h_extra2_worker2')" placeholder="🔍 Search..." class="sm:w-1/3 border border-orange-300 p-1.5 rounded-lg bg-orange-50/40 outline-none"><select id="h_extra2_worker2" class="sm:w-2/3 border border-orange-300 p-1.5 rounded-lg bg-white font-bold"></select></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-center">
-                        <div class="md:col-span-2">
-                            <label class="block text-xs font-bold text-red-700 mb-1" data-i18n="lbl_note">Remarks / Leave Reason</label>
-                            <div class="flex flex-wrap gap-1.5 mb-1.5 text-[11px]">
-                                <button type="button" onclick="appendChip('h_note','Bimar')" class="bg-red-50 border border-red-200 text-red-700 px-2.5 py-0.5 rounded-full font-bold">Bimar</button>
-                                <button type="button" onclick="appendChip('h_note','Gaon')" class="bg-red-50 border border-red-200 text-red-700 px-2.5 py-0.5 rounded-full font-bold">Gaon</button>
-                                <button type="button" onclick="appendChip('h_note','Urgent')" class="bg-red-50 border border-red-200 text-red-700 px-2.5 py-0.5 rounded-full font-bold">Urgent</button>
-                                <button type="button" onclick="appendChip('h_note','Late')" class="bg-red-50 border border-red-200 text-red-700 px-2.5 py-0.5 rounded-full font-bold">Late</button>
-                                <button type="button" onclick="appendChip('h_note','M/C Issue')" class="bg-amber-50 border border-amber-200 text-amber-800 px-2.5 py-0.5 rounded-full font-bold">M/C Issue</button>
-                            </div>
-                            <input type="text" id="h_note" placeholder="Note..." class="w-full border border-red-200 p-2.5 rounded-xl bg-red-50/30 text-sm">
-                        </div>
-                        <div class="bg-emerald-50 border-2 border-emerald-300 p-3 rounded-2xl text-center">
-                            <div class="text-[10px] font-bold text-emerald-700 uppercase" data-i18n="est_bonus">Estimated Extra Pagar & Bonus</div>
-                            <div id="h_live_bonus_val" class="text-xl font-black text-emerald-800">₹0</div>
-                        </div>
-                    </div>
-                    <div class="flex gap-2">
-                        <button type="submit" id="h_btn_save" data-live-req="1" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-3.5 rounded-xl shadow-lg text-sm md:text-base"><i class="fa-solid fa-check-circle mr-1"></i> <span data-i18n="save_entry">Save Entry</span></button>
-                        <button type="button" id="h_btn_cancel" onclick="cancelEditAttendance()" class="hidden w-1/3 bg-slate-400 text-white font-bold py-3.5 rounded-xl" data-i18n="cancel">Cancel</button>
-                    </div>
-                </form>
-
-                <div id="w_history_section" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 hidden">
-                    <h3 class="font-bold text-sm md:text-base text-indigo-900 mb-2.5"><i class="fa-solid fa-list-check mr-1"></i> <span data-i18n="worker_month_list">Selected Worker's Month Entries</span></h3>
-                    <div class="overflow-x-auto border rounded-xl border-slate-200">
-                        <table class="w-full text-left text-xs md:text-sm border-collapse">
-                            <thead class="bg-slate-100"><tr><th class="p-2.5 border-b" data-i18n="col_date">Date</th><th class="p-2.5 border-b" data-i18n="col_status">Status</th><th class="p-2.5 border-b" data-i18n="col_details">Machine & Design</th><th class="p-2.5 border-b text-red-600" data-i18n="col_note">Note</th><th class="p-2.5 border-b text-right" data-i18n="col_bonus">Bonus</th><th class="p-2.5 border-b text-center">Edit</th></tr></thead>
-                            <tbody id="w_history_body" class="divide-y divide-slate-100"></tbody>
-                        </table>
-                    </div>
-                </div>
             </div>
 
-            <!-- SUB 2: 1 WORKER FULL MONTH BULK -->
+            <!-- SUB 2: 1 WORKER FULL MONTH BULK (1-TIME PIN INLINE EDIT + EVERY-TIME PIN DELETE) -->
             <div id="h_wmonth" class="sub-panel bg-white p-4 rounded-2xl shadow-sm border border-emerald-200 space-y-3">
                 <div class="flex flex-wrap justify-between items-center gap-2 pb-2 border-b">
                     <h3 class="font-black text-sm md:text-base text-emerald-900"><i class="fa-solid fa-calendar-week text-emerald-600 mr-1"></i> <span data-i18n="wmonth_hdr">1 Worker — Full Month Bulk Attendance</span></h3>
                     <div class="flex flex-wrap items-center gap-1.5">
                         <span id="wm_draft_badge" class="hidden bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-1 rounded-full text-[10px] font-black">💾 Draft Saved</span>
-                        <button type="button" onclick="openQuickDesignModal('wmonth')" class="bg-emerald-100 text-emerald-900 border border-emerald-300 px-2.5 py-1 rounded-full text-xs font-bold">+ <span data-i18n="new_design">New Design</span></button>
-                        <span id="wm_att_count_badge" class="bg-emerald-600 text-white px-3 py-1 rounded-full text-xs font-bold">0 Days</span>
+                        <button type="button" id="wm_edit_mode_btn" data-live-req="1" onclick="toggleWmEditMode()" class="bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-400 px-3 py-1.5 rounded-full text-xs font-black shadow-sm">🔒 Unlock Edit Mode</button>
+                        <button type="button" onclick="openQuickDesignModal('wmonth')" class="bg-emerald-100 text-emerald-900 border border-emerald-300 px-2.5 py-1.5 rounded-full text-xs font-bold">+ <span data-i18n="new_design">New Design</span></button>
+                        <span id="wm_att_count_badge" class="bg-emerald-600 text-white px-3 py-1.5 rounded-full text-xs font-bold">0 Days</span>
                     </div>
                 </div>
+
+                <!-- INLINE EDIT MODE ACTIVE BANNER -->
+                <div id="wm_edit_banner" class="hidden bg-indigo-50 border-2 border-indigo-400 text-indigo-950 px-3 py-2 rounded-xl flex flex-wrap justify-between items-center gap-2 text-xs font-bold">
+                    <div>🔓 <b>Inline Edit Mode ON:</b> Ab aap jitni bhi purani saved rows chahein yahi table mein badal sakte hain (Edit ki gayi rows <span class="bg-blue-200 text-blue-900 px-1.5 rounded">Blue</span> dikhengi). Neeche <b>Save &amp; Update All</b> dabayein. <span class="text-red-700">(Delete par har baar PIN mangega.)</span></div>
+                    <button type="button" onclick="lockWmEditMode()" class="bg-indigo-700 text-white px-3 py-1 rounded-lg text-[11px] font-black">🔒 Lock Edit Mode</button>
+                </div>
+
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-2.5 items-end">
                     <div class="md:col-span-2">
                         <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lbl_worker">Worker *</label>
@@ -401,7 +282,7 @@
                         <select id="wm_worker" onchange="onWmWorkerChange()" class="w-full border border-emerald-300 p-2 rounded-b-xl bg-white text-sm font-bold"></select>
                     </div>
                     <div><label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lbl_month">Month *</label><input type="month" id="wm_month" onchange="onWmMonthChange()" class="w-full border border-indigo-200 p-2 rounded-xl bg-indigo-50 font-bold text-sm"></div>
-                    <div><label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lbl_shift">Shift *</label><select id="wm_shift" onchange="renderWorkerMonthBulkTable()" class="w-full border border-indigo-200 p-2 rounded-xl bg-indigo-50 font-bold text-sm"><option value="Day" data-i18n="day_shift">☀️ Day</option><option value="Night" data-i18n="night_shift">🌙 Night</option></select></div>
+                    <div><label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lbl_shift">Shift *</label><select id="wm_shift" onchange="lockWmEditMode(false); renderWorkerMonthBulkTable();" class="w-full border border-indigo-200 p-2 rounded-xl bg-indigo-50 font-bold text-sm"><option value="Day" data-i18n="day_shift">☀️ Day</option><option value="Night" data-i18n="night_shift">🌙 Night</option></select></div>
                 </div>
                 <div id="wm_mach_setup_bar" class="p-3 rounded-2xl bg-teal-50/70 border-2 border-teal-200 space-y-2.5 text-xs">
                     <div class="bg-white p-2.5 rounded-xl border border-teal-200 space-y-2">
@@ -451,7 +332,7 @@
                 <div class="overflow-x-auto border rounded-xl border-slate-200">
                     <table class="w-full text-left text-xs border-collapse" id="wm_att_table"><thead class="bg-emerald-50 text-emerald-950" id="wm_att_head"></thead><tbody id="wm_att_body" class="divide-y divide-slate-100"></tbody></table>
                 </div>
-                <button type="button" data-live-req="1" onclick="saveWorkerMonthBulkAttendance()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3.5 rounded-xl shadow-lg text-sm md:text-base"><i class="fa-solid fa-floppy-disk mr-1"></i> <span data-i18n="save_month_bulk">Save Full Month Attendance</span></button>
+                <button type="button" id="wm_save_btn" data-live-req="1" onclick="saveWorkerMonthBulkAttendance()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3.5 rounded-xl shadow-lg text-sm md:text-base"><i class="fa-solid fa-floppy-disk mr-1"></i> <span data-i18n="save_month_bulk">Save &amp; Update Full Month Attendance</span></button>
             </div>
         </section>
         <!-- VIEW 3: PAGAR, UPAD (CASH/UPI) & OFFICE ROKDA (CASH BOOK) -->
@@ -809,7 +690,6 @@
                             <div class="flex justify-between items-center mb-2 pb-1 border-b"><h4 class="font-bold text-indigo-900 text-xs" id="m_slab_title">Rate Slabs</h4><button type="button" onclick="addRateSlabRow()" class="bg-indigo-600 text-white px-2.5 py-1 rounded text-xs font-bold">+ Layer</button></div>
                             <div id="m_rate_slabs_container" class="space-y-2"></div>
                         </div>
-                        <!-- BOTH STITCH/HOUR TARGET LAYERS AND FRAME-WISE BONUS LAYERS -->
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                             <div class="border p-3 rounded-xl bg-amber-50/60 space-y-2">
                                 <h4 class="font-bold text-amber-900">🧵 Stitch / Hour Target Bonus Layers</h4>
@@ -863,7 +743,7 @@
                 </div>
             </div>
 
-            <!-- MASTER TAB 4: PAYMENT MODES (+ FIX PAGAR + BONUS) & BACKUP -->
+            <!-- MASTER TAB 4: PAYMENT MODES & BACKUP -->
             <div id="m_settings" class="master-panel space-y-4">
                 <div class="bg-white p-4 md:p-5 rounded-2xl shadow-sm border border-purple-200">
                     <h3 class="font-black text-base mb-3 text-purple-800 border-b pb-2">Payment Modes (Fix 28/30/31, Extra Fix Pagar + Bonus, 50-50)</h3>
@@ -892,7 +772,6 @@
                     <div class="border rounded-xl bg-slate-50 text-sm divide-y" id="paymentModeList"></div>
                 </div>
 
-                <!-- GLOBAL BONUS SWITCH + FIREBASE, PIN, WA & BACKUP -->
                 <div class="bg-white p-4 md:p-5 rounded-2xl shadow-sm border border-slate-300 space-y-4 text-xs md:text-sm">
                     <div class="bg-indigo-50 border-2 border-indigo-200 p-3.5 rounded-xl flex flex-wrap justify-between items-center gap-2">
                         <div>
@@ -925,8 +804,152 @@
         </section>
     </main>
 
-    <!-- QUICK ADD DESIGN MODAL -->
-    <div id="quickDesignModal" class="modal fixed inset-0 bg-black bg-opacity-65 z-[135] items-center justify-center p-3">
+    <!-- ========================================================================= -->
+    <!-- MACHINE BOX DIRECT ENTRY / UPDATE POPUP MODAL (REPLACES BOTTOM SINGLE FORM) -->
+    <!-- ========================================================================= -->
+    <div id="attPopupModal" class="modal fixed inset-0 bg-black bg-opacity-70 z-[130] items-center justify-center p-2 md:p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-4xl overflow-hidden flex flex-col max-h-[94vh] border-2 border-teal-400">
+            <div class="bg-gradient-to-r from-teal-900 to-indigo-950 text-white px-4 py-3 flex justify-between items-center gap-2 shrink-0">
+                <div class="min-w-0">
+                    <h3 class="font-black text-sm md:text-lg truncate" id="att_popup_title">🏭 Machine Entry</h3>
+                    <p class="text-[11px] text-teal-200 truncate" id="att_popup_sub"></p>
+                </div>
+                <button type="button" onclick="closeAttPopup()" class="bg-white/15 hover:bg-red-500 text-white rounded-xl w-9 h-9 flex items-center justify-center font-black text-xl shrink-0">&times;</button>
+            </div>
+
+            <div class="p-3 md:p-4 overflow-y-auto flex-1 space-y-3 bg-slate-50">
+                <!-- EXISTING ENTRIES FOR THIS MACHINE + SHIFT (WITH 1-TAP MOVE SHIFT, EDIT IN POPUP & DELETE) -->
+                <div id="att_popup_existing" class="hidden space-y-2"></div>
+
+                <!-- DIRECT POPUP ENTRY / UPDATE FORM -->
+                <div id="att_popup_form_wrap">
+                    <form id="att_form" onsubmit="saveAttendance(event, false)" class="bg-white p-3.5 md:p-4 rounded-2xl shadow-sm border-2 border-indigo-200 space-y-3.5">
+                        <input type="hidden" id="h_edit_id">
+                        <div class="flex flex-wrap justify-between items-center gap-2 pb-2 border-b">
+                            <div class="font-black text-xs md:text-sm text-indigo-950"><i class="fa-solid fa-pen-to-square text-indigo-600 mr-1"></i> <span id="single_form_hdr">New Entry</span></div>
+                            <div class="flex gap-1.5">
+                                <button type="button" onclick="repeatLastDesignSingle()" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-800 px-2.5 py-1 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-clock-rotate-left mr-1"></i> <span data-i18n="repeat_design">Repeat Last Design</span></button>
+                            </div>
+                        </div>
+                        <div id="h_dup_warn" class="hidden bg-red-50 border-2 border-red-400 text-red-700 p-2.5 rounded-xl text-xs font-bold"></div>
+
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+                            <div><label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lbl_date">Date *</label><input type="date" id="h_date" required onchange="onSingleDateOrWorkerChange(false)" class="w-full border p-2 rounded-xl bg-slate-50 font-bold text-sm"></div>
+                            <div><label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lbl_shift">Shift *</label><select id="h_shift" onchange="checkAttDupWarning()" class="w-full border border-indigo-200 p-2 rounded-xl bg-indigo-50/60 font-bold text-sm"><option value="Day" data-i18n="day_shift">☀️ Day</option><option value="Night" data-i18n="night_shift">🌙 Night</option></select></div>
+                            <div><label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lbl_status">Status *</label><select id="h_status" onchange="updateLiveBonusPreview()" class="w-full border border-indigo-300 p-2 rounded-xl bg-indigo-50 font-bold text-sm"><option value="Full" data-i18n="st_full">✅ Full Day</option><option value="Half" data-i18n="st_half">🌗 Half Day</option><option value="Absent" data-i18n="st_absent">❌ Absent</option></select></div>
+                            <div class="col-span-2 md:col-span-1">
+                                <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lbl_worker">Worker *</label>
+                                <input type="text" id="search_w1" onkeyup="filterWorkerSelect(this.value, 'h_worker1')" placeholder="🔍 Search..." class="w-full border border-b-0 p-1 text-xs rounded-t-xl bg-indigo-50 outline-none">
+                                <select id="h_worker1" required onchange="onSingleDateOrWorkerChange(true)" class="w-full border p-1.5 rounded-b-xl bg-slate-50 text-xs md:text-sm font-bold"></select>
+                            </div>
+                        </div>
+                        <div id="w1_summary" class="text-[11px] font-bold text-indigo-800 bg-indigo-50/50 p-2 rounded-xl border border-indigo-100"></div>
+
+                        <!-- MAIN MACHINE -->
+                        <div class="machine-only-field bg-teal-50/50 p-3 rounded-2xl border border-teal-200 space-y-2.5">
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+                                <div><label class="block text-xs font-bold text-teal-900 mb-1" data-i18n="lbl_mc_no">Machine No. *</label><select id="h_machine_no" onchange="autoSelectMachineType('h_machine_no', 'h_machine', 'h_run_heads'); updateLiveBonusPreview();" class="w-full border border-teal-300 p-2 rounded-xl bg-white font-bold text-sm"></select></div>
+                                <div>
+                                    <label class="block text-xs font-bold text-purple-900 mb-1" data-i18n="lbl_heads">Heads</label>
+                                    <div class="flex gap-1"><input type="number" step="any" id="h_run_heads" placeholder="Auto" class="w-full border border-purple-300 p-2 rounded-xl bg-white font-black text-sm"><button type="button" onclick="toggleHalfHeads('h_machine_no','h_run_heads')" class="bg-purple-200 text-purple-950 px-2.5 rounded-xl text-xs font-black shrink-0">½</button></div>
+                                </div>
+                                <div><label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lbl_rule">Machine Rule *</label><select id="h_machine" onchange="updateLiveBonusPreview()" class="w-full border p-2 rounded-xl bg-white text-xs md:text-sm font-semibold"></select></div>
+                                <div><label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lbl_paymode">Payment Mode *</label><select id="h_mode" onchange="toggleWorker2(); updateLiveBonusPreview();" class="w-full border p-2 rounded-xl bg-white text-xs md:text-sm font-semibold"></select></div>
+                            </div>
+                            <div id="worker2_div" class="hidden bg-indigo-50 p-2.5 rounded-xl border border-indigo-200">
+                                <label class="block text-xs font-bold text-indigo-800 mb-1" data-i18n="lbl_partner">2nd Partner Worker (50-50) *</label>
+                                <div class="flex flex-col sm:flex-row gap-2"><input type="text" id="search_w2" onkeyup="filterWorkerSelect(this.value, 'h_worker2')" placeholder="🔍 Search..." class="sm:w-1/3 border border-indigo-300 p-1.5 text-xs rounded-lg bg-white outline-none"><select id="h_worker2" class="sm:w-2/3 border border-indigo-300 p-1.5 rounded-lg bg-white text-sm font-bold"></select></div>
+                            </div>
+                            <div class="pt-2 border-t border-teal-200 space-y-2">
+                                <div class="flex flex-wrap justify-between items-center gap-2">
+                                    <span class="text-xs font-black text-indigo-900" data-i18n="lbl_designs">Designs, Stitches & Frames</span>
+                                    <div class="flex gap-1.5">
+                                        <button type="button" onclick="openQuickDesignModal('single')" class="bg-emerald-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-plus mr-1"></i> <span data-i18n="new_design">New Design</span></button>
+                                        <button type="button" onclick="addAttDesignRow()" class="bg-indigo-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-plus"></i> Row</button>
+                                    </div>
+                                </div>
+                                <div id="h_design_rows" class="space-y-2"></div>
+                                <div id="h_typo_warn" class="hidden bg-red-100 border border-red-400 text-red-800 p-2 rounded-lg text-xs font-bold"></div>
+                                <div class="flex flex-wrap justify-between items-center gap-2 pt-1">
+                                    <div id="h_design_totals" class="text-xs font-bold text-indigo-800 flex flex-wrap gap-3"></div>
+                                    <div class="flex items-center gap-2"><label class="text-xs font-bold text-emerald-800" data-i18n="lbl_custom">Custom Bonus (₹):</label><input type="number" id="h_custom" value="0" oninput="updateLiveBonusPreview()" class="w-24 border border-emerald-300 p-1.5 rounded-lg bg-white font-bold text-sm text-right"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- EXTRA MACHINES 1 & 2 INSIDE POPUP -->
+                        <div class="machine-only-field grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+                            <div class="bg-amber-50 p-3 rounded-2xl border-2 border-amber-200">
+                                <label class="flex items-center gap-2 cursor-pointer font-black text-amber-950 text-xs select-none">
+                                    <input type="checkbox" id="h_has_extra" onchange="toggleExtraMachineBox(); updateLiveBonusPreview();" class="w-4 h-4 accent-amber-600 rounded">
+                                    <span data-i18n="lbl_extra1_mc">➕ Extra Machine 1 (Optional)</span>
+                                </label>
+                                <div id="extra_machine_box" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2 mt-2.5 pt-2.5 border-t border-amber-200 text-xs">
+                                    <div><label class="block font-bold text-amber-900 mb-0.5">Ex-1 Mode</label><select id="h_extra_mode" onchange="toggleExtraWorker2(); updateLiveBonusPreview();" class="w-full border border-amber-300 p-1.5 rounded-lg bg-white font-semibold"></select></div>
+                                    <div><label class="block font-bold text-amber-900 mb-0.5">Ex-1 M/C</label><select id="h_extra_machine_no" onchange="autoSelectMachineType('h_extra_machine_no', 'h_extra_machine', 'h_ex_run_heads'); updateLiveBonusPreview();" class="w-full border border-amber-300 p-1.5 rounded-lg bg-white font-bold"></select></div>
+                                    <div><label class="block font-bold text-amber-900 mb-0.5">Ex-1 Rule</label><select id="h_extra_machine" onchange="updateLiveBonusPreview()" class="w-full border border-amber-300 p-1.5 rounded-lg bg-white font-semibold"></select></div>
+                                    <div><label class="block font-bold text-amber-900 mb-0.5">Ex-1 Design</label><select id="h_extra_design" onchange="fillExtraDesignStitches(); updateLiveBonusPreview();" class="w-full border border-amber-300 p-1.5 rounded-lg bg-white"></select></div>
+                                    <div><label class="block font-bold text-amber-900 mb-0.5">Ex-1 St/Hrs</label><input type="number" step="any" id="h_extra_qty" oninput="updateLiveBonusPreview()" class="w-full border border-amber-400 p-1.5 rounded-lg bg-white font-bold"></div>
+                                    <div><label class="block font-bold text-amber-900 mb-0.5">Ex-1 Frame</label><input type="number" id="h_extra_frame" oninput="updateLiveBonusPreview()" class="w-full border border-amber-300 p-1.5 rounded-lg bg-white"></div>
+                                    <input type="hidden" id="h_ex_run_heads">
+                                    <div id="extra_worker2_div" class="hidden col-span-2 sm:col-span-3 bg-white p-2 rounded-xl border border-amber-300">
+                                        <label class="block font-bold text-amber-900 mb-1">🤝 Ex-1 2nd Worker (50-50) *</label>
+                                        <div class="flex flex-col sm:flex-row gap-1.5"><input type="text" id="search_ew2" onkeyup="filterWorkerSelect(this.value, 'h_extra_worker2')" placeholder="🔍 Search..." class="sm:w-1/3 border border-amber-300 p-1.5 rounded-lg bg-amber-50/40 outline-none"><select id="h_extra_worker2" class="sm:w-2/3 border border-amber-300 p-1.5 rounded-lg bg-white font-bold"></select></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-orange-50 p-3 rounded-2xl border-2 border-orange-200">
+                                <label class="flex items-center gap-2 cursor-pointer font-black text-orange-950 text-xs select-none">
+                                    <input type="checkbox" id="h_has_extra2" onchange="toggleExtraMachine2Box(); updateLiveBonusPreview();" class="w-4 h-4 accent-orange-600 rounded">
+                                    <span data-i18n="lbl_extra2_mc">➕ Extra Machine 2 (Optional)</span>
+                                </label>
+                                <div id="extra_machine2_box" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2 mt-2.5 pt-2.5 border-t border-orange-200 text-xs">
+                                    <div><label class="block font-bold text-orange-900 mb-0.5">Ex-2 Mode</label><select id="h_extra2_mode" onchange="toggleExtra2Worker2(); updateLiveBonusPreview();" class="w-full border border-orange-300 p-1.5 rounded-lg bg-white font-semibold"></select></div>
+                                    <div><label class="block font-bold text-orange-900 mb-0.5">Ex-2 M/C</label><select id="h_extra2_machine_no" onchange="autoSelectMachineType('h_extra2_machine_no', 'h_extra2_machine', 'h_ex2_run_heads'); updateLiveBonusPreview();" class="w-full border border-orange-300 p-1.5 rounded-lg bg-white font-bold"></select></div>
+                                    <div><label class="block font-bold text-orange-900 mb-0.5">Ex-2 Rule</label><select id="h_extra2_machine" onchange="updateLiveBonusPreview()" class="w-full border border-orange-300 p-1.5 rounded-lg bg-white font-semibold"></select></div>
+                                    <div><label class="block font-bold text-orange-900 mb-0.5">Ex-2 Design</label><select id="h_extra2_design" onchange="fillExtra2DesignStitches(); updateLiveBonusPreview();" class="w-full border border-orange-300 p-1.5 rounded-lg bg-white"></select></div>
+                                    <div><label class="block font-bold text-orange-900 mb-0.5">Ex-2 St/Hrs</label><input type="number" step="any" id="h_extra2_qty" oninput="updateLiveBonusPreview()" class="w-full border border-orange-400 p-1.5 rounded-lg bg-white font-bold"></div>
+                                    <div><label class="block font-bold text-orange-900 mb-0.5">Ex-2 Frame</label><input type="number" id="h_extra2_frame" oninput="updateLiveBonusPreview()" class="w-full border border-orange-300 p-1.5 rounded-lg bg-white"></div>
+                                    <input type="hidden" id="h_ex2_run_heads">
+                                    <div id="extra2_worker2_div" class="hidden col-span-2 sm:col-span-3 bg-white p-2 rounded-xl border border-orange-300">
+                                        <label class="block font-bold text-orange-900 mb-1">🤝 Ex-2 2nd Worker (50-50) *</label>
+                                        <div class="flex flex-col sm:flex-row gap-1.5"><input type="text" id="search_e2w2" onkeyup="filterWorkerSelect(this.value, 'h_extra2_worker2')" placeholder="🔍 Search..." class="sm:w-1/3 border border-orange-300 p-1.5 rounded-lg bg-orange-50/40 outline-none"><select id="h_extra2_worker2" class="sm:w-2/3 border border-orange-300 p-1.5 rounded-lg bg-white font-bold"></select></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 items-center">
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-bold text-red-700 mb-1" data-i18n="lbl_note">Remarks / Leave Reason</label>
+                                <div class="flex flex-wrap gap-1 mb-1 text-[10px]">
+                                    <button type="button" onclick="appendChip('h_note','Bimar')" class="bg-red-50 border border-red-200 text-red-700 px-2 py-0.5 rounded-full font-bold">Bimar</button>
+                                    <button type="button" onclick="appendChip('h_note','Gaon')" class="bg-red-50 border border-red-200 text-red-700 px-2 py-0.5 rounded-full font-bold">Gaon</button>
+                                    <button type="button" onclick="appendChip('h_note','Urgent')" class="bg-red-50 border border-red-200 text-red-700 px-2 py-0.5 rounded-full font-bold">Urgent</button>
+                                    <button type="button" onclick="appendChip('h_note','Late')" class="bg-red-50 border border-red-200 text-red-700 px-2 py-0.5 rounded-full font-bold">Late</button>
+                                    <button type="button" onclick="appendChip('h_note','M/C Issue')" class="bg-amber-50 border border-amber-200 text-amber-800 px-2 py-0.5 rounded-full font-bold">M/C Issue</button>
+                                </div>
+                                <input type="text" id="h_note" placeholder="Note..." class="w-full border border-red-200 p-2 rounded-xl bg-red-50/30 text-sm">
+                            </div>
+                            <div class="bg-emerald-50 border-2 border-emerald-300 p-2.5 rounded-2xl text-center">
+                                <div class="text-[10px] font-bold text-emerald-700 uppercase" data-i18n="est_bonus">Estimated Extra Pagar & Bonus</div>
+                                <div id="h_live_bonus_val" class="text-lg font-black text-emerald-800">₹0</div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            <button type="submit" id="h_btn_save" data-live-req="1" class="flex-1 min-w-[140px] bg-indigo-600 hover:bg-indigo-700 text-white font-black py-3 rounded-xl shadow-lg text-sm"><i class="fa-solid fa-check-circle mr-1"></i> <span data-i18n="save_entry">Save Entry</span></button>
+                            <button type="button" id="h_btn_save_next" data-live-req="1" onclick="saveAttendance(event, true)" class="flex-1 min-w-[160px] bg-teal-600 hover:bg-teal-700 text-white font-black py-3 rounded-xl shadow-lg text-sm">Save &amp; Next Baki M/C ➡️</button>
+                            <button type="button" id="h_btn_cancel" onclick="closeAttPopup()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-4 py-3 rounded-xl text-sm" data-i18n="cancel">Close</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QUICK ADD DESIGN MODAL (ABOVE ATT POPUP) -->
+    <div id="quickDesignModal" class="modal fixed inset-0 bg-black bg-opacity-65 z-[150] items-center justify-center p-3">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[90vh]">
             <div class="bg-emerald-700 text-white p-4 flex justify-between items-center shrink-0">
                 <h3 class="font-black text-base"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Quick Add Design</h3>
@@ -948,8 +971,8 @@
         </div>
     </div>
 
-    <!-- WORKER FULL ACCOUNT (A/C) & MACHINE DAY HISTORY MODAL -->
-    <div id="workerAcModal" class="modal fixed inset-0 bg-black bg-opacity-60 z-[125] items-center justify-center p-2.5 md:p-5">
+    <!-- WORKER FULL ACCOUNT (A/C) MODAL -->
+    <div id="workerAcModal" class="modal fixed inset-0 bg-black bg-opacity-60 z-[140] items-center justify-center p-2.5 md:p-5">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl overflow-hidden flex flex-col max-h-[92vh]">
             <div class="bg-indigo-950 text-white p-3.5 md:p-4 flex justify-between items-center shrink-0">
                 <div class="min-w-0">
@@ -1076,24 +1099,24 @@
                 bonus_off_warn: "ALL MACHINE BONUS IS OFF — Only Base Pagar & Machine Fix Pagar are active.",
                 live_summary: "Live Factory Summary", today: "Today", kpi_present: "Present Today", kpi_stitches: "Today's Stitches",
                 kpi_rokda: "Office Cash (Rokda)", tap_cashbook: "Cash Statement ↗", kpi_pagar: "Net Salary Payable", tap_ac: "Worker A/C ↗",
-                tile_haziri: "Attendance & M/C Grid", tile_haziri_sub: "Day/Night Grid & Single",
-                tile_wmonth: "1 Worker Month Bulk", tile_wmonth_sub: "Main + Ex-1/2 & 50-50",
+                tile_haziri: "Live Machine Grid", tile_haziri_sub: "Tap Box = Direct Popup",
+                tile_wmonth: "1 Worker Month Bulk", tile_wmonth_sub: "Inline Edit + Ex-1/2 & 50-50",
                 tile_pagar: "Salary, Upad & A/C", tile_pagar_sub: "M/C Pagar-Bonus & Upad",
                 tile_cash: "Office Cash (Rokda)", tile_cash_sub: "Cash In, Worker Cash & PDF",
                 tile_reports: "Reports & 1-Page PDF", tile_reports_sub: "Register, Muster & Machine",
                 today_work_title: "Today's Work & Pending", all_shifts: "☀️🌙 Both", day_shift: "☀️ Day", night_shift: "🌙 Night",
                 all_cats: "All Categories", wa_report: "WA Report", haziri_hdr: "Attendance Entry",
-                tab_grid_single: "M/C Grid & Single", tab_wmonth: "1 Worker Month", mc_grid_title: "Live Machine Grid (☀️ Day | 🌙 Night)",
-                single_entry_hdr: "Single Attendance & Production Entry", repeat_design: "Repeat Last Design",
+                tab_grid_single: "Live M/C Grid", tab_wmonth: "1 Worker Month", mc_grid_title: "Live Machine Grid (☀️ Day | 🌙 Night)",
+                quick_entry_btn: "Other Entry", repeat_design: "Repeat Last Design",
                 lbl_date: "Date *", lbl_shift: "Shift *", lbl_status: "Status *", st_full: "✅ Full Day", st_half: "🌗 Half Day", st_absent: "❌ Absent",
                 lbl_worker: "Worker *", lbl_mc_no: "Machine No. *", lbl_heads: "Heads", lbl_rule: "Machine Rule *", lbl_paymode: "Payment Mode *",
                 lbl_partner: "2nd Partner Worker (50-50) *", lbl_designs: "Designs, Stitches & Frames", new_design: "New Design",
                 lbl_custom: "Custom Bonus (₹):", lbl_extra1_mc: "➕ Extra Machine 1 (Optional)", lbl_extra2_mc: "➕ Extra Machine 2 (Optional)",
-                lbl_note: "Remarks / Leave Reason", est_bonus: "Estimated Extra Pagar & Bonus", save_entry: "Save Entry", cancel: "Cancel",
-                worker_month_list: "Selected Worker's Month Entries", col_date: "Date", col_status: "Status", col_details: "Machine & Design",
-                col_note: "Note", col_bonus: "Bonus", wmonth_hdr: "1 Worker — Full Month Bulk Attendance", lbl_month: "Month *",
+                lbl_note: "Remarks / Leave Reason", est_bonus: "Estimated Extra Pagar & Bonus", save_entry: "Save Entry", cancel: "Close",
+                col_date: "Date", col_status: "Status", col_details: "Machine & Design", col_note: "Note", col_bonus: "Bonus",
+                wmonth_hdr: "1 Worker — Full Month Bulk Attendance", lbl_month: "Month *",
                 mark_all_full: "✅ Mark Pending Full", mark_sun_off: "📅 Full + Sun Off", copy_row1: "⬇️ Copy Row 1 Down", clear_all: "Clear All",
-                save_month_bulk: "Save Full Month Attendance", pagar_hdr: "Salary, Upad & Office Cash",
+                save_month_bulk: "Save & Update Full Month Attendance", pagar_hdr: "Salary, Upad & Office Cash",
                 tab_balance: "Pagar A/C", tab_upad: "Upad", tab_bulk_upad: "Hafta Upad", tab_upad_list: "Upad List", tab_cashbook: "Office Rokda",
                 reset_wa: "Reset WA ✓", pagar_pos_hdr: "Salary Payable (Tap Name = Full A/C)", pagar_neg_hdr: "Extra Advance (Negative Balance)",
                 lbl_amount: "Amount (₹) *", lbl_pay_type: "Payment Mode *", mode_cash: "💵 Cash (Office Rokda)", mode_upi: "📱 UPI / Bank",
@@ -1120,24 +1143,24 @@
                 bonus_off_warn: "બધા મશીનનું ઓટો બોનસ બંધ છે — ફક્ત બેઝ પગાર અને મશીન ફિક્સ પગાર ચાલુ છે.",
                 live_summary: "આજનો લાઇવ કારખાના સારાંશ", today: "આજ", kpi_present: "આજે હાજર", kpi_stitches: "આજના સ્ટિચ",
                 kpi_rokda: "ઓફિસ રોકડા (કેશ)", tap_cashbook: "રોકડા સ્ટેટમેન્ટ ↗", kpi_pagar: "કુલ બાકી પગાર", tap_ac: "વર્કર ખાતું ↗",
-                tile_haziri: "હાજરી અને મશીન ગ્રીડ", tile_haziri_sub: "દિવસ/રાત ગ્રીડ અને સિંગલ",
-                tile_wmonth: "1 વર્કર મહિનાની બલ્ક", tile_wmonth_sub: "મેઇન + એક્સ્ટ્રા 1/2 અને 50-50",
+                tile_haziri: "લાઇવ મશીન ગ્રીડ", tile_haziri_sub: "બોક્સ પર ક્લિક = સીધું પોપઅપ",
+                tile_wmonth: "1 વર્કર મહિનાની બલ્ક", tile_wmonth_sub: "ઇનલાઇન એડિટ + એક્સ્ટ્રા 1/2",
                 tile_pagar: "પગાર, ઉપાડ અને ખાતું", tile_pagar_sub: "મશીન મુજબ પગાર-બોનસ અને ઉપાડ",
                 tile_cash: "ઓફિસ રોકડા (કેશબુક)", tile_cash_sub: "રોકડા જમા, વર્કર કેશ અને PDF",
                 tile_reports: "રિપોર્ટ્સ અને 1-પેજ PDF", tile_reports_sub: "રજિસ્ટર, મસ્ટર અને મશીન",
                 today_work_title: "આજનું કામ અને બાકી હાજરી", all_shifts: "☀️🌙 બંને", day_shift: "☀️ દિવસ", night_shift: "🌙 રાત",
                 all_cats: "બધી કેટેગરી", wa_report: "WA રિપોર્ટ", haziri_hdr: "હાજરી એન્ટ્રી",
-                tab_grid_single: "મશીન ગ્રીડ અને સિંગલ", tab_wmonth: "1 વર્કર મહિનો", mc_grid_title: "લાઇવ મશીન ગ્રીડ (☀️ દિવસ | 🌙 રાત)",
-                single_entry_hdr: "સિંગલ હાજરી અને પ્રોડક્શન એન્ટ્રી", repeat_design: "ગઈકાલની ડિઝાઇન રિપીટ",
+                tab_grid_single: "લાઇવ મશીન ગ્રીડ", tab_wmonth: "1 વર્કર મહિનો", mc_grid_title: "લાઇવ મશીન ગ્રીડ (☀️ દિવસ | 🌙 રાત)",
+                quick_entry_btn: "અન્ય એન્ટ્રી", repeat_design: "ગઈકાલની ડિઝાઇન રિપીટ",
                 lbl_date: "તારીખ *", lbl_shift: "શિફ્ટ *", lbl_status: "હાજરી *", st_full: "✅ પૂરો દિવસ", st_half: "🌗 અડધો દિવસ", st_absent: "❌ ગેરહાજર",
                 lbl_worker: "વર્કર *", lbl_mc_no: "મશીન નં. *", lbl_heads: "હેડ્સ", lbl_rule: "મશીન નિયમ *", lbl_paymode: "પગાર મોડ *",
                 lbl_partner: "બીજો પાર્ટનર વર્કર (50-50) *", lbl_designs: "ડિઝાઇન, સ્ટિચ અને ફ્રેમ", new_design: "નવી ડિઝાઇન",
                 lbl_custom: "અલગ બોનસ (₹):", lbl_extra1_mc: "➕ એક્સ્ટ્રા મશીન 1 (વૈકલ્પિક)", lbl_extra2_mc: "➕ એક્સ્ટ્રા મશીન 2 (વૈકલ્પિક)",
-                lbl_note: "નોંધ / રજાનું કારણ", est_bonus: "અંદાજિત એક્સ્ટ્રા પગાર અને બોનસ", save_entry: "એન્ટ્રી સેવ કરો", cancel: "રદ કરો",
-                worker_month_list: "પસંદ કરેલ વર્કરની મહિનાની હાજરી", col_date: "તારીખ", col_status: "સ્થિતિ", col_details: "મશીન અને ડિઝાઇન",
-                col_note: "નોંધ", col_bonus: "બોનસ", wmonth_hdr: "1 વર્કર — આખા મહિનાની બલ્ક હાજરી", lbl_month: "મહિનો *",
+                lbl_note: "નોંધ / રજાનું કારણ", est_bonus: "અંદાજિત એક્સ્ટ્રા પગાર અને બોનસ", save_entry: "એન્ટ્રી સેવ કરો", cancel: "બંધ કરો",
+                col_date: "તારીખ", col_status: "સ્થિતિ", col_details: "મશીન અને ડિઝાઇન", col_note: "નોંધ", col_bonus: "બોનસ",
+                wmonth_hdr: "1 વર્કર — આખા મહિનાની બલ્ક હાજરી", lbl_month: "મહિનો *",
                 mark_all_full: "✅ બાકી બધા ફુલ કરો", mark_sun_off: "📅 ફુલ + રવિવાર રજા", copy_row1: "⬇️ 1લી લાઇન બધામાં કોપી", clear_all: "સાફ કરો",
-                save_month_bulk: "આખા મહિનાની હાજરી સેવ કરો", pagar_hdr: "પગાર, ઉપાડ અને ઓફિસ રોકડા",
+                save_month_bulk: "આખા મહિનાની હાજરી સેવ અને અપડેટ કરો", pagar_hdr: "પગાર, ઉપાડ અને ઓફિસ રોકડા",
                 tab_balance: "પગાર ખાતું", tab_upad: "ઉપાડ", tab_bulk_upad: "હપ્તા ઉપાડ", tab_upad_list: "ઉપાડ લિસ્ટ", tab_cashbook: "ઓફિસ રોકડા",
                 reset_wa: "WA ✓ રીસેટ", pagar_pos_hdr: "ચૂકવવાનો બાકી પગાર (નામ પર ક્લિક = પૂરું ખાતું)", pagar_neg_hdr: "વધારે ઉપાડ (માઇનસ બેલેન્સ)",
                 lbl_amount: "રકમ (₹) *", lbl_pay_type: "ચૂકવણી પ્રકાર *", mode_cash: "💵 રોકડા (ઓફિસ કેશ)", mode_upi: "📱 UPI / બેંક",
@@ -1219,6 +1242,8 @@
         let deferredPrompt = null, unsubFloor = null, unsubPrivate = null;
         let isAppLive = false;
         let allMachineBonusOn = localStorage.getItem('karkhana_allBonusOn') !== 'false';
+        let wmEditModeUnlocked = false;
+        let attPopupCtx = { machNo: '', dateStr: '', shift: '' };
         let floorSnapState = { loaded: false, exists: false, data: null, fromCache: true };
         let privateSnapState = { loaded: false, exists: false, data: null, fromCache: true };
         let attExtras = {}, waSentLog = {};
@@ -1273,25 +1298,16 @@
             allMachineBonusOn = nextState;
             localStorage.setItem('karkhana_allBonusOn', String(allMachineBonusOn));
             updateBonusToggleUI();
-
             let selM = getSelMonth();
             let monthHas = attendance.some(a => a && a.date && a.date.startsWith(selM));
             if (monthHas && confirm(`Kya ${getMonthName(selM)} ki pehle se saved entries par bhi "${allMachineBonusOn ? 'BONUS CHALU' : 'BONUS BAND'}" apply karein?`)) {
                 let updated = recalculateMonthEntriesBonus(selM);
                 showToast(`✅ ${updated} entries recalculated!`);
-            } else {
-                showToast(allMachineBonusOn ? '🟢 All M/C Bonus ON!' : '🔴 All M/C Bonus OFF!');
-            }
-            saveAllLocal();
-            updateLiveBonusPreview();
-            refreshCurrentView();
-            syncAllToFirebase();
+            } else showToast(allMachineBonusOn ? '🟢 All M/C Bonus ON!' : '🔴 All M/C Bonus OFF!');
+            saveAllLocal(); updateLiveBonusPreview(); refreshCurrentView(); syncAllToFirebase();
         }
 
-        function isManagerEmail(email) {
-            let e = String(email || '').trim().toLowerCase();
-            return e.includes('manager@') || e.startsWith('manager');
-        }
+        function isManagerEmail(email) { let e = String(email || '').trim().toLowerCase(); return e.includes('manager@') || e.startsWith('manager'); }
         function updateLiveLockUI(liveFlag, statusTxt = null, colorCls = null) {
             isAppLive = !!liveFlag && navigator.onLine && !!auth.currentUser;
             if (statusTxt) setSyncBadge(statusTxt, colorCls || (isAppLive ? 'text-emerald-300' : 'text-yellow-300'));
@@ -1300,11 +1316,7 @@
             document.querySelectorAll('[data-live-req="1"]').forEach(btn => btn.classList.toggle('live-locked', !isAppLive));
         }
         function requireLive() {
-            if (!isAppLive || !navigator.onLine || !auth.currentUser) {
-                alert(t('live_blocked_alert'));
-                forceReconnectOrSync();
-                return false;
-            }
+            if (!isAppLive || !navigator.onLine || !auth.currentUser) { alert(t('live_blocked_alert')); forceReconnectOrSync(); return false; }
             return true;
         }
 
@@ -1359,7 +1371,7 @@
         function lockApp() { if (!confirm('Logout from Owner App?')) return; auth.signOut(); }
         function saveAdminPassword(e) { e.preventDefault(); if (!requireLive()) return; adminPassword = String(document.getElementById('admin_pass').value || '').trim(); localStorage.setItem('karkhana_adminPass', adminPassword); showToast('PIN Updated!'); document.getElementById('admin_pass').value = ''; syncAllToFirebase(); }
         function saveOwnerWa(e) { e.preventDefault(); if (!requireLive()) return; ownerWa = (document.getElementById('owner_wa_input')?.value || '').trim(); localStorage.setItem('karkhana_ownerWa', ownerWa); showToast('WhatsApp Saved!'); syncAllToFirebase(); }
-        function checkAdmin() { let p = prompt("Enter Safety PIN:"); if (p === null) return false; if (String(p).trim() !== String(adminPassword || '1234').trim()) { alert("Wrong PIN!"); return false; } return true; }
+        function checkAdmin(promptMsg = "Enter Safety PIN:") { let p = prompt(promptMsg); if (p === null) return false; if (String(p).trim() !== String(adminPassword || '1234').trim()) { alert("Wrong PIN!"); return false; } return true; }
 
         // ====== FIREBASE 2-LOCKER SYNC ======
         function setSyncBadge(text, colorClass) {
@@ -1538,7 +1550,7 @@
             reader.readAsText(file);
         }
 
-        // ====== SELECTIVE NAVIGATION ======
+        // ====== SELECTIVE NAVIGATION (AUTO-LOCKS MONTH BULK EDIT MODE WHEN LEAVING TAB) ======
         function updateNavActiveUI(viewId, subTabId = null) {
             let navKey = (viewId === 'v_pagar' && (subTabId === 'p_cash' || activeSubTabs.v_pagar === 'p_cash')) ? 'v_cash' : viewId;
             document.querySelectorAll('.bnav-btn').forEach(b => { b.classList.remove('text-indigo-700'); b.classList.add('text-slate-500'); });
@@ -1547,6 +1559,7 @@
             let dn = document.getElementById('dnav_' + navKey); if (dn) { dn.classList.remove('text-indigo-200'); dn.classList.add('bg-indigo-600', 'text-white'); }
         }
         function openView(viewId, subTabId = null) {
+            if (viewId !== 'v_haziri' && typeof lockWmEditMode === 'function') lockWmEditMode(false);
             currentView = viewId;
             document.querySelectorAll('.view-sec').forEach(s => s.classList.remove('active'));
             document.getElementById(viewId)?.classList.add('active');
@@ -1561,6 +1574,7 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
         function openSubTab(viewId, subId) {
+            if (subId !== 'h_wmonth' && typeof lockWmEditMode === 'function') lockWmEditMode(false);
             let sec = document.getElementById(viewId); if (!sec) return;
             activeSubTabs[viewId] = subId;
             sec.querySelectorAll('.sub-panel').forEach(p => p.classList.remove('active'));
@@ -1570,7 +1584,7 @@
             let ab = document.getElementById('stab_' + subId);
             if (ab) { ab.classList.remove('bg-slate-100', 'text-slate-700'); ab.classList.add(activeColor, 'text-white', 'shadow'); }
             updateNavActiveUI(viewId, subId);
-            if (subId === 'h_single_grid') { renderOwnerMachineGrid(); checkAttDupWarning(); showWorkerSummary(); updateLiveBonusPreview(); }
+            if (subId === 'h_single_grid') renderOwnerMachineGrid();
             if (subId === 'h_wmonth') initWorkerMonthBulkPanel();
             if (subId === 'p_balance') renderPagarBalanceLists();
             if (subId === 'p_bulk') renderBulkUpadTable();
@@ -1593,7 +1607,7 @@
             let cl = document.getElementById('cb_month_lbl'); if (cl) cl.innerText = getMonthName(selM);
             if (currentView === 'v_home') { renderHomeDashboard(); renderDailyProduction(); }
             else if (currentView === 'v_haziri') {
-                if (activeSubTabs.v_haziri === 'h_single_grid') { renderOwnerMachineGrid(); showWorkerSummary(); }
+                if (activeSubTabs.v_haziri === 'h_single_grid') renderOwnerMachineGrid();
                 else if (activeSubTabs.v_haziri === 'h_wmonth') renderWorkerMonthBulkTable(true);
             } else if (currentView === 'v_pagar') {
                 if (activeSubTabs.v_pagar === 'p_balance') renderPagarBalanceLists();
@@ -1605,7 +1619,7 @@
             updateLiveLockUI(isAppLive);
         }
 
-        // ====== MONTHLY SHIFT RULE & SAME-DAY CROSS-SHIFT LOCK ======
+        // ====== MONTHLY SHIFT RULE, SAME-DAY CROSS-SHIFT LOCK & MACHINE-SHIFT SLOT LOCK ======
         function getMonthDiff(ymFrom, ymTo) {
             let [y1, m1] = String(ymFrom).split('-').map(Number), [y2, m2] = String(ymTo).split('-').map(Number);
             return ((y2 - y1) * 12) + (m2 - m1);
@@ -1644,10 +1658,24 @@
             }
             return { ok: true, expected: exp };
         }
+        function validateMachineShiftSlot(machNo, dateStr, shift, isSharedMode = false, status = 'Full', excludeId = '') {
+            if (!machNo || machNo === '-' || !dateStr || status === 'Absent') return { ok: true };
+            let activeEnts = getMachineDayEntries(machNo, dateStr, shift).filter(e => e.att.id !== excludeId && (e.att.status || 'Full') !== 'Absent');
+            if (!activeEnts.length) return { ok: true };
+            if (excludeId && isSharedMode && activeEnts.length === 1 && activeEnts[0].isSharedEntry) return { ok: true };
+            let existingNames = [...new Set(activeEnts.map(e => {
+                let w = workers.find(x => x && x.id === e.att.workerId);
+                return w ? getWorkerLabel(w) : 'Worker';
+            }))];
+            return {
+                ok: false,
+                msg: `🚫 MACHINE SLOT FULL: ${machNo} par ${dateStr} (${shift} Shift) mein ${existingNames.join(', ')} ki entry pehle se ho chuki hai! Ek machine par ek shift mein sirf 1 worker (ya 50-50 mein 2 partner) hi chal sakte hain.`
+            };
+        }
         function onSingleDateOrWorkerChange(isWorkerChange = false) {
             let wId = document.getElementById('h_worker1')?.value, dateStr = document.getElementById('h_date')?.value || getTodayYMD(), editId = document.getElementById('h_edit_id')?.value || '';
-            if (isWorkerChange && wId) applyWorkerDefaultMachine(wId, 'h_machine_no', 'h_machine', 'h_run_heads');
-            if (!editId && wId && dateStr) {
+            if (isWorkerChange && wId && !attPopupCtx.machNo) applyWorkerDefaultMachine(wId, 'h_machine_no', 'h_machine', 'h_run_heads');
+            if (!editId && wId && dateStr && !attPopupCtx.shift) {
                 let exp = getWorkerExpectedMonthShift(wId, dateStr.substring(0, 7));
                 if (exp.shift && document.getElementById('h_shift')) document.getElementById('h_shift').value = exp.shift;
             }
@@ -1685,12 +1713,14 @@
         function shiftWorkDate(days) { syncWorkDate(addDaysToYMD(getWorkDate(), days)); }
         function setWorkToday() { syncWorkDate(getTodayYMD()); }
         function appendChip(inputId, text) { let el = document.getElementById(inputId); if (!el) return; el.value = el.value.trim() ? (el.value.trim() + ', ' + text) : text; }
-        function repeatLastDesignSingle() {
+        function repeatLastDesignSingle(silent = false) {
             let mNo = document.getElementById('h_machine_no')?.value;
             let last = attendance.filter(a => a && normMc(a.machineNo) === normMc(mNo) && a.design && a.design !== '-').sort((a, b) => b.date.localeCompare(a.date))[0];
-            if (!last) { showToast('No previous design on this machine.'); return; }
+            if (!last) { if (!silent) showToast('No previous design on this machine.'); return false; }
             let items = (Array.isArray(last.designItems) && last.designItems.length) ? last.designItems.map(it => ({ design: it.design, qty: '', frame: '' })) : [{ design: last.design, qty: '', frame: '' }];
-            resetAttDesignRows(items); showToast(`🔁 ${last.design} repeated!`);
+            resetAttDesignRows(items);
+            if (!silent) showToast(`🔁 ${last.design} repeated!`);
+            return true;
         }
 
         // QUICK DESIGN MODAL
@@ -1743,14 +1773,20 @@
             showToast(`✅ Design ${baseCode} Added!`);
         }
 
-        // ====== DESIGN ROWS & DUPLICATE / SHIFT RULE WARNING ======
+        // ====== DESIGN ROWS & LIVE DUPLICATE / MACHINE-SLOT WARNING ======
         function checkAttDupWarning() {
             let box = document.getElementById('h_dup_warn'); if (!box) return;
             let editId = document.getElementById('h_edit_id')?.value || '';
-            let wId = document.getElementById('h_worker1')?.value, date = document.getElementById('h_date')?.value, shift = document.getElementById('h_shift')?.value || 'Day';
+            let wId = document.getElementById('h_worker1')?.value, date = document.getElementById('h_date')?.value, shift = document.getElementById('h_shift')?.value || 'Day', status = document.getElementById('h_status')?.value || 'Full';
             if (!wId || !date) { box.classList.add('hidden'); return; }
             let check = validateWorkerShiftForDate(wId, date, shift, editId);
             if (!check.ok) { box.innerText = check.msg; box.classList.remove('hidden'); return; }
+            let wObj = workers.find(x => x && x.id === wId);
+            if (isWorkerMachineType(wObj) && status !== 'Absent') {
+                let mNo = document.getElementById('h_machine_no')?.value || '', pm = getPaymentMode(document.getElementById('h_mode')?.value || 'Normal');
+                let mChk = validateMachineShiftSlot(mNo, date, shift, !!pm.isShared, status, editId);
+                if (!mChk.ok) { box.innerText = mChk.msg; box.classList.remove('hidden'); return; }
+            }
             if (!editId) {
                 let inAtt = attendance.some(a => a && a.workerId === wId && a.date === date && (a.shift || 'Day') === shift && !String(a.id || '').includes('_EX2_') && !String(a.id || '').includes('_EX1P_') && !String(a.id || '').includes('_EX2P_'));
                 if (inAtt) {
@@ -1829,7 +1865,7 @@
         function updateLiveBonusPreview() {
             let valEl = document.getElementById('h_live_bonus_val'); if (!valEl) return;
             let w = workers.find(x => x && x.id === document.getElementById('h_worker1')?.value), status = document.getElementById('h_status')?.value || 'Full';
-            if (!isWorkerMachineType(w) || status === 'Absent') { valEl.innerHTML = '₹0'; return; }
+            if (!isWorkerMachineType(w) || status === 'Absent') { valEl.innerHTML = '₹0'; checkAttDupWarning(); return; }
             let date = document.getElementById('h_date')?.value || getTodayYMD(), pmObj = getPaymentMode(document.getElementById('h_mode')?.value), machine = document.getElementById('h_machine')?.value || '', mainNo = document.getElementById('h_machine_no')?.value || machine || 'M/C';
             let designItems = readAttDesignRows(), qty = designItems.reduce((s, i) => s + i.qty, 0), frame = designItems.reduce((s, i) => s + i.frame, 0);
             let designCode = designItems.map(i => i.design).filter(d => d && d !== '-').join(', ') || '-', customBonus = parseFloat(document.getElementById('h_custom')?.value) || 0;
@@ -1850,6 +1886,7 @@
             }
             let offTag = !allMachineBonusOn ? `<div class="text-[9px] font-black text-rose-600 mt-0.5">🔴 Auto Bonus OFF</div>` : '';
             valEl.innerHTML = `₹${tot.toFixed(0)}${parts.length > 1 || pSplit.fixPagar > 0 ? `<div class="text-[10px] font-bold text-slate-600 mt-0.5">${parts.join(' | ')}</div>` : ''}${offTag}`;
+            checkAttDupWarning();
         }
 
         // ====== DATA LOADER, HELPERS & DROPDOWNS ======
@@ -2016,7 +2053,7 @@
             let dfc = document.getElementById('dash_filter_cat'); if (dfc) { let pv = dfc.value; dfc.innerHTML = `<option value="ALL">${t('all_cats')}</option>` + tHtml; if (pv) dfc.value = pv; }
         }
 
-        // ====== SPLIT DAY/NIGHT MACHINE GRID + DIRECT BAND/CHALU TOGGLE ======
+        // ====== SPLIT DAY/NIGHT MACHINE GRID + DIRECT POPUP MODAL (WITH 50-50, MOVE SHIFT & SAVE & NEXT) ======
         function getMachineDayEntries(machNo, dStr, sh) {
             let target = normMc(machNo), list = [];
             attendance.forEach(a => {
@@ -2025,13 +2062,13 @@
                 let mainHit = a.machine && a.machine !== 'NONE' && normMc(a.machineNo) === target;
                 let extraHit = a.hasExtraMachine && a.extraMachine && a.extraMachine !== 'NONE' && normMc(a.extraMachineNo) === target;
                 if (mainHit) {
-                    let isAlt = isAlterMachine(a.machine, a.mode), mb = (a.finalBonus || 0) - (a.extraBonus || 0);
-                    let isEx2 = String(a.id || '').includes('_EX2_') || String(a.id || '').includes('_EX1P_') || String(a.id || '').includes('_EX2P_') || getPaymentMode(a.mode).dayMult === 0;
-                    list.push({ att: a, isExtra: isEx2, machineType: a.machine, design: a.design || '-', qty: a.qty || 0, frame: a.frame || 0, bonus: mb, isAlter: isAlt, runHeads: a.runningHeads || getMachineHeads(machNo) });
+                    let pm = getPaymentMode(a.mode), isAlt = isAlterMachine(a.machine, a.mode), mb = (a.finalBonus || 0) - (a.extraBonus || 0);
+                    let isEx2 = String(a.id || '').includes('_EX2_') || String(a.id || '').includes('_EX1P_') || String(a.id || '').includes('_EX2P_') || pm.dayMult === 0;
+                    list.push({ att: a, isExtra: isEx2, isSharedEntry: !!pm.isShared, machineType: a.machine, design: a.design || '-', qty: a.qty || 0, frame: a.frame || 0, bonus: mb, isAlter: isAlt, runHeads: a.runningHeads || getMachineHeads(machNo) });
                 }
                 if (extraHit) {
-                    let isAlt = isAlterMachine(a.extraMachine, a.extraMode);
-                    list.push({ att: a, isExtra: true, machineType: a.extraMachine, design: a.extraDesign || '-', qty: a.extraQty || 0, frame: a.extraFrame || 0, bonus: a.extraBonus || 0, isAlter: isAlt, runHeads: a.extraRunningHeads || getMachineHeads(machNo) });
+                    let exPm = getPaymentMode(a.extraMode), isAlt = isAlterMachine(a.extraMachine, a.extraMode);
+                    list.push({ att: a, isExtra: true, isSharedEntry: !!exPm.isShared, machineType: a.extraMachine, design: a.extraDesign || '-', qty: a.extraQty || 0, frame: a.extraFrame || 0, bonus: a.extraBonus || 0, isAlter: isAlt, runHeads: a.extraRunningHeads || getMachineHeads(machNo) });
                 }
             });
             return list;
@@ -2071,13 +2108,27 @@
 
                     const buildShiftHalf = (shiftName, ents) => {
                         let isDay = shiftName === 'Day', icon = isDay ? '☀️' : '🌙', done = ents.length > 0;
-                        let bg = done ? 'bg-emerald-50 hover:bg-emerald-100 border-emerald-400' : (stopLog ? 'bg-slate-100 hover:bg-slate-200 border-slate-300' : 'bg-red-50/80 hover:bg-red-100 border-red-300');
-                        let dot = done ? `<span class="bg-emerald-600 text-white px-1.5 rounded-full text-[9px] font-black">✓ ${ents.length}</span>` : `<span class="bg-red-500 text-white px-1.5 rounded-full text-[9px] font-black">Baki</span>`;
+                        let activeEnts = ents.filter(e => (e.att.status || 'Full') !== 'Absent');
+                        let is5050 = activeEnts.length >= 2 && activeEnts.every(e => e.isSharedEntry);
+                        let isDupErr = activeEnts.length >= 2 && !is5050;
+                        let bg = done
+                            ? (isDupErr ? 'bg-amber-50 hover:bg-amber-100 border-amber-400' : 'bg-emerald-50 hover:bg-emerald-100 border-emerald-400')
+                            : (stopLog ? 'bg-slate-100 hover:bg-slate-200 border-slate-300' : 'bg-red-50/80 hover:bg-red-100 border-red-300');
+                        let dot = !done
+                            ? `<span class="bg-red-500 text-white px-1.5 rounded-full text-[9px] font-black">Baki</span>`
+                            : (is5050
+                                ? `<span class="bg-indigo-600 text-white px-1.5 rounded-full text-[9px] font-black">🤝 50-50</span>`
+                                : (isDupErr
+                                    ? `<span class="bg-amber-600 text-white px-1.5 rounded-full text-[9px] font-black">⚠️ ${activeEnts.length} Dup</span>`
+                                    : `<span class="bg-emerald-600 text-white px-1.5 rounded-full text-[9px] font-black">✓</span>`));
                         let body = `<div class="text-[10px] font-bold ${stopLog ? 'text-slate-500' : 'text-red-700'} truncate">${stopLog ? 'M/C Band' : 'Tap Entry'}</div>`;
                         if (done) {
-                            let totSt = ents.reduce((s, e) => s + (e.isAlter ? 0 : e.qty), 0), totBon = ents.reduce((s, e) => s + (e.bonus || 0), 0);
-                            let wNames = ents.map(e => { let w = workers.find(x => x && x.id === e.att.workerId); return w ? w.name.split(' ')[0] : '?'; }).join(', ');
-                            body = `<div class="text-[10px] font-black text-emerald-950 truncate">${wNames}</div><div class="text-[10px] font-bold text-emerald-700 truncate">${totSt.toLocaleString('en-IN')} • ₹${Math.round(totBon)}</div>`;
+                            let totSt = is5050
+                                ? Math.max(0, ...activeEnts.map(e => e.isAlter ? 0 : (e.qty || 0)))
+                                : ents.reduce((s, e) => s + (e.isAlter ? 0 : (e.qty || 0)), 0);
+                            let totBon = ents.reduce((s, e) => s + (e.bonus || 0), 0);
+                            let wNames = [...new Set(ents.map(e => { let w = workers.find(x => x && x.id === e.att.workerId); return w ? w.name.split(' ')[0] : '?'; }))].join(', ');
+                            body = `<div class="text-[10px] font-black ${isDupErr ? 'text-amber-950' : 'text-emerald-950'} truncate">${wNames}</div><div class="text-[10px] font-bold ${isDupErr ? 'text-amber-800' : 'text-emerald-700'} truncate">${totSt.toLocaleString('en-IN')} • ₹${Math.round(totBon)}</div>`;
                         }
                         return `<button type="button" onclick="onOwnerMachineShiftTap('${safeNo}','${shiftName}')" class="${bg} border rounded-xl p-2 text-left transition active:scale-[0.98] min-w-0">
                             <div class="flex justify-between items-center gap-1 mb-0.5"><span class="text-[10px] font-black ${isDay ? 'text-amber-900' : 'text-indigo-900'}">${icon} ${shiftName}</span>${dot}</div>
@@ -2115,27 +2166,90 @@
                 }
             }
         }
+
+        function closeAttPopup() {
+            document.getElementById('attPopupModal')?.classList.remove('active');
+            attPopupCtx = { machNo: '', dateStr: '', shift: '' };
+        }
+        function findNextPendingMachineSlot(afterMachNo, dStr, shiftName) {
+            if (!machineNumbers.length) return null;
+            let curIdx = machineNumbers.findIndex(m => m && normMc(m.no) === normMc(afterMachNo));
+            for (let step = 1; step <= machineNumbers.length; step++) {
+                let mn = machineNumbers[(curIdx + step) % machineNumbers.length];
+                if (!mn) continue;
+                let stopped = maintenanceLogs.some(m => m && normMc(m.machineNo) === normMc(mn.no) && m.status === 'Stopped');
+                if (stopped) continue;
+                if (getMachineDayEntries(mn.no, dStr, shiftName).length === 0) return mn.no;
+            }
+            return null;
+        }
         function onOwnerMachineShiftTap(machNo, shiftName) {
             let dStr = document.getElementById('grid_date')?.value || getWorkDate();
+            attPopupCtx = { machNo, dateStr: dStr, shift: shiftName };
             let entries = getMachineDayEntries(machNo, dStr, shiftName);
-            if (entries.length > 0) { openMachineDayHistoryModal(machNo, dStr, shiftName); return; }
-            openNewEntryForMachine(machNo, dStr, shiftName);
+            let exDiv = document.getElementById('att_popup_existing'), formWrap = document.getElementById('att_popup_form_wrap');
+            let activeEnts = entries.filter(e => (e.att.status || 'Full') !== 'Absent');
+            let is5050 = activeEnts.length >= 2 && activeEnts.every(e => e.isSharedEntry);
+            let isDupErr = activeEnts.length >= 2 && !is5050;
+            let otherShift = shiftName === 'Day' ? 'Night' : 'Day';
+
+            document.getElementById('att_popup_title').innerText = `🏭 ${machNo} — ${shiftName === 'Day' ? '☀️ Day' : '🌙 Night'} Shift`;
+            document.getElementById('att_popup_sub').innerText = `Date: ${dStr}${entries.length ? (is5050 ? ' • 🤝 50-50 Shared (2 Partners)' : (isDupErr ? ' • ⚠️ Duplicate Shift Entry Found' : ' • ✅ Entry Saved')) : ' • 🔴 Pending — New Entry'}`;
+
+            if (entries.length > 0) {
+                let warnBanner = isDupErr ? `<div class="bg-amber-100 border-2 border-amber-400 text-amber-950 p-2.5 rounded-xl text-xs font-bold">⚠️ Is machine par ek hi ${shiftName} Shift mein 2 alag entries hain! Galat worker par <b>🔄 Move to ${otherShift}</b> ya <b>Delete</b> dabayein.</div>` : '';
+                exDiv.innerHTML = warnBanner + entries.map(e => {
+                    let a = e.att, w = workers.find(x => x && x.id === a.workerId);
+                    let pmBadge = e.isSharedEntry ? `<span class="bg-indigo-100 text-indigo-800 px-1.5 py-0.5 rounded font-black text-[10px] ml-1">🤝 50-50</span>` : '';
+                    return `<div class="bg-white p-3 rounded-2xl border-2 ${isDupErr ? 'border-amber-300' : 'border-emerald-300'} shadow-sm space-y-1.5 text-xs">
+                        <div class="flex justify-between items-start gap-2">
+                            <div><div class="font-black text-sm text-indigo-950">${w ? getWorkerLabel(w) : 'Unknown'}${pmBadge}</div><div class="text-[11px] text-slate-600">${a.shift || 'Day'} • ${a.status} • ${e.machineType} • ${getPaymentMode(a.mode).name}</div></div>
+                            <div class="font-black text-emerald-700 text-base">₹${Math.round(e.bonus || 0)}</div>
+                        </div>
+                        <div class="text-slate-700">Qty: <b>${e.qty.toLocaleString('en-IN')}</b> • Frame: <b>${e.frame || 0}</b> • Design: <b>${e.design}</b></div>
+                        ${a.note && a.note !== '-' ? `<div class="text-red-600 font-bold">📝 ${a.note}</div>` : ''}
+                        <div class="flex flex-wrap justify-end gap-1.5 pt-2 border-t">
+                            ${w ? `<button type="button" onclick="openWorkerAccountModal('${w.id}')" class="bg-indigo-100 text-indigo-900 px-2.5 py-1.5 rounded-lg font-bold">Worker A/C</button>` : ''}
+                            <button type="button" data-live-req="1" onclick="moveAttendanceShiftQuick('${a.id}')" class="bg-sky-100 hover:bg-sky-200 text-sky-900 px-2.5 py-1.5 rounded-lg font-black">🔄 Move to ${otherShift}</button>
+                            <button type="button" data-live-req="1" onclick="triggerEditAttendance('${a.id}')" class="bg-amber-100 hover:bg-amber-200 text-amber-950 px-2.5 py-1.5 rounded-lg font-black">✏️ Edit Here</button>
+                            <button type="button" data-live-req="1" onclick="deleteAttendance('${a.id}')" class="bg-red-100 hover:bg-red-200 text-red-700 px-2.5 py-1.5 rounded-lg font-bold">🗑️ Delete</button>
+                        </div>
+                    </div>`;
+                }).join('');
+                exDiv.classList.remove('hidden');
+                // Slot is occupied — hide new entry form until user clicks "✏️ Edit Here"
+                formWrap.classList.add('hidden');
+            } else {
+                exDiv.innerHTML = ''; exDiv.classList.add('hidden');
+                formWrap.classList.remove('hidden');
+                prepareNewPopupFormForMachine(machNo, dStr, shiftName);
+            }
+            document.getElementById('attPopupModal').classList.add('active');
+            updateLiveLockUI(isAppLive);
         }
-        function openNewEntryForMachine(machNo, dStr, shiftName) {
+        function prepareNewPopupFormForMachine(machNo, dStr, shiftName) {
             let ym = dStr.substring(0, 7), otherShift = shiftName === 'Day' ? 'Night' : 'Day';
             let activeW = getActiveWorkers();
-            let mcWorkers = activeW.filter(w => normMc(w.defaultMachineNo) === normMc(machNo));
-            let picked = mcWorkers.find(w => {
-                let workedOther = attendance.some(a => a && a.workerId === w.id && a.date === dStr && (a.shift || 'Day') === otherShift);
-                if (workedOther) return false;
-                let exp = getWorkerExpectedMonthShift(w.id, ym);
-                return !exp.shift || exp.shift === shiftName;
-            });
+            // 1. Prefer most recent worker who ran this machine in this same shift (Kal ka worker!)
+            let prevOnMc = attendance
+                .filter(a => a && normMc(a.machineNo) === normMc(machNo) && (a.shift || 'Day') === shiftName && !String(a.id || '').includes('_EX2_') && !String(a.id || '').includes('_EX1P_') && !String(a.id || '').includes('_EX2P_'))
+                .sort((a, b) => b.date.localeCompare(a.date))[0];
+            let picked = null;
+            if (prevOnMc) {
+                let cand = activeW.find(w => w.id === prevOnMc.workerId);
+                if (cand && validateWorkerShiftForDate(cand.id, dStr, shiftName).ok) picked = cand;
+            }
+            // 2. Otherwise pick default machine worker matching shift
             if (!picked) {
-                let prevOnMc = attendance.filter(a => a && normMc(a.machineNo) === normMc(machNo) && (a.shift || 'Day') === shiftName && a.date.startsWith(ym)).sort((a, b) => b.date.localeCompare(a.date))[0];
-                if (prevOnMc) picked = activeW.find(w => w.id === prevOnMc.workerId);
+                picked = activeW.filter(w => normMc(w.defaultMachineNo) === normMc(machNo)).find(w => {
+                    let workedOther = attendance.some(a => a && a.workerId === w.id && a.date === dStr && (a.shift || 'Day') === otherShift);
+                    if (workedOther) return false;
+                    let exp = getWorkerExpectedMonthShift(w.id, ym);
+                    return !exp.shift || exp.shift === shiftName;
+                });
             }
             cancelEditAttendance(picked ? picked.id : null);
+            document.getElementById('single_form_hdr').innerText = `New ${shiftName} Entry — ${machNo}`;
             document.getElementById('h_date').value = dStr;
             document.getElementById('h_shift').value = (shiftName === 'Day' || shiftName === 'Night') ? shiftName : getAutoShift();
             if (picked) document.getElementById('h_worker1').value = picked.id;
@@ -2143,32 +2257,50 @@
                 document.getElementById('h_machine_no').value = machNo;
                 autoSelectMachineType('h_machine_no', 'h_machine', 'h_run_heads');
             }
+            // Auto-fill Kal ka design (without stitches) so owner only types Stitches & Frames
+            repeatLastDesignSingle(true);
+            document.getElementById('h_btn_save_next')?.classList.remove('hidden');
             checkAttDupWarning(); showWorkerSummary(); updateLiveBonusPreview();
-            document.getElementById('att_form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            setTimeout(() => document.querySelector('#h_design_rows .ad-qty')?.focus(), 120);
         }
-        function openMachineDayHistoryModal(machNo, dStr, sh) {
-            let entries = getMachineDayEntries(machNo, dStr, sh), safeNo = machNo.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-            let totSt = entries.reduce((s, e) => s + (e.isAlter ? 0 : e.qty), 0), totBon = entries.reduce((s, e) => s + (e.bonus || 0), 0);
-            document.getElementById('ac_modal_title').innerText = `🏭 ${machNo} — ${dStr} (${sh} Shift)`;
-            document.getElementById('ac_modal_sub').innerText = `Entries: ${entries.length} • Stitches: ${totSt.toLocaleString('en-IN')} • Bonus/Ex: ₹${Math.round(totBon)}`;
-            document.getElementById('ac_modal_body').innerHTML = entries.map(e => {
-                let a = e.att, w = workers.find(x => x && x.id === a.workerId);
-                return `<div class="bg-white p-3 rounded-xl border border-emerald-200 shadow-sm space-y-1.5 text-xs">
-                    <div class="flex justify-between items-start gap-2">
-                        <div><div class="font-black text-sm text-indigo-950">${w ? getWorkerLabel(w) : 'Unknown'}</div><div class="text-[11px] text-slate-600">${a.shift || 'Day'} • ${a.status} • ${e.machineType}</div></div>
-                        <div class="font-black text-emerald-700 text-base">₹${Math.round(e.bonus || 0)}</div>
-                    </div>
-                    <div class="text-slate-700">Qty: <b>${e.qty.toLocaleString('en-IN')}</b> • Frame: <b>${e.frame || 0}</b> • Design: <b>${e.design}</b></div>
-                    ${a.note && a.note !== '-' ? `<div class="text-red-600 font-bold">📝 ${a.note}</div>` : ''}
-                    <div class="flex flex-wrap justify-end gap-1.5 pt-1.5 border-t">
-                        ${w ? `<button type="button" onclick="openWorkerAccountModal('${w.id}')" class="bg-indigo-100 text-indigo-900 px-2.5 py-1 rounded-lg font-bold">Worker A/C</button>` : ''}
-                        <button type="button" data-live-req="1" onclick="document.getElementById('workerAcModal').classList.remove('active'); triggerEditAttendance('${a.id}');" class="bg-amber-100 text-amber-900 px-2.5 py-1 rounded-lg font-bold">Edit</button>
-                        <button type="button" data-live-req="1" onclick="document.getElementById('workerAcModal').classList.remove('active'); deleteAttendance('${a.id}');" class="bg-red-100 text-red-700 px-2.5 py-1 rounded-lg font-bold">Delete</button>
-                    </div>
-                </div>`;
-            }).join('');
-            document.getElementById('ac_modal_footer').innerHTML = `<button type="button" onclick="document.getElementById('workerAcModal').classList.remove('active'); openNewEntryForMachine('${safeNo}', '${dStr}', '${sh}');" class="bg-teal-600 text-white px-3.5 py-2 rounded-xl text-xs font-black">+ New ${sh} Entry on ${machNo}</button><button type="button" onclick="document.getElementById('workerAcModal').classList.remove('active')" class="bg-slate-200 text-slate-800 px-4 py-2 rounded-xl text-xs font-bold">Close</button>`;
-            document.getElementById('workerAcModal').classList.add('active');
+        function openManualQuickPopup(wId = null, dateStr = null) {
+            let dStr = dateStr || getWorkDate();
+            attPopupCtx = { machNo: '', dateStr: dStr, shift: '' };
+            document.getElementById('att_popup_existing').innerHTML = '';
+            document.getElementById('att_popup_existing').classList.add('hidden');
+            document.getElementById('att_popup_form_wrap').classList.remove('hidden');
+            cancelEditAttendance(wId);
+            document.getElementById('h_date').value = dStr;
+            if (wId && Array.from(document.getElementById('h_worker1').options).some(o => o.value === wId)) {
+                document.getElementById('h_worker1').value = wId;
+                applyWorkerDefaultMachine(wId, 'h_machine_no', 'h_machine', 'h_run_heads');
+                let exp = getWorkerExpectedMonthShift(wId, dStr.substring(0, 7));
+                if (exp.shift) document.getElementById('h_shift').value = exp.shift;
+            }
+            let w = workers.find(x => x && x.id === document.getElementById('h_worker1')?.value);
+            document.getElementById('att_popup_title').innerText = w ? `👷 ${getWorkerLabel(w)} — Quick Entry` : '📝 Quick Attendance Entry';
+            document.getElementById('att_popup_sub').innerText = `Date: ${dStr}`;
+            document.getElementById('single_form_hdr').innerText = 'Quick Entry';
+            document.getElementById('h_btn_save_next')?.classList.add('hidden');
+            checkAttDupWarning(); showWorkerSummary(); updateLiveBonusPreview();
+            document.getElementById('attPopupModal').classList.add('active');
+            updateLiveLockUI(isAppLive);
+        }
+        function moveAttendanceShiftQuick(id) {
+            if (!requireLive() || !checkAdmin('Move shift karne ke liye Safety PIN dalein:')) return;
+            let a = attendance.find(x => x && x.id === id); if (!a) return;
+            let targetShift = (a.shift || 'Day') === 'Day' ? 'Night' : 'Day';
+            let wChk = validateWorkerShiftForDate(a.workerId, a.date, targetShift, a.id);
+            if (!wChk.ok) { alert(wChk.msg); return; }
+            if (a.machine && a.machine !== 'NONE' && a.machineNo) {
+                let mChk = validateMachineShiftSlot(a.machineNo, a.date, targetShift, !!getPaymentMode(a.mode).isShared, a.status || 'Full', a.id);
+                if (!mChk.ok) { alert(mChk.msg); return; }
+            }
+            a.shift = targetShift;
+            saveAllLocal(); syncAllToFirebase(); refreshCurrentView();
+            showToast(`🔄 Moved to ${targetShift} Shift!`);
+            if (attPopupCtx.machNo) onOwnerMachineShiftTap(attPopupCtx.machNo, attPopupCtx.shift);
+            else closeAttPopup();
         }
         function quickOwnerFixedSave(wId, status) {
             if (!requireLive()) return;
@@ -2185,13 +2317,7 @@
 
         // ====== TODAY'S PRODUCTION ON HOME ======
         function openPendingWorkerAtt(wId, dateStr) {
-            openView('v_haziri', 'h_single_grid');
-            cancelEditAttendance(wId);
-            if (dateStr) document.getElementById('h_date').value = dateStr;
-            document.getElementById('search_w1').value = '';
-            let sel = document.getElementById('h_worker1'); if (sel) sel.value = wId;
-            onSingleDateOrWorkerChange(true);
-            document.getElementById('att_form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            openManualQuickPopup(wId, dateStr || getWorkDate());
         }
         function renderDailyProduction() {
             let out = document.getElementById('dash_daily_output'), pendBox = document.getElementById('dash_pending_box'); if (!out) return;
@@ -2200,7 +2326,7 @@
             let pendingW = getActiveWorkers().filter(w => !doneIds.has(w.id) && (catFilter === 'ALL' || w.type === catFilter));
 
             if (pendBox) {
-                if (pendingW.length > 0) pendBox.innerHTML = `<div class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 text-xs space-y-1.5"><div class="font-black text-amber-950">⏳ Pending Haziri (${dStr}): ${pendingW.length} Baki</div><div class="flex flex-wrap gap-1.5">${pendingW.map(w => `<button type="button" onclick="openPendingWorkerAtt('${w.id}','${dStr}')" class="bg-white hover:bg-indigo-600 hover:text-white border border-amber-300 px-2 py-1 rounded-lg font-bold transition">[${getWorkerCode(w)}] ${w.name}</button>`).join('')}</div></div>`;
+                if (pendingW.length > 0) pendBox.innerHTML = `<div class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 text-xs space-y-1.5"><div class="font-black text-amber-950">⏳ Pending Haziri (${dStr}): ${pendingW.length} Baki (Tap = Quick Popup)</div><div class="flex flex-wrap gap-1.5">${pendingW.map(w => `<button type="button" onclick="openPendingWorkerAtt('${w.id}','${dStr}')" class="bg-white hover:bg-indigo-600 hover:text-white border border-amber-300 px-2 py-1 rounded-lg font-bold transition">[${getWorkerCode(w)}] ${w.name}</button>`).join('')}</div></div>`;
                 else pendBox.innerHTML = `<div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-xs font-bold text-emerald-800">✅ ${dStr}: All Attendance Complete</div>`;
             }
             let dayAtt = allDayAtt.filter(a => (shiftFilter === 'ALL' || (a.shift || 'Day') === shiftFilter) && (catFilter === 'ALL' || (workers.find(x => x && x.id === a.workerId)?.type === catFilter)));
@@ -2243,33 +2369,21 @@
 
         function toggleMachineFields() {
             let wId = document.getElementById('h_worker1').value, w = workers.find(x => x && x.id === wId), isM = isWorkerMachineType(w);
-            document.querySelectorAll('.machine-only-field').forEach(el => { el.style.display = isM ? '' : 'none'; });
+            document.querySelectorAll('#att_form .machine-only-field').forEach(el => { el.style.display = isM ? '' : 'none'; });
             if (isM) { toggleWorker2(); toggleExtraMachineBox(); toggleExtraMachine2Box(); }
             return isM;
         }
         function showWorkerSummary() {
-            let wId = document.getElementById('h_worker1')?.value, isM = toggleMachineFields();
-            let sumDiv = document.getElementById('w1_summary'), histSection = document.getElementById('w_history_section'), histBody = document.getElementById('w_history_body');
-            if (!sumDiv || !histSection || !histBody) return;
-            if (!wId) { sumDiv.innerHTML = ''; histSection.classList.add('hidden'); return; }
+            let wId = document.getElementById('h_worker1')?.value; toggleMachineFields();
+            let sumDiv = document.getElementById('w1_summary'); if (!sumDiv) return;
+            if (!wId) { sumDiv.innerHTML = ''; return; }
             let dStr = document.getElementById('h_date')?.value || getTodayYMD(), selM = dStr.substring(0, 7) || getSelMonth(), w = workers.find(x => x && x.id === wId);
             let exp = getWorkerExpectedMonthShift(wId, selM);
-            let shiftTag = exp.shift ? `<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-black ${exp.shift === 'Night' ? 'bg-indigo-900 text-yellow-300' : 'bg-amber-100 text-amber-900'}">${exp.shift === 'Night' ? '🌙' : '☀️'} ${exp.shift} Shift (${exp.lockedThisMonth ? 'Month Locked' : 'Auto-Switched'})</span>` : '';
+            let shiftTag = exp.shift ? `<span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-black ${exp.shift === 'Night' ? 'bg-indigo-900 text-yellow-300' : 'bg-amber-100 text-amber-900'}">${exp.shift === 'Night' ? '🌙' : '☀️'} ${exp.shift} (${exp.lockedThisMonth ? 'Month Locked' : 'Auto'})</span>` : '';
             let wAtt = attendance.filter(a => a && a.workerId === wId && a.date && a.date.startsWith(selM)).sort((a, b) => a.date.localeCompare(b.date));
-            if (!wAtt.length) { sumDiv.innerHTML = `📝 No entries in ${selM} yet.${shiftTag}`; histSection.classList.add('hidden'); return; }
-            histSection.classList.remove('hidden');
+            if (!wAtt.length) { sumDiv.innerHTML = `📝 No entries in ${selM} yet.${shiftTag}`; return; }
             let bd = buildWorkerMachineBreakdown(w, selM, wAtt), mcPills = renderMachineBreakdownPillsHtml(bd, true);
-            sumDiv.innerHTML = `<div>✅ Attendance (${selM}): <b>${calcEffDays(wAtt)} Days</b> | Last: <b>${wAtt[wAtt.length - 1].date}</b>${shiftTag}</div>${mcPills ? `<div class="mt-1">${mcPills}</div>` : ''}`;
-            histBody.innerHTML = wAtt.map(a => {
-                let unit = isAlterMachine(a.machine, a.mode) ? 'hr' : 'st', mainBon = (a.finalBonus || 0) - (a.extraBonus || 0);
-                let det = (!isM || a.machine === 'NONE') ? 'Fixed' : `<span class="bg-teal-100 text-teal-800 px-1.5 py-0.5 rounded font-bold mr-1">${a.machineNo || a.machine}</span> (${a.qty || 0} ${unit}) ${formatDesignSummaryHtml(a)}`;
-                let bonTxt = `₹${Math.round(mainBon)}`;
-                if (a.hasExtraMachine && a.extraMachine) {
-                    det += `<div class="text-[10px] text-amber-700 font-bold mt-0.5">+ Ex: ${a.extraMachineNo || a.extraMachine} (${a.extraQty || 0})</div>`;
-                    bonTxt = `<div class="text-[10px]">${a.machineNo || 'M'}: ₹${Math.round(mainBon)}</div><div class="text-[10px] text-amber-700">${a.extraMachineNo || 'Ex'}: ₹${Math.round(a.extraBonus || 0)}</div>`;
-                }
-                return `<tr class="border-b"><td class="p-2 whitespace-nowrap">${a.date} (${(a.shift || 'Day')[0]})</td><td class="p-2 font-bold">${a.status}</td><td class="p-2 text-xs">${det}</td><td class="p-2 text-red-600 text-xs">${a.note !== '-' ? a.note : ''}</td><td class="p-2 text-right font-bold text-emerald-700">${bonTxt}</td><td class="p-2 text-center whitespace-nowrap"><button type="button" data-live-req="1" onclick="triggerEditAttendance('${a.id}')" class="text-indigo-600 mr-2.5"><i class="fa-solid fa-pen"></i></button><button type="button" data-live-req="1" onclick="deleteAttendance('${a.id}')" class="text-red-500"><i class="fa-solid fa-trash"></i></button></td></tr>`;
-            }).join('');
+            sumDiv.innerHTML = `<div>✅ ${selM}: <b>${calcEffDays(wAtt)} Days</b> | Last: <b>${wAtt[wAtt.length - 1].date}</b>${shiftTag}</div>${mcPills ? `<div class="mt-1">${mcPills}</div>` : ''}`;
         }
 
         function calcMachineFixPagarPart(pmObj, machine, dateStr, status) {
@@ -2282,7 +2396,6 @@
             if (status === 'Half') daily /= 2;
             return daily * (pmObj.bonusMult ?? 1);
         }
-
         function calcProductionSplit(pmObj, machine, designCode, qty, frame, dateStr, status, designItems = null) {
             if (status === 'Absent') return { fixPagar: 0, bonus: 0, total: 0 };
             let fixPagar = calcMachineFixPagarPart(pmObj, machine, dateStr, status);
@@ -2314,7 +2427,6 @@
                         if (rule.mLim1 > 0 && qty >= rule.mLim1) baseAuto += (rule.mBon1 || 0);
                         if (rule.mLim2 > 0 && qty >= rule.mLim2) baseAuto += (rule.mBon2 || 0);
                         if (rule.mLim3 > 0 && qty >= rule.mLim3) baseAuto += (rule.mBon3 || 0);
-                        // Machine Frame-Wise Bonus Layers (F1, F2, F3)
                         if (rule.mFLim1 > 0 && frame >= rule.mFLim1) baseAuto += (rule.mFBon1 || 0);
                         if (rule.mFLim2 > 0 && frame >= rule.mFLim2) baseAuto += (rule.mFBon2 || 0);
                         if (rule.mFLim3 > 0 && frame >= rule.mFLim3) baseAuto += (rule.mFBon3 || 0);
@@ -2337,12 +2449,14 @@
             return calcProductionSplit(pmObj, machine, designCode, qty, frame, dateStr, status, designItems).total;
         }
 
-        function saveAttendance(e) {
-            e.preventDefault(); if (!requireLive()) return;
+        function saveAttendance(e, goNext = false) {
+            if (e && e.preventDefault) e.preventDefault();
+            if (!requireLive()) return;
             let editId = document.getElementById('h_edit_id').value, status = document.getElementById('h_status').value, note = document.getElementById('h_note').value.trim();
             if ((status === 'Half' || status === 'Absent') && (!note || note === '-')) { alert("Enter remarks for Half/Absent!"); return; }
             if (!note) note = "-";
             let date = document.getElementById('h_date').value, shift = document.getElementById('h_shift').value || 'Day', customBonus = parseFloat(document.getElementById('h_custom')?.value) || 0, w1 = document.getElementById('h_worker1').value, wObj = workers.find(x => x && x.id === w1), prodMode = getWorkerProdMode(wObj), isM = (prodMode === 'true' || prodMode === 'optional');
+            if (!w1 || !date) { alert("Select Worker & Date!"); return; }
 
             let shiftCheck = validateWorkerShiftForDate(w1, date, shift, editId);
             if (!shiftCheck.ok) { alert(shiftCheck.msg); return; }
@@ -2360,6 +2474,10 @@
             if (isM) {
                 mode = document.getElementById('h_mode').value; pmObj = getPaymentMode(mode);
                 machineNo = document.getElementById('h_machine_no').value || '';
+                // STRICT 1 MACHINE = 1 WORKER PER SHIFT (ONLY 50-50 ALLOWED 2 PARTNERS)
+                let slotChk = validateMachineShiftSlot(machineNo, date, shift, !!pmObj.isShared, status, editId);
+                if (!slotChk.ok) { alert(slotChk.msg); return; }
+
                 runningHeads = parseFloat(document.getElementById('h_run_heads')?.value) || getMachineHeads(machineNo) || 0;
                 machine = document.getElementById('h_machine').value;
                 designItems = readAttDesignRows(); qty = designItems.reduce((s, it) => s + it.qty, 0); frame = designItems.reduce((s, it) => s + it.frame, 0);
@@ -2371,6 +2489,8 @@
                 if (hasExtraMachine) {
                     extraMode = document.getElementById('h_extra_mode').value; extraPmObj = getPaymentMode(extraMode);
                     extraMachineNo = document.getElementById('h_extra_machine_no').value || '';
+                    let ex1SlotChk = validateMachineShiftSlot(extraMachineNo, date, shift, !!extraPmObj.isShared, status, editId);
+                    if (!ex1SlotChk.ok) { alert(`Ex-1 ${ex1SlotChk.msg}`); return; }
                     extraRunningHeads = parseFloat(document.getElementById('h_ex_run_heads')?.value) || getMachineHeads(extraMachineNo) || 0;
                     extraMachine = document.getElementById('h_extra_machine').value;
                     extraDesign = document.getElementById('h_extra_design').value || "-"; extraQty = parseFloat(document.getElementById('h_extra_qty').value) || 0; extraFrame = parseFloat(document.getElementById('h_extra_frame').value) || 0;
@@ -2384,6 +2504,8 @@
                     extra2Mode = document.getElementById('h_extra2_mode').value; if ((getPaymentMode(extra2Mode).dayMult ?? 0) !== 0) extra2Mode = 'ExtraStitch';
                     extra2PmObj = getPaymentMode(extra2Mode);
                     extra2MachineNo = document.getElementById('h_extra2_machine_no').value || '';
+                    let ex2SlotChk = validateMachineShiftSlot(extra2MachineNo, date, shift, !!extra2PmObj.isShared, status, editId);
+                    if (!ex2SlotChk.ok) { alert(`Ex-2 ${ex2SlotChk.msg}`); return; }
                     extra2RunningHeads = parseFloat(document.getElementById('h_ex2_run_heads')?.value) || getMachineHeads(extra2MachineNo) || 0;
                     extra2Machine = document.getElementById('h_extra2_machine').value;
                     extra2Design = document.getElementById('h_extra2_design').value || "-"; extra2Qty = parseFloat(document.getElementById('h_extra2_qty').value) || 0; extra2Frame = parseFloat(document.getElementById('h_extra2_frame').value) || 0;
@@ -2402,10 +2524,11 @@
                 showToast("✅ Updated!");
             } else if (pmObj.isShared && isM) {
                 let w2 = document.getElementById('h_worker2').value;
+                if (!w2 || w2 === w1) { alert("Select a different 2nd Partner Worker for 50-50!"); return; }
                 let w2Chk = validateWorkerShiftForDate(w2, date, shift); if (!w2Chk.ok) { alert(w2Chk.msg); return; }
                 let sc = customBonus / 2, se = (extraPmObj?.isShared ? extraBonus : extraBonus / 2), st = primaryBonus + se + sc;
                 attendance.push({ ...baseEntry, workerId: w1, customBonus: sc, extraBonus: se, finalBonus: st }, { ...baseEntry, id: "A_" + (ts + 1), workerId: w2, customBonus: sc, extraBonus: se, finalBonus: st });
-                showToast("✅ Saved (50-50)!");
+                showToast("✅ Saved (🤝 50-50)!");
             } else {
                 attendance.push({ ...baseEntry, workerId: w1, finalBonus: primaryBonus + extraBonus + customBonus });
                 if (hasExtraMachine && extraPmObj?.isShared && extraW2 && extraW2 !== w1) {
@@ -2421,12 +2544,26 @@
                 }
             }
 
-            saveAllLocal(); cancelEditAttendance(w1); refreshCurrentView(); syncAllToFirebase();
+            let savedMc = machineNo || attPopupCtx.machNo, savedDate = date, savedShift = shift;
+            saveAllLocal(); refreshCurrentView(); syncAllToFirebase();
+
+            if (goNext && !editId && savedMc) {
+                let nextMc = findNextPendingMachineSlot(savedMc, savedDate, savedShift);
+                if (nextMc) {
+                    onOwnerMachineShiftTap(nextMc, savedShift);
+                    showToast(`➡️ Next Baki: ${nextMc} (${savedShift})`);
+                    return;
+                } else showToast(`🎉 All ${savedShift} Machines Done!`);
+            }
+            closeAttPopup();
         }
         function triggerEditAttendance(id) {
-            if (!requireLive() || !checkAdmin()) return;
+            if (!requireLive() || !checkAdmin('Update karne ke liye Safety PIN dalein:')) return;
             let a = attendance.find(x => x && x.id === id); if (!a) return;
-            openView('v_haziri', 'h_single_grid');
+            document.getElementById('att_popup_form_wrap').classList.remove('hidden');
+            document.getElementById('att_popup_title').innerText = `✏️ Update Entry — ${a.machineNo || 'Fixed'} (${a.shift || 'Day'})`;
+            document.getElementById('att_popup_sub').innerText = `Date: ${a.date}`;
+            document.getElementById('single_form_hdr').innerText = 'Edit Saved Entry';
             document.getElementById('h_edit_id').value = a.id; document.getElementById('h_date').value = a.date; document.getElementById('h_shift').value = a.shift || 'Day'; document.getElementById('h_status').value = a.status || 'Full';
             let wSel = document.getElementById('h_worker1'); if (!Array.from(wSel.options).some(o => o.value === a.workerId)) { let wObj = workers.find(x => x.id === a.workerId); if (wObj) { let opt = document.createElement('option'); opt.value = wObj.id; opt.text = getWorkerLabel(wObj); wSel.appendChild(opt); } }
             wSel.value = a.workerId; document.getElementById('h_mode').value = a.mode || 'Normal';
@@ -2443,16 +2580,21 @@
                 document.getElementById('h_extra_design').value = (!a.extraDesign || a.extraDesign === '-') ? '' : a.extraDesign;
                 document.getElementById('h_extra_qty').value = a.extraQty || ''; document.getElementById('h_extra_frame').value = a.extraFrame || '';
             }
-            document.getElementById('h_btn_save').innerHTML = `<i class="fa-solid fa-check mr-1"></i> Update`; document.getElementById('h_btn_save').classList.replace('bg-indigo-600', 'bg-emerald-600'); document.getElementById('h_btn_cancel').classList.remove('hidden');
+            document.getElementById('h_btn_save').innerHTML = `<i class="fa-solid fa-check mr-1"></i> Update Entry`;
+            document.getElementById('h_btn_save').classList.replace('bg-indigo-600', 'bg-emerald-600');
+            document.getElementById('h_btn_save_next')?.classList.add('hidden');
             checkAttDupWarning(); toggleMachineFields(); toggleWorker2(); toggleExtraMachineBox(); toggleExtraMachine2Box(); updateLiveBonusPreview();
-            document.getElementById('att_form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            document.getElementById('attPopupModal').classList.add('active');
+            document.getElementById('att_popup_form_wrap')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
         function deleteAttendance(id) {
-            if (!requireLive() || !checkAdmin() || !confirm("Delete Entry?")) return;
-            let kw = document.getElementById('h_worker1').value;
+            if (!requireLive() || !checkAdmin('Delete karne ke liye Safety PIN dalein:') || !confirm("Delete Entry?")) return;
             attendance = attendance.filter(a => a && a.id !== id);
-            saveAllLocal(); if (document.getElementById('h_edit_id').value === id) cancelEditAttendance(kw);
-            showToast("Deleted!"); refreshCurrentView(); syncAllToFirebase();
+            saveAllLocal(); showToast("🗑️ Deleted!"); refreshCurrentView(); syncAllToFirebase();
+            if (document.getElementById('attPopupModal')?.classList.contains('active')) {
+                if (attPopupCtx.machNo) onOwnerMachineShiftTap(attPopupCtx.machNo, attPopupCtx.shift);
+                else closeAttPopup();
+            }
         }
         function cancelEditAttendance(keepWorkerId) {
             document.getElementById('h_edit_id').value = ''; document.getElementById('att_form').reset();
@@ -2461,7 +2603,8 @@
             refreshDropdowns(); resetAttDesignRows();
             if (keepWorkerId && Array.from(document.getElementById('h_worker1').options).some(o => o.value === keepWorkerId)) document.getElementById('h_worker1').value = keepWorkerId;
             autoSelectMachineType('h_machine_no', 'h_machine', 'h_run_heads');
-            document.getElementById('h_btn_save').innerHTML = `<i class="fa-solid fa-check-circle mr-1"></i> <span>${t('save_entry')}</span>`; document.getElementById('h_btn_save').classList.replace('bg-emerald-600', 'bg-indigo-600'); document.getElementById('h_btn_cancel').classList.add('hidden');
+            document.getElementById('h_btn_save').innerHTML = `<i class="fa-solid fa-check-circle mr-1"></i> <span>${t('save_entry')}</span>`;
+            document.getElementById('h_btn_save').classList.replace('bg-emerald-600', 'bg-indigo-600');
             checkAttDupWarning(); toggleMachineFields(); toggleExtraMachineBox(); toggleExtraMachine2Box(); updateLiveBonusPreview();
         }
         // ====== AUTO-DRAFT STORAGE (1 WORKER MONTH BULK & BULK UPAD) ======
@@ -2507,14 +2650,55 @@
         function loadUpadDraft() { try { return JSON.parse(localStorage.getItem('karkhana_draft_upad') || 'null'); } catch (e) { return null; } }
         function clearUpadDraft() { try { localStorage.removeItem('karkhana_draft_upad'); } catch (e) {} }
 
-        // ====== 1 WORKER FULL MONTH BULK (AUTO-SHIFT ROTATION + CROSS-SHIFT LOCK + EX-1/EX-2 + 50-50) ======
+        // ====== 1 WORKER FULL MONTH BULK (1-TIME PIN INLINE EDIT + EVERY-TIME PIN DELETE) ======
         function setWmSelVal(sel, val) {
             if (!sel || val === undefined || val === null || val === '') return;
             if (!Array.from(sel.options).some(o => o.value === val)) { let opt = document.createElement('option'); opt.value = val; opt.text = val; sel.appendChild(opt); }
             sel.value = val;
         }
+        function updateWmEditModeUI() {
+            let btn = document.getElementById('wm_edit_mode_btn'), ban = document.getElementById('wm_edit_banner');
+            if (btn) {
+                btn.textContent = wmEditModeUnlocked ? '🔓 Edit Mode ON (Lock)' : '🔒 Unlock Edit Mode';
+                btn.className = wmEditModeUnlocked
+                    ? 'bg-indigo-600 hover:bg-indigo-700 text-white border border-indigo-700 px-3 py-1.5 rounded-full text-xs font-black shadow'
+                    : 'bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-400 px-3 py-1.5 rounded-full text-xs font-black shadow-sm';
+            }
+            if (ban) ban.classList.toggle('hidden', !wmEditModeUnlocked);
+        }
+        function toggleWmEditMode() {
+            if (!requireLive()) return;
+            if (wmEditModeUnlocked) { lockWmEditMode(true); return; }
+            if (!checkAdmin('Inline Edit Mode kholne ke liye 1 baar Safety PIN dalein:')) return;
+            wmEditModeUnlocked = true;
+            updateWmEditModeUI();
+            renderWorkerMonthBulkTable(true);
+            showToast('🔓 Edit Mode Unlocked! Ab yahi jitna chahein update karein.');
+        }
+        function unlockWmEditModeForRow(dateStr) {
+            if (!requireLive()) return;
+            if (!wmEditModeUnlocked) {
+                if (!checkAdmin('Inline Edit Mode kholne ke liye 1 baar Safety PIN dalein:')) return;
+                wmEditModeUnlocked = true;
+                updateWmEditModeUI();
+                renderWorkerMonthBulkTable(true);
+                showToast('🔓 Edit Mode Unlocked! Ab sab rows yahi edit ho sakti hain.');
+            }
+            let row = document.querySelector(`#wm_att_body .wm-att-row[data-date="${dateStr}"]`);
+            if (row) {
+                row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                (row.querySelector('.wm-qty') || row.querySelector('.wm-status'))?.focus();
+            }
+        }
+        function lockWmEditMode(reRender = true) {
+            let wasOn = wmEditModeUnlocked;
+            wmEditModeUnlocked = false;
+            updateWmEditModeUI();
+            if (reRender && wasOn) renderWorkerMonthBulkTable(true);
+        }
         function deleteWmDayEntry(mainId, ex2Id = '') {
-            if (!requireLive() || !checkAdmin() || !confirm('Delete this saved day entry?')) return;
+            // DELETE PAR HAR BAAR PIN MANGEGA (CHAHE EDIT MODE UNLOCKED HO YA NAHI)
+            if (!requireLive() || !checkAdmin('Delete karne ke liye Safety PIN dalein:') || !confirm('Delete this saved day entry?')) return;
             attendance = attendance.filter(a => a && a.id !== mainId && (!ex2Id || a.id !== ex2Id));
             saveAllLocal(); showToast('🗑️ Entry Deleted!'); refreshCurrentView(); syncAllToFirebase();
         }
@@ -2525,13 +2709,15 @@
             if (exp.shift && document.getElementById('wm_shift')) document.getElementById('wm_shift').value = exp.shift;
         }
         function onWmMonthChange() {
+            lockWmEditMode(false);
             applyWmExpectedShift();
             renderWorkerMonthBulkTable(false);
         }
         function initWorkerMonthBulkPanel() {
+            lockWmEditMode(false);
             let wmMonth = document.getElementById('wm_month'); if (wmMonth && !wmMonth.value) wmMonth.value = getSelMonth();
-            let mainW = document.getElementById('h_worker1')?.value, wmW = document.getElementById('wm_worker');
-            if (wmW && !wmW.value && mainW && Array.from(wmW.options).some(o => o.value === mainW)) wmW.value = mainW;
+            let wmW = document.getElementById('wm_worker');
+            if (wmW && !wmW.value && wmW.options.length) wmW.selectedIndex = 0;
             onWmWorkerChange();
         }
         function updateWmExtraInfoBanner(exNum) {
@@ -2552,6 +2738,7 @@
             infoEl.innerText = parts.join(' • ');
         }
         function onWmWorkerChange() {
+            lockWmEditMode(false);
             applyWmExpectedShift();
             let wId = document.getElementById('wm_worker')?.value, w = workers.find(x => x && x.id === wId), isM = isWorkerMachineType(w);
             document.getElementById('wm_mach_setup_bar')?.classList.toggle('hidden', !isM);
@@ -2618,12 +2805,14 @@
             });
             saveWmDraft();
         }
-        function snapshotWmRows() {
+        function snapshotWmRows(includeDirtyExisting = false) {
             let snap = {};
             document.querySelectorAll('#wm_att_body .wm-att-row').forEach(tr => {
-                if (tr.dataset.exists === 'true' || tr.dataset.otherhit === 'true') return;
+                if (tr.dataset.otherhit === 'true') return;
+                if (tr.dataset.exists === 'true' && !(includeDirtyExisting && tr.dataset.dirty === 'true')) return;
                 snap[tr.dataset.date] = {
-                    chk: !!tr.querySelector('.wm-chk')?.checked, status: tr.querySelector('.wm-status')?.value || 'Full',
+                    chk: !!tr.querySelector('.wm-chk')?.checked, dirty: tr.dataset.dirty === 'true',
+                    status: tr.querySelector('.wm-status')?.value || 'Full',
                     mode: tr.querySelector('.wm-mode')?.value || '', machno: tr.querySelector('.wm-machno')?.value || '',
                     machine: tr.querySelector('.wm-machine')?.value || '', base: tr.querySelector('.wm-base')?.value || '',
                     design: tr.querySelector('.wm-design')?.value || '', qty: tr.querySelector('.wm-qty')?.value || '',
@@ -2635,9 +2824,21 @@
             });
             return snap;
         }
+        function onWmEditRowTouched(el) {
+            let tr = el?.closest('tr'); if (!tr || tr.dataset.exists !== 'true' || !wmEditModeUnlocked) return;
+            let chk = tr.querySelector('.wm-chk');
+            let isEditing = chk ? chk.checked : true;
+            tr.dataset.dirty = isEditing ? 'true' : 'false';
+            tr.classList.toggle('bg-blue-100/80', isEditing);
+            tr.classList.toggle('bg-emerald-50/70', !isEditing);
+            let badge = tr.querySelector('.wm-edit-tag');
+            if (badge) badge.classList.toggle('hidden', !isEditing);
+            updateWmSelectedCount();
+        }
         function renderWorkerMonthBulkTable(preserveTyped = false) {
             updateBaseDesignDatalist();
-            let prevSnap = preserveTyped ? snapshotWmRows() : {}, savedDraft = loadWmDraft(getWmDraftKey());
+            updateWmEditModeUI();
+            let prevSnap = preserveTyped ? snapshotWmRows(true) : {}, savedDraft = loadWmDraft(getWmDraftKey());
             let mergedSnap = (savedDraft && savedDraft.rows) ? { ...savedDraft.rows, ...prevSnap } : prevSnap;
             document.getElementById('wm_draft_badge')?.classList.toggle('hidden', !savedDraft);
 
@@ -2662,7 +2863,7 @@
             else {
                 let ex1Th = useEx1 ? `<th class="p-2 border-b bg-amber-200 text-amber-950 text-center w-10">Ex1</th><th class="p-2 border-b bg-amber-100">Ex1 M/C</th><th class="p-2 border-b bg-amber-100">Ex1 Des</th><th class="p-2 border-b bg-amber-100">Ex1 St</th><th class="p-2 border-b bg-amber-100">Ex1 Fr</th>` : '';
                 let ex2Th = useEx2 ? `<th class="p-2 border-b bg-orange-200 text-orange-950 text-center w-10">Ex2</th><th class="p-2 border-b bg-orange-100">Ex2 M/C</th><th class="p-2 border-b bg-orange-100">Ex2 Des</th><th class="p-2 border-b bg-orange-100">Ex2 St</th><th class="p-2 border-b bg-orange-100">Ex2 Fr</th>` : '';
-                head.innerHTML = `<tr><th class="p-2 border-b text-center w-10">✓</th><th class="p-2 border-b min-w-[165px]">Date</th><th class="p-2 border-b">Status</th><th class="p-2 border-b">Mode</th><th class="p-2 border-b">M/C No</th><th class="p-2 border-b">Rule</th><th class="p-2 border-b">Base</th><th class="p-2 border-b">Part</th><th class="p-2 border-b">St/Hrs</th><th class="p-2 border-b">Fr</th>${ex1Th}${ex2Th}<th class="p-2 border-b">Cust ₹</th><th class="p-2 border-b">Note</th><th class="p-2 border-b text-right min-w-[95px]">M/C Ex/Bonus</th></tr>`;
+                head.innerHTML = `<tr><th class="p-2 border-b text-center w-10">✓</th><th class="p-2 border-b min-w-[175px]">Date</th><th class="p-2 border-b">Status</th><th class="p-2 border-b">Mode</th><th class="p-2 border-b">M/C No</th><th class="p-2 border-b">Rule</th><th class="p-2 border-b">Base</th><th class="p-2 border-b">Part</th><th class="p-2 border-b">St/Hrs</th><th class="p-2 border-b">Fr</th>${ex1Th}${ex2Th}<th class="p-2 border-b">Cust ₹</th><th class="p-2 border-b">Note</th><th class="p-2 border-b text-right min-w-[95px]">M/C Ex/Bonus</th></tr>`;
             }
 
             let pmOpts = paymentModes.filter(Boolean).map(pm => `<option value="${pm.id}">${pm.name}</option>`).join('');
@@ -2676,7 +2877,9 @@
                 let savedAtt = dayRecs.find(a => !String(a.id || '').includes('_EX2_') && !String(a.id || '').includes('_EX1P_') && !String(a.id || '').includes('_EX2P_')) || dayRecs[0] || null;
                 let savedEx2 = dayRecs.find(a => savedAtt && a.id !== savedAtt.id && (String(a.id || '').includes('_EX2_') || String(a.id || '').includes('_EX2P_'))) || null;
                 let otherHit = !savedAtt && attendance.some(a => a && a.workerId === w.id && a.date === dateStr && (a.shift || 'Day') === otherShift);
-                let exists = !!savedAtt, lockedRow = exists || otherHit;
+                let exists = !!savedAtt;
+                // Saved row is ONLY disabled when Edit Mode is LOCKED; unlocked = inline editable right here!
+                let lockedRow = otherHit || (exists && !wmEditModeUnlocked);
 
                 if (exists) {
                     savedByDate[dateStr] = { main: savedAtt, ex2: savedEx2 };
@@ -2688,22 +2891,33 @@
                     mBon += (savedAtt.finalBonus || 0) + (savedEx2 ? (savedEx2.finalBonus || 0) : 0);
                 }
 
-                let disAttr = lockedRow ? 'disabled' : '', rowCls = exists ? 'bg-emerald-50/70' : (otherHit ? 'bg-red-50/60 opacity-70' : (isSun ? 'bg-amber-50/40' : ''));
+                let disAttr = lockedRow ? 'disabled' : '';
+                let rowCls = exists ? 'bg-emerald-50/70' : (otherHit ? 'bg-red-50/60 opacity-70' : (isSun ? 'bg-amber-50/40' : ''));
                 let sunTag = isSun ? `<span class="bg-amber-200 text-amber-900 px-1 rounded text-[9px] font-bold ml-1">Sun</span>` : '';
                 let otherTag = otherHit ? `<span class="bg-red-100 text-red-700 border border-red-300 px-1.5 py-0.5 rounded text-[9px] font-black ml-1">🚫 ${otherShift} Done</span>` : '';
-                let savedActions = exists ? `<span class="inline-flex items-center gap-1 ml-1"><span class="bg-emerald-100 text-emerald-800 border border-emerald-300 px-1 rounded text-[9px] font-bold">🔒</span><button type="button" data-live-req="1" onclick="triggerEditAttendance('${savedAtt.id}')" class="bg-white text-indigo-700 border px-1 rounded text-[10px]"><i class="fa-solid fa-pen"></i></button><button type="button" data-live-req="1" onclick="deleteWmDayEntry('${savedAtt.id}','${savedEx2 ? savedEx2.id : ''}')" class="bg-white text-red-600 border px-1 rounded text-[10px]"><i class="fa-solid fa-trash"></i></button></span>` : '';
-                let chkCell = exists ? '<span class="text-emerald-600 font-black">✓</span>' : (otherHit ? '<span class="text-red-500 font-black">✕</span>' : `<input type="checkbox" class="wm-chk w-4 h-4 accent-emerald-600" onchange="updateWmSelectedCount(); saveWmDraft();">`);
+                let editBtnHtml = exists && !wmEditModeUnlocked
+                    ? `<button type="button" data-live-req="1" onclick="unlockWmEditModeForRow('${dateStr}')" class="bg-white text-indigo-700 border px-1 rounded text-[10px]" title="Unlock Inline Edit (1-Time PIN)"><i class="fa-solid fa-pen"></i></button>`
+                    : (exists ? `<span class="wm-edit-tag hidden bg-blue-600 text-white px-1 rounded text-[9px] font-black">Edited</span>` : '');
+                let savedActions = exists ? `<span class="inline-flex items-center gap-1 ml-1">${!wmEditModeUnlocked ? '<span class="bg-emerald-100 text-emerald-800 border border-emerald-300 px-1 rounded text-[9px] font-bold">🔒</span>' : '<span class="bg-indigo-100 text-indigo-800 border border-indigo-300 px-1 rounded text-[9px] font-bold">🔓</span>'}${editBtnHtml}<button type="button" data-live-req="1" onclick="deleteWmDayEntry('${savedAtt.id}','${savedEx2 ? savedEx2.id : ''}')" class="bg-white text-red-600 border px-1 rounded text-[10px]" title="Delete (PIN Required)"><i class="fa-solid fa-trash"></i></button></span>` : '';
+                let chkCell = otherHit
+                    ? '<span class="text-red-500 font-black">✕</span>'
+                    : (exists
+                        ? (wmEditModeUnlocked
+                            ? `<input type="checkbox" class="wm-chk w-4 h-4 accent-blue-600" title="Check to Update" onchange="onWmEditRowTouched(this)">`
+                            : '<span class="text-emerald-600 font-black">✓</span>')
+                        : `<input type="checkbox" class="wm-chk w-4 h-4 accent-emerald-600" onchange="updateWmSelectedCount(); saveWmDraft();">`);
 
                 let extraPills = '';
                 if (exists && !useEx1 && savedAtt.hasExtraMachine) extraPills += `<div class="mt-0.5"><span class="bg-amber-100 text-amber-900 px-1 rounded text-[9px] font-bold">+Ex1:${savedAtt.extraMachineNo || '-'} (₹${Math.round(savedAtt.extraBonus || 0)})</span></div>`;
                 if (exists && !useEx2 && savedEx2) extraPills += `<div class="mt-0.5"><span class="bg-orange-100 text-orange-900 px-1 rounded text-[9px] font-bold">+Ex2:${savedEx2.machineNo || '-'} (₹${Math.round(savedEx2.finalBonus || 0)})</span></div>`;
+                let dataIds = exists ? `data-mainid="${savedAtt.id}" data-ex2id="${savedEx2 ? savedEx2.id : ''}"` : 'data-mainid="" data-ex2id=""';
 
                 if (!isM) {
-                    rowsHtml += `<tr class="wm-att-row ${rowCls}" data-date="${dateStr}" data-issun="${isSun}" data-ismach="false" data-prodmode="false" data-exists="${exists}" data-otherhit="${otherHit}"><td class="p-2 text-center">${chkCell}</td><td class="p-2 font-bold whitespace-nowrap">${dateStr} (${dayName})${sunTag}${otherTag}${savedActions}</td><td class="p-1.5"><select class="wm-status w-full border p-1.5 rounded bg-indigo-50 font-bold" ${disAttr} onchange="onWmRowChange(this, true)"><option value="Full">✅ Full</option><option value="Half">🌗 Half</option><option value="Absent">❌ Absent</option></select></td><td class="p-1.5"><input type="text" class="wm-note w-full border p-1.5 rounded bg-red-50/40" ${disAttr} placeholder="Note..." oninput="saveWmDraft()"></td></tr>`;
+                    rowsHtml += `<tr class="wm-att-row ${rowCls}" data-date="${dateStr}" data-issun="${isSun}" data-ismach="false" data-prodmode="false" data-exists="${exists}" data-dirty="false" data-otherhit="${otherHit}" ${dataIds}><td class="p-2 text-center">${chkCell}</td><td class="p-2 font-bold whitespace-nowrap">${dateStr} (${dayName})${sunTag}${otherTag}${savedActions}</td><td class="p-1.5"><select class="wm-status w-full border p-1.5 rounded bg-indigo-50 font-bold" ${disAttr} onchange="onWmRowChange(this, true)"><option value="Full">✅ Full</option><option value="Half">🌗 Half</option><option value="Absent">❌ Absent</option></select></td><td class="p-1.5"><input type="text" class="wm-note w-full border p-1.5 rounded bg-red-50/40" ${disAttr} placeholder="Note..." oninput="onWmNoteEdit(this)"></td></tr>`;
                 } else {
-                    let ex1Td = useEx1 ? `<td class="p-1 bg-amber-100/80 text-center"><input type="checkbox" class="wm-ex1-chk w-4 h-4 accent-amber-600" ${disAttr} onchange="onWmExDayCheck(this, 1)"></td><td class="p-1 bg-amber-50/70"><select class="wm-ex1-machno w-full border border-amber-300 p-1.5 rounded bg-white font-bold" ${disAttr} onchange="onWmRowChange(this)">${mnOpts}</select></td><td class="p-1 bg-amber-50/70"><input type="text" list="att_base_designs_list" class="wm-ex1-des w-full border border-amber-300 p-1.5 rounded bg-white font-bold" ${disAttr} placeholder="Des" oninput="onWmExInput(this, 1)"></td><td class="p-1 bg-amber-50/70"><input type="number" step="any" class="wm-ex1-qty w-full border border-amber-400 p-1.5 rounded bg-white font-bold" ${disAttr} placeholder="0" oninput="onWmExInput(this, 1)"></td><td class="p-1 bg-amber-50/70"><input type="number" class="wm-ex1-fr w-full border border-amber-300 p-1.5 rounded bg-white" ${disAttr} placeholder="0" oninput="onWmExInput(this, 1)"></td>` : '';
-                    let ex2Td = useEx2 ? `<td class="p-1 bg-orange-100/80 text-center"><input type="checkbox" class="wm-ex2-chk w-4 h-4 accent-orange-600" ${disAttr} onchange="onWmExDayCheck(this, 2)"></td><td class="p-1 bg-orange-50/70"><select class="wm-ex2-machno w-full border border-orange-300 p-1.5 rounded bg-white font-bold" ${disAttr} onchange="onWmRowChange(this)">${mnOpts}</select></td><td class="p-1 bg-orange-50/70"><input type="text" list="att_base_designs_list" class="wm-ex2-des w-full border border-orange-300 p-1.5 rounded bg-white font-bold" ${disAttr} placeholder="Des" oninput="onWmExInput(this, 2)"></td><td class="p-1 bg-orange-50/70"><input type="number" step="any" class="wm-ex2-qty w-full border border-orange-400 p-1.5 rounded bg-white font-bold" ${disAttr} placeholder="0" oninput="onWmExInput(this, 2)"></td><td class="p-1 bg-orange-50/70"><input type="number" class="wm-ex2-fr w-full border border-orange-300 p-1.5 rounded bg-white" ${disAttr} placeholder="0" oninput="onWmExInput(this, 2)"></td>` : '';
-                    rowsHtml += `<tr class="wm-att-row ${rowCls}" data-date="${dateStr}" data-issun="${isSun}" data-ismach="true" data-prodmode="${pMode}" data-exists="${exists}" data-otherhit="${otherHit}"><td class="p-1.5 text-center">${chkCell}</td><td class="p-1.5 font-bold whitespace-nowrap">${dateStr} (${dayName})${sunTag}${otherTag}${savedActions}${extraPills}</td><td class="p-1"><select class="wm-status w-full border p-1.5 rounded bg-indigo-50 font-bold" ${disAttr} onchange="onWmRowChange(this, true)"><option value="Full">Full</option><option value="Half">Half</option><option value="Absent">Absent</option></select></td><td class="p-1"><select class="wm-mode w-full border p-1.5 rounded bg-white" ${disAttr} onchange="onWmRowModeChange(this)">${pmOpts}</select></td><td class="p-1"><select class="wm-machno w-full border border-teal-300 p-1.5 rounded bg-teal-50 font-bold" ${disAttr} onchange="onWmMachNoChange(this)">${mnOpts}</select></td><td class="p-1"><select class="wm-machine w-full border p-1.5 rounded bg-white" ${disAttr} onchange="onWmRowChange(this)">${machOpts}</select></td><td class="p-1"><input type="text" list="att_base_designs_list" class="wm-base w-full border border-indigo-200 p-1.5 rounded bg-white font-bold" ${disAttr} placeholder="1370" oninput="onWmBaseInput(this)"></td><td class="p-1"><select class="wm-design w-full border border-emerald-200 p-1.5 rounded bg-white font-bold" ${disAttr} onchange="onWmDesignChange(this)"><option value="">Manual</option></select></td><td class="p-1"><input type="number" step="any" class="wm-qty w-full border p-1.5 rounded bg-white font-black" ${disAttr} placeholder="0" oninput="onWmRowChange(this, true)"></td><td class="p-1"><input type="number" class="wm-frame w-full border p-1.5 rounded bg-white font-bold" ${disAttr} placeholder="0" oninput="onWmRowChange(this)"></td>${ex1Td}${ex2Td}<td class="p-1"><input type="number" class="wm-custom w-full border p-1.5 rounded bg-emerald-50" ${disAttr} value="0" oninput="onWmRowChange(this)"></td><td class="p-1"><input type="text" class="wm-note w-full border p-1.5 rounded bg-red-50/40" ${disAttr} placeholder="Note" oninput="saveWmDraft()"></td><td class="p-1.5 text-right font-black text-emerald-700 wm-est">₹0</td></tr>`;
+                    let ex1Td = useEx1 ? `<td class="p-1 bg-amber-100/80 text-center"><input type="checkbox" class="wm-ex1-chk w-4 h-4 accent-amber-600" ${disAttr} onchange="onWmExDayCheck(this, 1)"></td><td class="p-1 bg-amber-50/70"><select class="wm-ex1-machno w-full border border-amber-300 p-1.5 rounded bg-white font-bold" ${disAttr} onchange="onWmRowChange(this, true)">${mnOpts}</select></td><td class="p-1 bg-amber-50/70"><input type="text" list="att_base_designs_list" class="wm-ex1-des w-full border border-amber-300 p-1.5 rounded bg-white font-bold" ${disAttr} placeholder="Des" oninput="onWmExInput(this, 1)"></td><td class="p-1 bg-amber-50/70"><input type="number" step="any" class="wm-ex1-qty w-full border border-amber-400 p-1.5 rounded bg-white font-bold" ${disAttr} placeholder="0" oninput="onWmExInput(this, 1)"></td><td class="p-1 bg-amber-50/70"><input type="number" class="wm-ex1-fr w-full border border-amber-300 p-1.5 rounded bg-white" ${disAttr} placeholder="0" oninput="onWmExInput(this, 1)"></td>` : '';
+                    let ex2Td = useEx2 ? `<td class="p-1 bg-orange-100/80 text-center"><input type="checkbox" class="wm-ex2-chk w-4 h-4 accent-orange-600" ${disAttr} onchange="onWmExDayCheck(this, 2)"></td><td class="p-1 bg-orange-50/70"><select class="wm-ex2-machno w-full border border-orange-300 p-1.5 rounded bg-white font-bold" ${disAttr} onchange="onWmRowChange(this, true)">${mnOpts}</select></td><td class="p-1 bg-orange-50/70"><input type="text" list="att_base_designs_list" class="wm-ex2-des w-full border border-orange-300 p-1.5 rounded bg-white font-bold" ${disAttr} placeholder="Des" oninput="onWmExInput(this, 2)"></td><td class="p-1 bg-orange-50/70"><input type="number" step="any" class="wm-ex2-qty w-full border border-orange-400 p-1.5 rounded bg-white font-bold" ${disAttr} placeholder="0" oninput="onWmExInput(this, 2)"></td><td class="p-1 bg-orange-50/70"><input type="number" class="wm-ex2-fr w-full border border-orange-300 p-1.5 rounded bg-white" ${disAttr} placeholder="0" oninput="onWmExInput(this, 2)"></td>` : '';
+                    rowsHtml += `<tr class="wm-att-row ${rowCls}" data-date="${dateStr}" data-issun="${isSun}" data-ismach="true" data-prodmode="${pMode}" data-exists="${exists}" data-dirty="false" data-otherhit="${otherHit}" ${dataIds}><td class="p-1.5 text-center">${chkCell}</td><td class="p-1.5 font-bold whitespace-nowrap">${dateStr} (${dayName})${sunTag}${otherTag}${savedActions}${extraPills}</td><td class="p-1"><select class="wm-status w-full border p-1.5 rounded bg-indigo-50 font-bold" ${disAttr} onchange="onWmRowChange(this, true)"><option value="Full">Full</option><option value="Half">Half</option><option value="Absent">Absent</option></select></td><td class="p-1"><select class="wm-mode w-full border p-1.5 rounded bg-white" ${disAttr} onchange="onWmRowModeChange(this)">${pmOpts}</select></td><td class="p-1"><select class="wm-machno w-full border border-teal-300 p-1.5 rounded bg-teal-50 font-bold" ${disAttr} onchange="onWmMachNoChange(this)">${mnOpts}</select></td><td class="p-1"><select class="wm-machine w-full border p-1.5 rounded bg-white" ${disAttr} onchange="onWmRowChange(this, true)">${machOpts}</select></td><td class="p-1"><input type="text" list="att_base_designs_list" class="wm-base w-full border border-indigo-200 p-1.5 rounded bg-white font-bold" ${disAttr} placeholder="1370" oninput="onWmBaseInput(this)"></td><td class="p-1"><select class="wm-design w-full border border-emerald-200 p-1.5 rounded bg-white font-bold" ${disAttr} onchange="onWmDesignChange(this)"><option value="">Manual</option></select></td><td class="p-1"><input type="number" step="any" class="wm-qty w-full border p-1.5 rounded bg-white font-black" ${disAttr} placeholder="0" oninput="onWmRowChange(this, true)"></td><td class="p-1"><input type="number" class="wm-frame w-full border p-1.5 rounded bg-white font-bold" ${disAttr} placeholder="0" oninput="onWmRowChange(this, true)"></td>${ex1Td}${ex2Td}<td class="p-1"><input type="number" class="wm-custom w-full border p-1.5 rounded bg-emerald-50" ${disAttr} value="0" oninput="onWmRowChange(this, true)"></td><td class="p-1"><input type="text" class="wm-note w-full border p-1.5 rounded bg-red-50/40" ${disAttr} placeholder="Note" oninput="onWmNoteEdit(this)"></td><td class="p-1.5 text-right font-black text-emerald-700 wm-est">₹0</td></tr>`;
                 }
             }
             tbody.innerHTML = rowsHtml;
@@ -2734,35 +2948,36 @@
                 if (tr.dataset.otherhit === 'true') return;
                 if (tr.dataset.exists === 'true') {
                     let rec = savedByDate[dKey]; if (!rec || !rec.main) return;
-                    let a = rec.main, ex2 = rec.ex2;
-                    setWmSelVal(tr.querySelector('.wm-status'), a.status || 'Full');
-                    if (tr.querySelector('.wm-note')) tr.querySelector('.wm-note').value = (a.note && a.note !== '-') ? a.note : '';
+                    let a = rec.main, ex2 = rec.ex2, sDirty = (preserveTyped && prevSnap[dKey]?.dirty) ? prevSnap[dKey] : null;
+                    setWmSelVal(tr.querySelector('.wm-status'), sDirty ? sDirty.status : (a.status || 'Full'));
+                    if (tr.querySelector('.wm-note')) tr.querySelector('.wm-note').value = sDirty ? sDirty.note : ((a.note && a.note !== '-') ? a.note : '');
                     if (isM) {
-                        setWmSelVal(tr.querySelector('.wm-mode'), a.mode || 'Normal');
-                        setWmSelVal(tr.querySelector('.wm-machno'), a.machineNo || '-');
-                        setWmSelVal(tr.querySelector('.wm-machine'), a.machine || 'NONE');
-                        let desStr = a.design && a.design !== '-' ? a.design : '';
-                        if (tr.querySelector('.wm-base')) tr.querySelector('.wm-base').value = desStr ? getBaseDesignCode(desStr) : '';
+                        setWmSelVal(tr.querySelector('.wm-mode'), sDirty ? sDirty.mode : (a.mode || 'Normal'));
+                        setWmSelVal(tr.querySelector('.wm-machno'), sDirty ? sDirty.machno : (a.machineNo || '-'));
+                        setWmSelVal(tr.querySelector('.wm-machine'), sDirty ? sDirty.machine : (a.machine || 'NONE'));
+                        let desStr = sDirty ? sDirty.design : (a.design && a.design !== '-' ? a.design : '');
+                        let baseStr = sDirty ? sDirty.base : (desStr ? getBaseDesignCode(desStr) : '');
+                        if (tr.querySelector('.wm-base')) { tr.querySelector('.wm-base').value = baseStr; if (baseStr) onWmBaseInput(tr.querySelector('.wm-base'), true); }
                         setWmSelVal(tr.querySelector('.wm-design'), desStr);
-                        if (tr.querySelector('.wm-qty')) tr.querySelector('.wm-qty').value = a.qty || 0;
-                        if (tr.querySelector('.wm-frame')) tr.querySelector('.wm-frame').value = a.frame || 0;
-                        if (tr.querySelector('.wm-custom')) tr.querySelector('.wm-custom').value = a.customBonus || 0;
+                        if (tr.querySelector('.wm-qty')) tr.querySelector('.wm-qty').value = sDirty ? sDirty.qty : (a.qty || 0);
+                        if (tr.querySelector('.wm-frame')) tr.querySelector('.wm-frame').value = sDirty ? sDirty.frame : (a.frame || 0);
+                        if (tr.querySelector('.wm-custom')) tr.querySelector('.wm-custom').value = sDirty ? sDirty.custom : (a.customBonus || 0);
                         if (useEx1) {
-                            if (tr.querySelector('.wm-ex1-chk')) tr.querySelector('.wm-ex1-chk').checked = !!a.hasExtraMachine;
-                            setWmSelVal(tr.querySelector('.wm-ex1-machno'), a.hasExtraMachine ? (a.extraMachineNo || '-') : '');
-                            if (tr.querySelector('.wm-ex1-des')) tr.querySelector('.wm-ex1-des').value = a.hasExtraMachine && a.extraDesign !== '-' ? (a.extraDesign || '') : '';
-                            if (tr.querySelector('.wm-ex1-qty')) tr.querySelector('.wm-ex1-qty').value = a.hasExtraMachine ? (a.extraQty || 0) : '';
-                            if (tr.querySelector('.wm-ex1-fr')) tr.querySelector('.wm-ex1-fr').value = a.hasExtraMachine ? (a.extraFrame || 0) : '';
+                            if (tr.querySelector('.wm-ex1-chk')) tr.querySelector('.wm-ex1-chk').checked = sDirty ? !!sDirty.ex1Chk : !!a.hasExtraMachine;
+                            setWmSelVal(tr.querySelector('.wm-ex1-machno'), sDirty ? sDirty.ex1MachNo : (a.hasExtraMachine ? (a.extraMachineNo || topEx1No) : topEx1No));
+                            if (tr.querySelector('.wm-ex1-des')) tr.querySelector('.wm-ex1-des').value = sDirty ? sDirty.ex1Des : (a.hasExtraMachine && a.extraDesign !== '-' ? (a.extraDesign || '') : '');
+                            if (tr.querySelector('.wm-ex1-qty')) tr.querySelector('.wm-ex1-qty').value = sDirty ? sDirty.ex1Qty : (a.hasExtraMachine ? (a.extraQty || 0) : '');
+                            if (tr.querySelector('.wm-ex1-fr')) tr.querySelector('.wm-ex1-fr').value = sDirty ? sDirty.ex1Fr : (a.hasExtraMachine ? (a.extraFrame || 0) : '');
                         }
                         if (useEx2) {
-                            if (tr.querySelector('.wm-ex2-chk')) tr.querySelector('.wm-ex2-chk').checked = !!ex2;
-                            setWmSelVal(tr.querySelector('.wm-ex2-machno'), ex2 ? (ex2.machineNo || '-') : '');
-                            if (tr.querySelector('.wm-ex2-des')) tr.querySelector('.wm-ex2-des').value = ex2 && ex2.design !== '-' ? (ex2.design || '') : '';
-                            if (tr.querySelector('.wm-ex2-qty')) tr.querySelector('.wm-ex2-qty').value = ex2 ? (ex2.qty || 0) : '';
-                            if (tr.querySelector('.wm-ex2-fr')) tr.querySelector('.wm-ex2-fr').value = ex2 ? (ex2.frame || 0) : '';
+                            if (tr.querySelector('.wm-ex2-chk')) tr.querySelector('.wm-ex2-chk').checked = sDirty ? !!sDirty.ex2Chk : !!ex2;
+                            setWmSelVal(tr.querySelector('.wm-ex2-machno'), sDirty ? sDirty.ex2MachNo : (ex2 ? (ex2.machineNo || topEx2No) : topEx2No));
+                            if (tr.querySelector('.wm-ex2-des')) tr.querySelector('.wm-ex2-des').value = sDirty ? sDirty.ex2Des : (ex2 && ex2.design !== '-' ? (ex2.design || '') : '');
+                            if (tr.querySelector('.wm-ex2-qty')) tr.querySelector('.wm-ex2-qty').value = sDirty ? sDirty.ex2Qty : (ex2 ? (ex2.qty || 0) : '');
+                            if (tr.querySelector('.wm-ex2-fr')) tr.querySelector('.wm-ex2-fr').value = sDirty ? sDirty.ex2Fr : (ex2 ? (ex2.frame || 0) : '');
                         }
                         let estEl = tr.querySelector('.wm-est');
-                        if (estEl) {
+                        if (estEl && !sDirty) {
                             let mBon = (a.finalBonus || 0) - (a.extraBonus || 0), e1Bon = a.hasExtraMachine ? (a.extraBonus || 0) : 0, e2Bon = ex2 ? (ex2.finalBonus || 0) : 0;
                             if (a.hasExtraMachine || ex2) {
                                 let lines = [`<div class="text-[10px] text-teal-800">${a.machineNo || 'M'}:₹${Math.round(mBon)}</div>`];
@@ -2771,6 +2986,11 @@
                                 estEl.innerHTML = lines.join('');
                             } else estEl.innerText = '₹' + Math.round(mBon);
                         }
+                    }
+                    if (sDirty && wmEditModeUnlocked) {
+                        let chk = tr.querySelector('.wm-chk'); if (chk) chk.checked = true;
+                        onWmEditRowTouched(chk);
+                        onWmRowChange(tr.querySelector('.wm-status'), false, true);
                     }
                     return;
                 }
@@ -2813,32 +3033,49 @@
             });
             updateWmSelectedCount();
         }
-        function onWmRowModeChange(sel) { if (getPaymentMode(sel.value).isShared) document.getElementById('wm_top_w2_wrap')?.classList.remove('hidden'); onWmRowChange(sel, false); }
-        function onWmExDayCheck(chkEl, exNum) { let tr = chkEl?.closest('tr'); if (!tr || tr.dataset.exists === 'true' || tr.dataset.otherhit === 'true') return; if (chkEl.checked) { let mc = tr.querySelector('.wm-chk'); if (mc && !mc.disabled) mc.checked = true; } onWmRowChange(chkEl, false); }
+        function onWmNoteEdit(inp) {
+            let tr = inp?.closest('tr'); if (!tr || tr.dataset.otherhit === 'true') return;
+            if (tr.dataset.exists === 'true') {
+                if (!wmEditModeUnlocked) return;
+                let chk = tr.querySelector('.wm-chk'); if (chk) chk.checked = true;
+                onWmEditRowTouched(chk);
+            } else saveWmDraft();
+        }
+        function onWmRowModeChange(sel) { if (getPaymentMode(sel.value).isShared) document.getElementById('wm_top_w2_wrap')?.classList.remove('hidden'); onWmRowChange(sel, true); }
+        function onWmExDayCheck(chkEl, exNum) {
+            let tr = chkEl?.closest('tr'); if (!tr || tr.dataset.otherhit === 'true') return;
+            if (tr.dataset.exists === 'true' && !wmEditModeUnlocked) return;
+            if (chkEl.checked || tr.dataset.exists === 'true') { let mc = tr.querySelector('.wm-chk'); if (mc && !mc.disabled) mc.checked = true; }
+            onWmRowChange(chkEl, true);
+        }
         function onWmExInput(inpEl, exNum) {
-            let tr = inpEl?.closest('tr'); if (!tr || tr.dataset.exists === 'true' || tr.dataset.otherhit === 'true') return;
+            let tr = inpEl?.closest('tr'); if (!tr || tr.dataset.otherhit === 'true') return;
+            if (tr.dataset.exists === 'true' && !wmEditModeUnlocked) return;
             let q = parseFloat(tr.querySelector(`.wm-ex${exNum}-qty`)?.value) || 0, fr = parseFloat(tr.querySelector(`.wm-ex${exNum}-fr`)?.value) || 0, des = (tr.querySelector(`.wm-ex${exNum}-des`)?.value || '').trim();
             let exChk = tr.querySelector(`.wm-ex${exNum}-chk`); if (exChk && !exChk.disabled) exChk.checked = (q > 0 || fr > 0 || des !== '');
             onWmRowChange(inpEl, true);
         }
-        function onWmMachNoChange(sel) { let tr = sel.closest('tr'), mn = machineNumbers.find(m => m && m.no === sel.value); if (mn && mn.defaultType) { let ms = tr.querySelector('.wm-machine'); if (ms && Array.from(ms.options).some(o => o.value === mn.defaultType)) ms.value = mn.defaultType; } onWmRowChange(sel); }
+        function onWmMachNoChange(sel) { let tr = sel.closest('tr'), mn = machineNumbers.find(m => m && m.no === sel.value); if (mn && mn.defaultType) { let ms = tr.querySelector('.wm-machine'); if (ms && Array.from(ms.options).some(o => o.value === mn.defaultType)) ms.value = mn.defaultType; } onWmRowChange(sel, true); }
         function onWmBaseInput(inpEl, skipSave = false) {
             let tr = inpEl.closest('tr'), sel = tr.querySelector('.wm-design'), base = inpEl.value.trim();
-            if (!base) { sel.innerHTML = '<option value="">Manual</option>'; onWmRowChange(inpEl, false, skipSave); return; }
+            if (!base) { sel.innerHTML = '<option value="">Manual</option>'; onWmRowChange(inpEl, !skipSave, skipSave); return; }
             let matches = designs.filter(d => d && d.code && getBaseDesignCode(d.code).toLowerCase() === base.toLowerCase());
-            if (!matches.length) { sel.innerHTML = `<option value="${base}">${base}</option><option value="${base}-C">${base}-C</option><option value="${base}-P">${base}-P</option><option value="${base}-K">${base}-K</option><option value="${base}-B">${base}-B</option><option value="${base}-ALL OVER">${base}-ALL OVER</option>`; onWmRowChange(inpEl, false, skipSave); return; }
+            if (!matches.length) { sel.innerHTML = `<option value="${base}">${base}</option><option value="${base}-C">${base}-C</option><option value="${base}-P">${base}-P</option><option value="${base}-K">${base}-K</option><option value="${base}-B">${base}-B</option><option value="${base}-ALL OVER">${base}-ALL OVER</option>`; onWmRowChange(inpEl, !skipSave, skipSave); return; }
             sel.innerHTML = (matches.length > 1 ? '<option value="">--Part--</option>' : '') + matches.map(d => `<option value="${d.code}" ${matches.length===1?'selected':''}>${d.code} (${d.stitches})</option>`).join('');
             if (!skipSave && matches.length === 1 && matches[0].stitches > 0) { tr.querySelector('.wm-qty').value = matches[0].stitches; onWmRowChange(inpEl, true, skipSave); }
-            else onWmRowChange(inpEl, false, skipSave);
+            else onWmRowChange(inpEl, !skipSave, skipSave);
         }
         function onWmDesignChange(sel) { let tr = sel.closest('tr'), d = designs.find(x => x && x.code === sel.value); if (d && d.stitches > 0) tr.querySelector('.wm-qty').value = d.stitches; onWmRowChange(sel, true); }
         function onWmRowChange(el, autoCheck = false, skipSave = false) {
-            let tr = el?.closest('tr'); if (!tr || tr.dataset.exists === 'true' || tr.dataset.otherhit === 'true') return;
+            let tr = el?.closest('tr'); if (!tr || tr.dataset.otherhit === 'true') return;
+            let isExisting = tr.dataset.exists === 'true';
+            if (isExisting && !wmEditModeUnlocked) return;
             let isM = tr.dataset.ismach === 'true', pMode = tr.dataset.prodmode, st = tr.querySelector('.wm-status').value, chk = tr.querySelector('.wm-chk');
             let mainQty = isM ? (parseFloat(tr.querySelector('.wm-qty')?.value) || 0) : 0;
             let ex1Active = !!tr.querySelector('.wm-ex1-chk')?.checked, ex2Active = !!tr.querySelector('.wm-ex2-chk')?.checked;
             if (autoCheck && chk && !chk.disabled) {
-                if (isM) { if (mainQty > 0 || ex1Active || ex2Active || st === 'Absent' || pMode === 'optional') chk.checked = true; }
+                if (isExisting) { chk.checked = true; onWmEditRowTouched(chk); }
+                else if (isM) { if (mainQty > 0 || ex1Active || ex2Active || st === 'Absent' || pMode === 'optional') chk.checked = true; }
                 else chk.checked = true;
             }
             if (isM) {
@@ -2857,7 +3094,7 @@
                     } else estEl.innerText = '₹' + Math.round(mainBon);
                 }
             }
-            updateWmSelectedCount(); if (!skipSave) saveWmDraft();
+            updateWmSelectedCount(); if (!skipSave && !isExisting) saveWmDraft();
         }
         function wmQuickMarkAll(statusVal, sundayOff = false) {
             document.querySelectorAll('#wm_att_body .wm-att-row').forEach(tr => {
@@ -2888,10 +3125,25 @@
             saveWmDraft(); showToast('⬇️ Copied Row 1 Down!');
         }
         function wmToggleSelectAll(c, resetDraft = false) {
-            document.querySelectorAll('#wm_att_body .wm-att-row').forEach(tr => { let chk = tr.querySelector('.wm-chk'); if (chk && !chk.disabled) chk.checked = c; });
+            document.querySelectorAll('#wm_att_body .wm-att-row').forEach(tr => {
+                if (tr.dataset.exists === 'true') {
+                    if (resetDraft) { let chk = tr.querySelector('.wm-chk'); if (chk) { chk.checked = false; onWmEditRowTouched(chk); } }
+                    return;
+                }
+                let chk = tr.querySelector('.wm-chk'); if (chk && !chk.disabled) chk.checked = c;
+            });
             updateWmSelectedCount(); if (resetDraft) { clearWmDraft(); renderWorkerMonthBulkTable(false); } else saveWmDraft();
         }
-        function updateWmSelectedCount() { let b = document.getElementById('wm_att_count_badge'); if (b) b.innerText = document.querySelectorAll('#wm_att_body .wm-chk:checked').length + ' Days'; }
+        function updateWmSelectedCount() {
+            let newC = 0, editC = 0;
+            document.querySelectorAll('#wm_att_body .wm-att-row').forEach(tr => {
+                if (tr.querySelector('.wm-chk')?.checked) {
+                    if (tr.dataset.exists === 'true') editC++; else newC++;
+                }
+            });
+            let b = document.getElementById('wm_att_count_badge');
+            if (b) b.innerText = editC > 0 ? `${newC} New • ${editC} Edit` : `${newC} Days`;
+        }
         function saveWorkerMonthBulkAttendance() {
             if (!requireLive()) return;
             let wId = document.getElementById('wm_worker')?.value, ym = document.getElementById('wm_month')?.value || getSelMonth(), shift = document.getElementById('wm_shift')?.value || 'Day', w = workers.find(x => x && x.id === wId);
@@ -2909,57 +3161,95 @@
             if ((getPaymentMode(ex2ModeId).dayMult ?? 0) !== 0) ex2ModeId = 'ExtraStitch';
             let topW2 = document.getElementById('wm_top_worker2')?.value || '', ex1W2 = document.getElementById('wm_ex1_worker2')?.value || '', ex2W2 = document.getElementById('wm_ex2_worker2')?.value || '';
             let selectedRows = Array.from(document.querySelectorAll('#wm_att_body .wm-att-row')).filter(tr => tr.querySelector('.wm-chk')?.checked && !tr.querySelector('.wm-chk')?.disabled);
-            if (!selectedRows.length) { alert("Select at least 1 day!"); return; }
+            if (!selectedRows.length) { alert("Select or edit at least 1 day!"); return; }
 
-            if (selectedRows.some(tr => tr.dataset.ismach === 'true' && getPaymentMode(tr.querySelector('.wm-mode')?.value).isShared) && (!topW2 || topW2 === wId)) { alert("Select different 2nd Partner Worker for Main 50-50!"); return; }
-            if (useEx1 && getPaymentMode(ex1ModeId).isShared && selectedRows.some(tr => tr.querySelector('.wm-ex1-chk')?.checked && tr.querySelector('.wm-status')?.value !== 'Absent') && (!ex1W2 || ex1W2 === wId)) { alert("Select different 2nd Partner for Ex-1 50-50!"); return; }
-            if (useEx2 && getPaymentMode(ex2ModeId).isShared && selectedRows.some(tr => tr.querySelector('.wm-ex2-chk')?.checked && tr.querySelector('.wm-status')?.value !== 'Absent') && (!ex2W2 || ex2W2 === wId)) { alert("Select different 2nd Partner for Ex-2 50-50!"); return; }
+            let newRowsOnly = selectedRows.filter(tr => tr.dataset.exists !== 'true');
+            if (newRowsOnly.some(tr => tr.dataset.ismach === 'true' && getPaymentMode(tr.querySelector('.wm-mode')?.value).isShared) && (!topW2 || topW2 === wId)) { alert("Select different 2nd Partner Worker for Main 50-50!"); return; }
+            if (useEx1 && getPaymentMode(ex1ModeId).isShared && newRowsOnly.some(tr => tr.querySelector('.wm-ex1-chk')?.checked && tr.querySelector('.wm-status')?.value !== 'Absent') && (!ex1W2 || ex1W2 === wId)) { alert("Select different 2nd Partner for Ex-1 50-50!"); return; }
+            if (useEx2 && getPaymentMode(ex2ModeId).isShared && newRowsOnly.some(tr => tr.querySelector('.wm-ex2-chk')?.checked && tr.querySelector('.wm-status')?.value !== 'Absent') && (!ex2W2 || ex2W2 === wId)) { alert("Select different 2nd Partner for Ex-2 50-50!"); return; }
 
-            let topW2Obj = workers.find(x => x && x.id === topW2), entries = [], errs = [], ts = Date.now();
+            let topW2Obj = workers.find(x => x && x.id === topW2), toAdd = [], toReplaceIds = new Set(), errs = [], ts = Date.now(), updatedCount = 0, addedCount = 0;
+
             selectedRows.forEach((tr, i) => {
-                let date = tr.dataset.date;
-                let sChk = validateWorkerShiftForDate(wId, date, shift);
+                let date = tr.dataset.date, isExisting = tr.dataset.exists === 'true', mainId = tr.dataset.mainid || '', ex2Id = tr.dataset.ex2id || '';
+                let sChk = validateWorkerShiftForDate(wId, date, shift, mainId);
                 if (!sChk.ok) { errs.push(`${date}: ${sChk.msg}`); return; }
-                if (attendance.some(a => a && a.workerId === wId && a.date === date && (a.shift || 'Day') === shift && !String(a.id || '').includes('_EX2_') && !String(a.id || '').includes('_EX1P_') && !String(a.id || '').includes('_EX2P_'))) return;
+                if (!isExisting && attendance.some(a => a && a.workerId === wId && a.date === date && (a.shift || 'Day') === shift && !String(a.id || '').includes('_EX2_') && !String(a.id || '').includes('_EX1P_') && !String(a.id || '').includes('_EX2P_'))) return;
+
                 let isM = tr.dataset.ismach === 'true', pMode = tr.dataset.prodmode, status = tr.querySelector('.wm-status').value, note = (tr.querySelector('.wm-note').value || '').trim();
                 if ((status === 'Half' || status === 'Absent') && (!note || note === '-')) { errs.push(`${date}: Remarks required.`); return; }
                 if (!note) note = '-';
-                if (!isM) entries.push({ id: `A_WM_${ts}_${i}`, workerId: wId, date, shift, status, lotNo: '', mode: 'Normal', machineNo: '', runningHeads: 0, machine: 'NONE', design: '-', designItems: [], frame: 0, qty: 0, customBonus: 0, note, finalBonus: 0, hasExtraMachine: false });
-                else {
-                    let mode = tr.querySelector('.wm-mode').value, pmObj = getPaymentMode(mode), machineNo = tr.querySelector('.wm-machno').value || '', machine = tr.querySelector('.wm-machine').value, baseVal = (tr.querySelector('.wm-base')?.value || '').trim(), design = tr.querySelector('.wm-design').value || baseVal || '-', qty = parseFloat(tr.querySelector('.wm-qty').value) || 0, frame = parseFloat(tr.querySelector('.wm-frame').value) || 0, customBonus = parseFloat(tr.querySelector('.wm-custom')?.value) || 0;
-                    if (pMode !== 'optional' && pmObj.bonusType !== 'fixPagar' && pmObj.bonusType !== 'fixPagarPlusBonus' && (pmObj.bonusType === 'stitch' || pmObj.bonusType === 'alter' || isAlterMachine(machine, mode)) && !qty && status !== 'Absent') { errs.push(`${date}: Enter Stitches/Hrs.`); return; }
-                    let mainBon = calcProductionBonus(pmObj, machine, design, qty, frame, date, status);
-                    let hasExtraMachine = false, extraMode = '', extraMachineNo = '', extraRunningHeads = 0, extraMachine = '', extraDesign = '-', extraQty = 0, extraFrame = 0, extraBonus = 0;
-                    if (useEx1 && status !== 'Absent' && tr.querySelector('.wm-ex1-chk')?.checked) {
+
+                if (!isM) {
+                    if (isExisting && mainId) { toReplaceIds.add(mainId); updatedCount++; } else addedCount++;
+                    toAdd.push({ id: isExisting && mainId ? mainId : `A_WM_${ts}_${i}`, workerId: wId, date, shift, status, lotNo: '', mode: 'Normal', machineNo: '', runningHeads: 0, machine: 'NONE', design: '-', designItems: [], frame: 0, qty: 0, customBonus: 0, note, finalBonus: 0, hasExtraMachine: false });
+                    return;
+                }
+
+                let mode = tr.querySelector('.wm-mode').value, pmObj = getPaymentMode(mode), machineNo = tr.querySelector('.wm-machno').value || '', machine = tr.querySelector('.wm-machine').value, baseVal = (tr.querySelector('.wm-base')?.value || '').trim(), design = tr.querySelector('.wm-design').value || baseVal || '-', qty = parseFloat(tr.querySelector('.wm-qty').value) || 0, frame = parseFloat(tr.querySelector('.wm-frame').value) || 0, customBonus = parseFloat(tr.querySelector('.wm-custom')?.value) || 0;
+                // MACHINE-SHIFT SLOT CHECK (1 M/C = 1 WORKER PER SHIFT; ONLY 50-50 ALLOWED 2 PARTNERS)
+                let slotChk = validateMachineShiftSlot(machineNo, date, shift, !!pmObj.isShared, status, mainId);
+                if (!slotChk.ok) { errs.push(`${date}: ${slotChk.msg}`); return; }
+
+                if (pMode !== 'optional' && pmObj.bonusType !== 'fixPagar' && pmObj.bonusType !== 'fixPagarPlusBonus' && (pmObj.bonusType === 'stitch' || pmObj.bonusType === 'alter' || isAlterMachine(machine, mode)) && !qty && status !== 'Absent') { errs.push(`${date}: Enter Stitches/Hrs.`); return; }
+                let mainBon = calcProductionBonus(pmObj, machine, design, qty, frame, date, status);
+
+                let origAtt = isExisting ? attendance.find(a => a && a.id === mainId) : null;
+                let hasExtraMachine = false, extraMode = '', extraMachineNo = '', extraRunningHeads = 0, extraMachine = '', extraDesign = '-', extraQty = 0, extraFrame = 0, extraBonus = 0;
+                if (useEx1) {
+                    if (status !== 'Absent' && tr.querySelector('.wm-ex1-chk')?.checked) {
                         let e1Pm = getPaymentMode(ex1ModeId), e1Qty = parseFloat(tr.querySelector('.wm-ex1-qty')?.value) || 0, e1Fr = parseFloat(tr.querySelector('.wm-ex1-fr')?.value) || 0, e1Des = (tr.querySelector('.wm-ex1-des')?.value || '').trim() || '-', e1No = tr.querySelector('.wm-ex1-machno')?.value || '', e1Rule = ex1RuleName || machine;
+                        let e1Slot = validateMachineShiftSlot(e1No, date, shift, !!e1Pm.isShared, status, mainId);
+                        if (!e1Slot.ok) { errs.push(`${date} Ex-1: ${e1Slot.msg}`); return; }
                         if (e1Pm.bonusType !== 'fixPagar' && e1Pm.bonusType !== 'fixPagarPlusBonus' && (e1Pm.bonusType === 'stitch' || e1Pm.bonusType === 'alter' || isAlterMachine(e1Rule, ex1ModeId)) && !e1Qty) { errs.push(`${date}: Enter Ex-1 Stitches/Hrs.`); return; }
                         hasExtraMachine = true; extraMode = ex1ModeId; extraMachineNo = e1No; extraRunningHeads = getMachineHeads(e1No); extraMachine = e1Rule; extraDesign = e1Des; extraQty = e1Qty; extraFrame = e1Fr;
                         extraBonus = calcProductionBonus(e1Pm, e1Rule, e1Des, e1Qty, e1Fr, date, status);
-                        if (e1Pm.isShared && ex1W2 && ex1W2 !== wId) entries.push({ id: `A_WM_EX1P_${ts}_${i}`, workerId: ex1W2, date, shift, status, lotNo: '', mode: (e1Pm.dayMult ?? 0) === 0 ? ex1ModeId : 'ExtraShared50', machineNo: e1No, runningHeads: getMachineHeads(e1No), machine: e1Rule, design: e1Des, designItems: [{ design: e1Des, qty: e1Qty, frame: e1Fr }], frame: e1Fr, qty: e1Qty, customBonus: 0, note: `Ex-1 50-50 with ${w.name}`, hasExtraMachine: false, finalBonus: extraBonus });
+                        if (!isExisting && e1Pm.isShared && ex1W2 && ex1W2 !== wId) toAdd.push({ id: `A_WM_EX1P_${ts}_${i}`, workerId: ex1W2, date, shift, status, lotNo: '', mode: (e1Pm.dayMult ?? 0) === 0 ? ex1ModeId : 'ExtraShared50', machineNo: e1No, runningHeads: getMachineHeads(e1No), machine: e1Rule, design: e1Des, designItems: [{ design: e1Des, qty: e1Qty, frame: e1Fr }], frame: e1Fr, qty: e1Qty, customBonus: 0, note: `Ex-1 50-50 with ${w.name}`, hasExtraMachine: false, finalBonus: extraBonus });
                     }
-                    if (pmObj.isShared && topW2 && topW2 !== wId) {
-                        let pChk = validateWorkerShiftForDate(topW2, date, shift);
-                        if (!pChk.ok) { errs.push(`${date} (Partner): ${pChk.msg}`); return; }
-                        let sc = customBonus / 2;
-                        entries.push(
-                            { id: `A_WM_${ts}_${i}`, workerId: wId, date, shift, status, lotNo: '', mode, machineNo, runningHeads: getMachineHeads(machineNo), machine, design, designItems: [{ design, qty, frame }], frame, qty, customBonus: sc, note: note !== '-' ? `${note} (50-50: ${topW2Obj?.name || topW2})` : `50-50: ${topW2Obj?.name || topW2}`, hasExtraMachine, extraMode, extraMachineNo, extraRunningHeads, extraMachine, extraDesign, extraQty, extraFrame, extraBonus, finalBonus: mainBon + extraBonus + sc },
-                            { id: `A_WM_P_${ts}_${i}`, workerId: topW2, date, shift, status, lotNo: '', mode, machineNo, runningHeads: getMachineHeads(machineNo), machine, design, designItems: [{ design, qty, frame }], frame, qty, customBonus: sc, note: note !== '-' ? `${note} (50-50: ${w.name})` : `50-50: ${w.name}`, hasExtraMachine: false, finalBonus: mainBon + sc }
-                        );
-                    } else entries.push({ id: `A_WM_${ts}_${i}`, workerId: wId, date, shift, status, lotNo: '', mode, machineNo, runningHeads: getMachineHeads(machineNo), machine, design, designItems: [{ design, qty, frame }], frame, qty, customBonus, note, hasExtraMachine, extraMode, extraMachineNo, extraRunningHeads, extraMachine, extraDesign, extraQty, extraFrame, extraBonus, finalBonus: mainBon + extraBonus + customBonus });
+                } else if (isExisting && origAtt && origAtt.hasExtraMachine && status !== 'Absent') {
+                    // Preserve existing Ex-1 if Ex-1 columns were hidden during inline edit
+                    hasExtraMachine = true; extraMode = origAtt.extraMode || 'ExtraStitch'; extraMachineNo = origAtt.extraMachineNo || ''; extraRunningHeads = origAtt.extraRunningHeads || 0;
+                    extraMachine = origAtt.extraMachine || ''; extraDesign = origAtt.extraDesign || '-'; extraQty = origAtt.extraQty || 0; extraFrame = origAtt.extraFrame || 0; extraBonus = origAtt.extraBonus || 0;
+                }
 
-                    if (useEx2 && status !== 'Absent' && tr.querySelector('.wm-ex2-chk')?.checked) {
+                if (isExisting && mainId) {
+                    toReplaceIds.add(mainId);
+                    updatedCount++;
+                    toAdd.push({ id: mainId, workerId: wId, date, shift, status, lotNo: '', mode, machineNo, runningHeads: getMachineHeads(machineNo), machine, design, designItems: [{ design, qty, frame }], frame, qty, customBonus, note, hasExtraMachine, extraMode, extraMachineNo, extraRunningHeads, extraMachine, extraDesign, extraQty, extraFrame, extraBonus, finalBonus: mainBon + extraBonus + customBonus });
+                } else if (pmObj.isShared && topW2 && topW2 !== wId) {
+                    let pChk = validateWorkerShiftForDate(topW2, date, shift);
+                    if (!pChk.ok) { errs.push(`${date} (Partner): ${pChk.msg}`); return; }
+                    let sc = customBonus / 2; addedCount += 2;
+                    toAdd.push(
+                        { id: `A_WM_${ts}_${i}`, workerId: wId, date, shift, status, lotNo: '', mode, machineNo, runningHeads: getMachineHeads(machineNo), machine, design, designItems: [{ design, qty, frame }], frame, qty, customBonus: sc, note: note !== '-' ? `${note} (50-50: ${topW2Obj?.name || topW2})` : `50-50: ${topW2Obj?.name || topW2}`, hasExtraMachine, extraMode, extraMachineNo, extraRunningHeads, extraMachine, extraDesign, extraQty, extraFrame, extraBonus, finalBonus: mainBon + extraBonus + sc },
+                        { id: `A_WM_P_${ts}_${i}`, workerId: topW2, date, shift, status, lotNo: '', mode, machineNo, runningHeads: getMachineHeads(machineNo), machine, design, designItems: [{ design, qty, frame }], frame, qty, customBonus: sc, note: note !== '-' ? `${note} (50-50: ${w.name})` : `50-50: ${w.name}`, hasExtraMachine: false, finalBonus: mainBon + sc }
+                    );
+                } else {
+                    addedCount++;
+                    toAdd.push({ id: `A_WM_${ts}_${i}`, workerId: wId, date, shift, status, lotNo: '', mode, machineNo, runningHeads: getMachineHeads(machineNo), machine, design, designItems: [{ design, qty, frame }], frame, qty, customBonus, note, hasExtraMachine, extraMode, extraMachineNo, extraRunningHeads, extraMachine, extraDesign, extraQty, extraFrame, extraBonus, finalBonus: mainBon + extraBonus + customBonus });
+                }
+
+                if (useEx2) {
+                    if (isExisting && ex2Id) toReplaceIds.add(ex2Id);
+                    if (status !== 'Absent' && tr.querySelector('.wm-ex2-chk')?.checked) {
                         let e2Pm = getPaymentMode(ex2ModeId), e2Qty = parseFloat(tr.querySelector('.wm-ex2-qty')?.value) || 0, e2Fr = parseFloat(tr.querySelector('.wm-ex2-fr')?.value) || 0, e2Des = (tr.querySelector('.wm-ex2-des')?.value || '').trim() || '-', e2No = tr.querySelector('.wm-ex2-machno')?.value || '', e2Rule = ex2RuleName || machine;
+                        let e2Slot = validateMachineShiftSlot(e2No, date, shift, !!e2Pm.isShared, status, ex2Id);
+                        if (!e2Slot.ok) { errs.push(`${date} Ex-2: ${e2Slot.msg}`); return; }
                         if (e2Pm.bonusType !== 'fixPagar' && e2Pm.bonusType !== 'fixPagarPlusBonus' && (e2Pm.bonusType === 'stitch' || e2Pm.bonusType === 'alter' || isAlterMachine(e2Rule, ex2ModeId)) && !e2Qty) { errs.push(`${date}: Enter Ex-2 Stitches/Hrs.`); return; }
                         let e2Bon = calcProductionBonus(e2Pm, e2Rule, e2Des, e2Qty, e2Fr, date, status);
-                        entries.push({ id: `A_WM_EX2_${ts}_${i}`, workerId: wId, date, shift, status, lotNo: '', mode: ex2ModeId, machineNo: e2No, runningHeads: getMachineHeads(e2No), machine: e2Rule, design: e2Des, designItems: [{ design: e2Des, qty: e2Qty, frame: e2Fr }], frame: e2Fr, qty: e2Qty, customBonus: 0, note: note !== '-' ? `Ex-2 • ${note}` : 'Extra M/C 2', hasExtraMachine: false, finalBonus: e2Bon });
-                        if (e2Pm.isShared && ex2W2 && ex2W2 !== wId) entries.push({ id: `A_WM_EX2P_${ts}_${i}`, workerId: ex2W2, date, shift, status, lotNo: '', mode: (e2Pm.dayMult ?? 0) === 0 ? ex2ModeId : 'ExtraShared50', machineNo: e2No, runningHeads: getMachineHeads(e2No), machine: e2Rule, design: e2Des, designItems: [{ design: e2Des, qty: e2Qty, frame: e2Fr }], frame: e2Fr, qty: e2Qty, customBonus: 0, note: `Ex-2 50-50 with ${w.name}`, hasExtraMachine: false, finalBonus: e2Bon });
+                        toAdd.push({ id: (isExisting && ex2Id) ? ex2Id : `A_WM_EX2_${ts}_${i}`, workerId: wId, date, shift, status, lotNo: '', mode: ex2ModeId, machineNo: e2No, runningHeads: getMachineHeads(e2No), machine: e2Rule, design: e2Des, designItems: [{ design: e2Des, qty: e2Qty, frame: e2Fr }], frame: e2Fr, qty: e2Qty, customBonus: 0, note: note !== '-' ? `Ex-2 • ${note}` : 'Extra M/C 2', hasExtraMachine: false, finalBonus: e2Bon });
+                        if (!isExisting && e2Pm.isShared && ex2W2 && ex2W2 !== wId) toAdd.push({ id: `A_WM_EX2P_${ts}_${i}`, workerId: ex2W2, date, shift, status, lotNo: '', mode: (e2Pm.dayMult ?? 0) === 0 ? ex2ModeId : 'ExtraShared50', machineNo: e2No, runningHeads: getMachineHeads(e2No), machine: e2Rule, design: e2Des, designItems: [{ design: e2Des, qty: e2Qty, frame: e2Fr }], frame: e2Fr, qty: e2Qty, customBonus: 0, note: `Ex-2 50-50 with ${w.name}`, hasExtraMachine: false, finalBonus: e2Bon });
                     }
                 }
             });
             if (errs.length) { alert(errs.slice(0, 5).join('\n')); return; }
-            if (!entries.length) { alert("No new entries to save."); return; }
-            attendance.push(...entries); saveAllLocal(); clearWmDraft();
-            showToast(`✅ ${entries.length} Entries Saved!`); renderWorkerMonthBulkTable(false); syncAllToFirebase();
+            if (!toAdd.length && !toReplaceIds.size) { alert("No new or edited entries to save."); return; }
+            if (toReplaceIds.size) attendance = attendance.filter(a => a && !toReplaceIds.has(a.id));
+            attendance.push(...toAdd);
+            saveAllLocal(); clearWmDraft();
+            let toastMsg = updatedCount && addedCount ? `✅ ${addedCount} New + ${updatedCount} Updated!` : (updatedCount ? `✅ ${updatedCount} Entries Updated!` : `✅ ${addedCount} Entries Saved!`);
+            showToast(toastMsg);
+            renderWorkerMonthBulkTable(false); syncAllToFirebase();
         }
 
         // ====== UPAD (ADVANCE WITH CASH / UPI LINKED TO OFFICE ROKDA) ======
@@ -3045,7 +3335,6 @@
             let opening = 0;
             cashBook.filter(c => c && c.date && c.date.substring(0, 7) < selM).forEach(c => { opening += (c.type === 'CashIn' ? (parseFloat(c.amount) || 0) : -(parseFloat(c.amount) || 0)); });
             advanceData.filter(u => u && u.date && u.date.substring(0, 7) < selM && getUpadPayMode(u) === 'Cash').forEach(u => { opening -= (parseFloat(u.amount) || 0); });
-
             let events = [];
             cashBook.filter(c => c && c.date && c.date.startsWith(selM)).forEach(c => {
                 let amt = parseFloat(c.amount) || 0;
@@ -3056,7 +3345,6 @@
                 events.push({ id: u.id, source: 'upad', date: u.date, type: 'WorkerCash', label: 'Worker Cash', details: `${w ? getWorkerLabel(w) : 'Worker'}${u.note && u.note !== '-' ? ' — ' + u.note : ''}`, cashIn: 0, cashOut: amt });
             });
             events.sort((a, b) => a.date.localeCompare(b.date) || String(a.id).localeCompare(String(b.id)));
-
             let runBal = opening, totalIn = 0, totalWorkerOut = 0, totalExpOut = 0;
             let rows = events.map(ev => {
                 runBal += (ev.cashIn - ev.cashOut);
@@ -3133,7 +3421,6 @@
             rows.push(['TOTAL', 'Closing', getMonthName(selM), Math.round(cb.totalIn), Math.round(cb.totalWorkerOut + cb.totalExpOut), Math.round(cb.closing)]);
             downloadCSV(rows, `MahiAndDevanshCo_OfficeRokda_${selM}.csv`);
         }
-
         // ====== SALARY ENGINE & DYNAMIC MACHINE-WISE PAGAR + BONUS MATRIX ======
         function calcEffDays(wAtt) { return wAtt.reduce((s, a) => s + (((a.status || 'Full') === 'Full' ? 1 : (a.status === 'Half' ? 0.5 : 0)) * (getPaymentMode(a.mode).dayMult ?? 1)), 0); }
         function isMidMonthJoin(worker, monthStr, wAtt = null) {
@@ -3816,6 +4103,7 @@
             autoSelectMachineType('h_machine_no', 'h_machine', 'h_run_heads');
             applyAppLanguage();
             updateBonusToggleUI();
+            updateWmEditModeUI();
             openView('v_home');
         }
 
