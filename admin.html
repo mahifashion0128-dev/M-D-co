@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Embroidery Unit Pro — Super Admin</title>
+    <link rel="icon" type="image/png" sizes="192x192" href="icon.png">
+    <meta name="theme-color" content="#0f172a">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <style>
+        body { background-color: #f1f5f9; color: #0f172a; font-family: system-ui, -apple-system, sans-serif; padding-bottom: 40px; }
+        .modal { display: none; }
+        .modal.active { display: flex; }
+        #toast { pointer-events: none; transition: opacity 0.25s ease; }
+        html.dark body { background-color: #0b1120; color: #e2e8f0; }
+        html.dark .bg-white { background-color: #111827 !important; color: #f8fafc; }
+        html.dark .bg-slate-50, html.dark .bg-slate-100 { background-color: #1e293b !important; color: #e2e8f0; }
+        html.dark .border, html.dark .border-b, html.dark .border-slate-200, html.dark .border-slate-300 { border-color: #334155 !important; }
+        html.dark .text-slate-900, html.dark .text-slate-800, html.dark .text-indigo-950 { color: #f8fafc !important; }
+        html.dark .text-slate-600, html.dark .text-slate-500 { color: #94a3b8 !important; }
+        html.dark input, html.dark select, html.dark textarea { background-color: #0f172a !important; color: #f8fafc !important; border-color: #475569 !important; }
+    </style>
+    <script>
+        if (localStorage.getItem('eup_theme') === 'dark') document.documentElement.classList.add('dark');
+    </script>
+</head>
+<body>
+
+    <!-- SUPER ADMIN LOGIN -->
+    <div id="login_screen" class="fixed inset-0 bg-slate-950 z-[9999] flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 text-center border border-indigo-200">
+            <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-indigo-950 text-amber-400 flex items-center justify-center text-2xl shadow-lg">
+                <i class="fa-solid fa-crown"></i>
+            </div>
+            <h1 class="text-xl font-black text-indigo-950">Embroidery Unit Pro</h1>
+            <p class="text-xs font-bold text-indigo-600 mb-4">Super Admin Control Center</p>
+            <form onsubmit="handleAdminLogin(event)" class="space-y-3 text-left">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Super Admin Email</label>
+                    <input type="email" id="sa_email" value="mahifashion0128@gmail.com" required class="w-full border p-2.5 rounded-xl text-sm font-bold bg-slate-50 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Password</label>
+                    <input type="password" id="sa_pass" placeholder="••••••" required autofocus class="w-full border-2 border-indigo-200 p-3 rounded-xl text-center font-bold tracking-widest outline-none">
+                </div>
+                <div id="login_err" class="hidden text-xs font-bold text-red-600 bg-red-50 p-2 rounded-lg text-center"></div>
+                <button type="submit" id="login_btn" class="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-black py-3 rounded-xl shadow text-sm">
+                    <i class="fa-solid fa-shield-halved mr-1"></i> Unlock Super Admin
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOP BAR -->
+    <header class="sticky top-0 z-40 bg-slate-950 text-white shadow-md px-3 md:px-6 py-2.5">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-black text-lg shrink-0">
+                    <i class="fa-solid fa-crown"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="font-black text-sm md:text-base truncate">Embroidery Unit Pro</div>
+                    <div class="text-[10px] text-amber-300 font-bold truncate">Super Admin • Multi-Company SaaS</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <a href="index.html" class="bg-indigo-700 hover:bg-indigo-600 px-2.5 py-1.5 rounded-lg text-xs font-bold"><i class="fa-solid fa-desktop mr-1"></i><span class="hidden sm:inline">PC App</span></a>
+                <a href="phone.html" class="bg-teal-700 hover:bg-teal-600 px-2.5 py-1.5 rounded-lg text-xs font-bold"><i class="fa-solid fa-mobile-screen mr-1"></i><span class="hidden sm:inline">Phone App</span></a>
+                <button type="button" id="theme_btn" onclick="toggleTheme()" class="bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 rounded-lg text-xs font-bold">🌙</button>
+                <button type="button" onclick="loadAllUnits(true)" class="bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 rounded-lg text-xs font-bold"><i class="fa-solid fa-rotate"></i></button>
+                <button type="button" onclick="auth.signOut()" class="bg-red-600 hover:bg-red-700 px-2.5 py-1.5 rounded-lg text-xs font-bold"><i class="fa-solid fa-right-from-bracket"></i></button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-3 md:p-5 space-y-4">
+
+        <!-- MIGRATION & QUICK ACTIONS BAR -->
+        <div class="bg-gradient-to-r from-indigo-950 via-slate-900 to-indigo-900 text-white p-4 rounded-3xl shadow-lg space-y-3">
+            <div class="flex flex-wrap justify-between items-center gap-3">
+                <div>
+                    <div class="text-[11px] font-bold text-amber-300 uppercase tracking-wider">SaaS Control Panel (Free Spark Plan Ready)</div>
+                    <div class="text-base md:text-xl font-black">Embroidery Units &amp; Subscriptions</div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="openNewUnitModal()" class="bg-emerald-500 hover:bg-emerald-600 text-white px-3.5 py-2 rounded-xl text-xs font-black shadow">
+                        <i class="fa-solid fa-plus mr-1"></i> Add New Unit
+                    </button>
+                    <button type="button" id="btn_migrate_old" onclick="migrateLegacyKarkhanaData()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 px-3.5 py-2 rounded-xl text-xs font-black shadow">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> 1-Click Migrate My Old Data
+                    </button>
+                    <button type="button" onclick="openDemoUnitModal()" class="bg-sky-500 hover:bg-sky-600 text-white px-3.5 py-2 rounded-xl text-xs font-black shadow">
+                        <i class="fa-solid fa-flask mr-1"></i> Create Demo Unit
+                    </button>
+                </div>
+            </div>
+
+            <!-- KPI CARDS -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+                <div class="bg-white/10 p-3 rounded-2xl border border-white/10">
+                    <div class="text-[11px] text-indigo-200 font-bold">Total Units</div>
+                    <div id="kpi_total" class="text-2xl font-black mt-0.5">0</div>
+                </div>
+                <div class="bg-emerald-500/20 p-3 rounded-2xl border border-emerald-400/30">
+                    <div class="text-[11px] text-emerald-200 font-bold">Active Units</div>
+                    <div id="kpi_active" class="text-2xl font-black text-emerald-300 mt-0.5">0</div>
+                </div>
+                <div class="bg-amber-500/20 p-3 rounded-2xl border border-amber-400/30">
+                    <div class="text-[11px] text-amber-200 font-bold">Expiring (≤ 7 Days)</div>
+                    <div id="kpi_expiring" class="text-2xl font-black text-amber-300 mt-0.5">0</div>
+                </div>
+                <div class="bg-rose-500/20 p-3 rounded-2xl border border-rose-400/30">
+                    <div class="text-[11px] text-rose-200 font-bold">Expired / Locked</div>
+                    <div id="kpi_locked" class="text-2xl font-black text-rose-300 mt-0.5">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MY OWN LINKED UNIT NOTICE -->
+        <div id="my_unit_banner" class="hidden bg-emerald-50 border-2 border-emerald-300 p-3 rounded-2xl flex flex-wrap justify-between items-center gap-2 text-xs font-bold text-emerald-950"></div>
+
+        <!-- FILTER & SEARCH -->
+        <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-2">
+            <input type="text" id="unit_search" onkeyup="renderUnitsGrid()" placeholder="🔍 Search unit name, owner email, phone..." class="flex-1 min-w-[200px] border p-2 rounded-xl text-xs md:text-sm font-bold outline-none bg-slate-50">
+            <div class="flex flex-wrap gap-1.5 text-xs font-black" id="unit_filter_btns">
+                <button type="button" onclick="setFilter('ALL')" data-f="ALL" class="uf-btn bg-indigo-600 text-white px-3 py-1.5 rounded-xl">All</button>
+                <button type="button" onclick="setFilter('ACTIVE')" data-f="ACTIVE" class="uf-btn bg-slate-100 text-slate-700 px-3 py-1.5 rounded-xl">Active</button>
+                <button type="button" onclick="setFilter('EXPIRING')" data-f="EXPIRING" class="uf-btn bg-slate-100 text-slate-700 px-3 py-1.5 rounded-xl">Expiring Soon</button>
+                <button type="button" onclick="setFilter('LOCKED')" data-f="LOCKED" class="uf-btn bg-slate-100 text-slate-700 px-3 py-1.5 rounded-xl">Expired / Locked</button>
+            </div>
+        </div>
+
+        <!-- UNITS GRID -->
+        <div id="units_grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+    </main>
+
+    <!-- CREATE / EDIT UNIT MODAL -->
+    <div id="unitModal" class="modal fixed inset-0 bg-black/75 z-[100] items-center justify-center p-3">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden border-2 border-indigo-300 flex flex-col max-h-[92vh]">
+            <div class="bg-indigo-950 text-white px-4 py-3 flex justify-between items-center shrink-0">
+                <h3 class="font-black text-base" id="um_title">Add New Embroidery Unit</h3>
+                <button type="button" onclick="closeModal('unitModal')" class="text-2xl font-bold px-2">&times;</button>
+            </div>
+            <form onsubmit="saveUnitForm(event)" class="p-4 space-y-3 overflow-y-auto flex-1 text-xs">
+                <input type="hidden" id="um_edit_id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div class="sm:col-span-2">
+                        <label class="block font-bold text-slate-700 mb-1">Embroidery Unit Name *</label>
+                        <input type="text" id="um_name" required placeholder="e.g. Shree Ram Embroidery" class="w-full border p-2 rounded-xl font-bold text-sm">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Owner Name *</label>
+                        <input type="text" id="um_owner_name" required placeholder="Owner Name" class="w-full border p-2 rounded-xl font-bold">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Owner WhatsApp</label>
+                        <input type="tel" id="um_phone" placeholder="10 digit mobile" class="w-full border p-2 rounded-xl font-bold">
+                    </div>
+                    <div id="um_auth_fields" class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-indigo-50/70 p-2.5 rounded-xl border border-indigo-200">
+                        <div>
+                            <label class="block font-bold text-indigo-900 mb-1">Owner Login Email *</label>
+                            <input type="email" id="um_email" required placeholder="client@gmail.com" class="w-full border p-2 rounded-lg font-bold bg-white">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-indigo-900 mb-1">Initial Password * (Min 6)</label>
+                            <input type="text" id="um_pass" minlength="6" placeholder="e.g. 123456" class="w-full border p-2 rounded-lg font-bold bg-white">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Plan Type</label>
+                        <select id="um_plan" onchange="onPlanPresetChange()" class="w-full border p-2 rounded-xl font-bold">
+                            <option value="Owner">Owner (Unlimited)</option>
+                            <option value="Trial">15-Day Free Trial</option>
+                            <option value="Monthly">Monthly Plan</option>
+                            <option value="Yearly">Yearly Plan</option>
+                            <option value="Demo">Demo Account</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Expiry Date *</label>
+                        <input type="date" id="um_expiry" required class="w-full border p-2 rounded-xl font-bold">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Max Machines Allowed</label>
+                        <input type="number" id="um_max_mc" value="25" min="1" class="w-full border p-2 rounded-xl font-bold">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Account Status</label>
+                        <select id="um_status" class="w-full border p-2 rounded-xl font-bold">
+                            <option value="active">🟢 Active</option>
+                            <option value="suspended">🔴 Suspended / Locked</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block font-bold text-slate-700 mb-1">Your Support WhatsApp (Shown on Expiry Lock)</label>
+                        <input type="tel" id="um_support_wa" placeholder="Your 10-digit WhatsApp for renewals" class="w-full border p-2 rounded-xl font-bold">
+                    </div>
+                </div>
+                <button type="submit" id="um_save_btn" class="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-black py-3 rounded-xl shadow text-sm">
+                    Save Embroidery Unit
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADD MANAGER LOGIN MODAL -->
+    <div id="mgrModal" class="modal fixed inset-0 bg-black/75 z-[110] items-center justify-center p-3">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border-2 border-teal-400">
+            <div class="bg-teal-900 text-white px-4 py-3 flex justify-between items-center">
+                <h3 class="font-black text-sm" id="mgr_title">Add Manager Login</h3>
+                <button type="button" onclick="closeModal('mgrModal')" class="text-2xl font-bold px-2">&times;</button>
+            </div>
+            <form onsubmit="saveManagerLogin(event)" class="p-4 space-y-3 text-xs">
+                <input type="hidden" id="mgr_unit_id">
+                <div class="bg-teal-50 border border-teal-200 p-2.5 rounded-xl font-semibold text-teal-900">
+                    Manager login sirf Attendance aur Production daal sakta hai — Salary, Advance aur Office Cash rules se blocked rahenge.
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Manager Email *</label>
+                    <input type="email" id="mgr_email" required placeholder="manager.unit@gmail.com" class="w-full border p-2 rounded-xl font-bold">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Password * (Min 6)</label>
+                    <input type="text" id="mgr_pass" required minlength="6" value="123456" class="w-full border p-2 rounded-xl font-bold">
+                </div>
+                <button type="submit" id="mgr_save_btn" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-black py-3 rounded-xl shadow text-sm">
+                    Create Manager Login
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed top-16 left-1/2 transform -translate-x-1/2 bg-slate-900 text-white px-5 py-2.5 rounded-full shadow-xl opacity-0 z-[200] text-xs font-bold"><span id="toastMsg">Done</span></div>
+
+    <script>
+        const SUPER_ADMIN_EMAIL = 'mahifashion0128@gmail.com';
+        const firebaseConfig = {
+            apiKey: "AIzaSyBFB3J1ZKYZaer3-h8vqLyjkE4Y42-u9Kg",
+            authDomain: "mahi-devansh-app.firebaseapp.com",
+            projectId: "mahi-devansh-app",
+            storageBucket: "mahi-devansh-app.firebasestorage.app",
+            messagingSenderId: "351034057187",
+            appId: "1:351034057187:web:bb6e7ae6a2eb7c41d980d6",
+            measurementId: "G-3M8XYE4PYH"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        db.settings({ experimentalAutoDetectLongPolling: true });
+
+        let unitsList = [];
+        let currentFilter = 'ALL';
+
+        function formatYMD(dt) { return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`; }
+        function getTodayYMD() { return formatYMD(new Date()); }
+        function addDaysYMD(ymd, days) {
+            let p = String(ymd || getTodayYMD()).split('-').map(Number);
+            let d = new Date(p[0], p[1]-1, p[2] + days);
+            return formatYMD(d);
+        }
+        function daysUntil(ymd) {
+            if (!ymd) return 0;
+            let t1 = new Date(getTodayYMD() + 'T00:00:00').getTime();
+            let t2 = new Date(ymd + 'T00:00:00').getTime();
+            return Math.round((t2 - t1) / 86400000);
+        }
+        function showToast(msg) {
+            let el = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = msg;
+            el.classList.remove('opacity-0');
+            setTimeout(() => el.classList.add('opacity-0'), 3000);
+        }
+        function closeModal(id) { document.getElementById(id)?.classList.remove('active'); }
+        function toggleTheme() {
+            let isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('eup_theme', isDark ? 'dark' : 'light');
+            document.getElementById('theme_btn').innerText = isDark ? '☀️' : '🌙';
+        }
+        if (document.documentElement.classList.contains('dark')) document.getElementById('theme_btn').innerText = '☀️';
+
+        // Secondary Firebase Auth helper so Super Admin stays logged in while creating client accounts
+        async function createAuthUserWithoutLogout(email, password) {
+            let secApp = firebase.apps.find(a => a.name === 'AdminCreator') || firebase.initializeApp(firebaseConfig, 'AdminCreator');
+            let secAuth = secApp.auth();
+            try {
+                let cred = await secAuth.createUserWithEmailAndPassword(email.trim(), password.trim());
+                let uid = cred.user.uid;
+                await secAuth.signOut();
+                return uid;
+            } catch (err) {
+                try { await secAuth.signOut(); } catch (e) {}
+                throw err;
+            }
+        }
+
+        // AUTH GUARD
+        auth.onAuthStateChanged(async (user) => {
+            let screen = document.getElementById('login_screen'), err = document.getElementById('login_err');
+            if (user) {
+                if (String(user.email || '').toLowerCase() !== SUPER_ADMIN_EMAIL) {
+                    await auth.signOut();
+                    screen.style.display = 'flex';
+                    err.innerText = 'Only Super Admin email is allowed here.';
+                    err.classList.remove('hidden');
+                    return;
+                }
+                screen.style.display = 'none';
+                err.classList.add('hidden');
+                await loadAllUnits(false);
+                await checkMyUserMapBanner();
+            } else {
+                screen.style.display = 'flex';
+            }
+        });
+
+        async function handleAdminLogin(e) {
+            e.preventDefault();
+            let email = document.getElementById('sa_email').value.trim(), pass = document.getElementById('sa_pass').value.trim();
+            let err = document.getElementById('login_err'), btn = document.getElementById('login_btn');
+            err.classList.add('hidden');
+            if (email.toLowerCase() !== SUPER_ADMIN_EMAIL) { err.innerText = 'Super Admin email required.'; err.classList.remove('hidden'); return; }
+            btn.disabled = true; btn.innerText = 'Signing in...';
+            try {
+                await auth.signInWithEmailAndPassword(email, pass);
+                document.getElementById('sa_pass').value = '';
+            } catch (ex) {
+                err.innerText = ex.message || 'Login failed';
+                err.classList.remove('hidden');
+            } finally {
+                btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-shield-halved mr-1"></i> Unlock Super Admin';
+            }
+        }
+
+        async function checkMyUserMapBanner() {
+            let b = document.getElementById('my_unit_banner');
+            if (!b || !auth.currentUser) return;
+            try {
+                let doc = await db.collection('userMap').doc(auth.currentUser.uid).get();
+                if (doc.exists) {
+                    let d = doc.data();
+                    b.innerHTML = `<div>✅ Aapka Owner Account linked hai: <span class="bg-emerald-700 text-white px-2 py-0.5 rounded">${d.unitId}</span> — Ab aap PC App aur Phone App dono use kar sakte hain.</div><div class="flex gap-1.5"><a href="index.html" class="bg-indigo-700 text-white px-3 py-1 rounded-lg">Open PC App</a><a href="phone.html" class="bg-teal-700 text-white px-3 py-1 rounded-lg">Open Phone App</a></div>`;
+                    b.classList.remove('hidden');
+                } else {
+                    b.innerHTML = `<div>⚠️ Abhi aapka purana data migrate nahi hua hai. Upar <b>"1-Click Migrate My Old Data"</b> button dabayein taaki aapki factory ka saara data naye Month-Wise format mein aajaye.</div>`;
+                    b.classList.remove('hidden');
+                }
+            } catch (e) {}
+        }
+
+        async function loadAllUnits(notify = false) {
+            try {
+                let snap = await db.collection('units').get();
+                unitsList = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+                renderUnitsGrid();
+                if (notify) showToast('Units refreshed');
+            } catch (err) {
+                alert('Load error (Make sure Step 1A Firestore Rules are published): ' + (err.message || err));
+            }
+        }
+
+        function setFilter(f) {
+            currentFilter = f;
+            document.querySelectorAll('.uf-btn').forEach(b => {
+                let act = b.dataset.f === f;
+                b.className = act ? 'uf-btn bg-indigo-600 text-white px-3 py-1.5 rounded-xl' : 'uf-btn bg-slate-100 text-slate-700 px-3 py-1.5 rounded-xl';
+            });
+            renderUnitsGrid();
+        }
+
+        function renderUnitsGrid() {
+            let q = (document.getElementById('unit_search')?.value || '').toLowerCase().trim();
+            let activeC = 0, expSoonC = 0, lockedC = 0;
+            let enriched = unitsList.map(u => {
+                let left = daysUntil(u.expiryDate);
+                let isLocked = u.status !== 'active' || left < 0;
+                let isExpiring = !isLocked && left <= 7;
+                if (isLocked) lockedC++; else { activeC++; if (isExpiring) expSoonC++; }
+                return { ...u, left, isLocked, isExpiring };
+            });
+
+            document.getElementById('kpi_total').innerText = enriched.length;
+            document.getElementById('kpi_active').innerText = activeC;
+            document.getElementById('kpi_expiring').innerText = expSoonC;
+            document.getElementById('kpi_locked').innerText = lockedC;
+
+            let filtered = enriched.filter(u => {
+                if (currentFilter === 'ACTIVE' && u.isLocked) return false;
+                if (currentFilter === 'EXPIRING' && !u.isExpiring) return false;
+                if (currentFilter === 'LOCKED' && !u.isLocked) return false;
+                if (q) {
+                    let hay = `${u.id} ${u.name || ''} ${u.ownerName || ''} ${u.ownerEmail || ''} ${u.phone || ''}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            let grid = document.getElementById('units_grid');
+            if (!filtered.length) {
+                grid.innerHTML = `<div class="col-span-full bg-white p-8 rounded-2xl text-center text-sm text-slate-400 border">No Embroidery Units found. Click <b>Add New Unit</b> or <b>1-Click Migrate My Old Data</b>.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(u => {
+                let badge = u.isLocked
+                    ? `<span class="bg-red-600 text-white px-2 py-0.5 rounded-full text-[10px] font-black">${u.status !== 'active' ? 'Suspended' : 'Expired'}</span>`
+                    : (u.isExpiring
+                        ? `<span class="bg-amber-500 text-white px-2 py-0.5 rounded-full text-[10px] font-black">${u.left}d Left</span>`
+                        : `<span class="bg-emerald-600 text-white px-2 py-0.5 rounded-full text-[10px] font-black">Active (${u.left}d)</span>`);
+                let borderCls = u.isLocked ? 'border-red-400' : (u.isExpiring ? 'border-amber-400' : 'border-emerald-300');
+                return `<div class="bg-white rounded-2xl shadow-sm border-2 ${borderCls} p-4 space-y-2.5 text-xs flex flex-col justify-between">
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between items-start gap-2">
+                            <div class="min-w-0">
+                                <div class="font-black text-sm text-indigo-950 truncate">${u.name || 'Unnamed Unit'}</div>
+                                <div class="text-[11px] text-slate-500 font-bold">${u.id} • ${u.plan || 'Plan'} • Max ${u.maxMachines || 25} M/C</div>
+                            </div>
+                            ${badge}
+                        </div>
+                        <div class="bg-slate-50 p-2.5 rounded-xl border space-y-1 text-[11px]">
+                            <div><b>Owner:</b> ${u.ownerName || '-'} (${u.phone || '-'})</div>
+                            <div class="truncate"><b>Login:</b> ${u.ownerEmail || '-'}</div>
+                            <div><b>Expiry:</b> <span class="font-black ${u.left < 0 ? 'text-red-600' : 'text-indigo-800'}">${u.expiryDate || '-'}</span> • <b>Stats:</b> ${u.stats?.machines || 0} M/C, ${u.stats?.workers || 0} Workers</div>
+                        </div>
+                    </div>
+                    <div class="space-y-1.5 pt-1 border-t">
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button type="button" onclick="extendUnit('${u.id}', 30)" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-900 py-1.5 rounded-lg font-black">+30 Days</button>
+                            <button type="button" onclick="extendUnit('${u.id}', 365)" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-900 py-1.5 rounded-lg font-black">+1 Year</button>
+                            <button type="button" onclick="toggleSuspendUnit('${u.id}')" class="${u.status === 'active' ? 'bg-red-100 hover:bg-red-200 text-red-800' : 'bg-emerald-600 text-white'} py-1.5 rounded-lg font-black">${u.status === 'active' ? '🔒 Lock' : '🔓 Unlock'}</button>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="openEditUnitModal('${u.id}')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 py-1.5 rounded-lg font-bold">✏️ Edit</button>
+                            <button type="button" onclick="openMgrModal('${u.id}')" class="flex-1 bg-teal-100 hover:bg-teal-200 text-teal-900 py-1.5 rounded-lg font-bold">+ Manager</button>
+                            <button type="button" onclick="setActiveTestUnit('${u.id}')" class="flex-1 bg-amber-100 hover:bg-amber-200 text-amber-950 py-1.5 rounded-lg font-bold">Switch Here</button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // SUPER ADMIN CAN SWITCH WHICH UNIT THEY VIEW IN index.html / phone.html
+        async function setActiveTestUnit(unitId) {
+            if (!auth.currentUser) return;
+            await db.collection('userMap').doc(auth.currentUser.uid).set({
+                unitId, role: 'owner', email: auth.currentUser.email, isSuperAdmin: true, updatedAt: new Date().toISOString()
+            });
+            showToast(`Switched active unit to ${unitId}`);
+            checkMyUserMapBanner();
+        }
+
+        function onPlanPresetChange() {
+            let p = document.getElementById('um_plan').value;
+            let days = p === 'Trial' ? 15 : (p === 'Monthly' ? 30 : (p === 'Yearly' ? 365 : (p === 'Demo' ? 30 : 3650)));
+            document.getElementById('um_expiry').value = addDaysYMD(getTodayYMD(), days);
+        }
+
+        function openNewUnitModal() {
+            document.getElementById('um_edit_id').value = '';
+            document.getElementById('um_title').innerText = 'Add New Embroidery Unit';
+            document.getElementById('um_name').value = '';
+            document.getElementById('um_owner_name').value = '';
+            document.getElementById('um_phone').value = '';
+            document.getElementById('um_email').value = '';
+            document.getElementById('um_pass').value = '123456';
+            document.getElementById('um_pass').required = true;
+            document.getElementById('um_auth_fields').classList.remove('hidden');
+            document.getElementById('um_plan').value = 'Trial';
+            document.getElementById('um_expiry').value = addDaysYMD(getTodayYMD(), 15);
+            document.getElementById('um_max_mc').value = 25;
+            document.getElementById('um_status').value = 'active';
+            document.getElementById('um_support_wa').value = localStorage.getItem('karkhana_ownerWa') || '';
+            document.getElementById('unitModal').classList.add('active');
+        }
+
+        function openEditUnitModal(unitId) {
+            let u = unitsList.find(x => x.id === unitId); if (!u) return;
+            document.getElementById('um_edit_id').value = u.id;
+            document.getElementById('um_title').innerText = `Edit Unit — ${u.id}`;
+            document.getElementById('um_name').value = u.name || '';
+            document.getElementById('um_owner_name').value = u.ownerName || '';
+            document.getElementById('um_phone').value = u.phone || '';
+            document.getElementById('um_email').value = u.ownerEmail || '';
+            document.getElementById('um_pass').required = false;
+            document.getElementById('um_auth_fields').classList.add('hidden');
+            document.getElementById('um_plan').value = u.plan || 'Monthly';
+            document.getElementById('um_expiry').value = u.expiryDate || addDaysYMD(getTodayYMD(), 30);
+            document.getElementById('um_max_mc').value = u.maxMachines || 25;
+            document.getElementById('um_status').value = u.status || 'active';
+            document.getElementById('um_support_wa').value = u.supportWa || '';
+            document.getElementById('unitModal').classList.add('active');
+        }
+
+        async function saveUnitForm(e) {
+            e.preventDefault();
+            let btn = document.getElementById('um_save_btn');
+            btn.disabled = true; btn.innerText = 'Saving...';
+            try {
+                let editId = document.getElementById('um_edit_id').value;
+                let name = document.getElementById('um_name').value.trim();
+                let ownerName = document.getElementById('um_owner_name').value.trim();
+                let phone = document.getElementById('um_phone').value.trim();
+                let plan = document.getElementById('um_plan').value;
+                let expiryDate = document.getElementById('um_expiry').value;
+                let maxMachines = parseInt(document.getElementById('um_max_mc').value, 10) || 25;
+                let status = document.getElementById('um_status').value;
+                let supportWa = document.getElementById('um_support_wa').value.trim();
+                let nowIso = new Date().toISOString();
+
+                if (editId) {
+                    await db.collection('units').doc(editId).set({
+                        name, ownerName, phone, plan, expiryDate, maxMachines, status, supportWa, updatedAt: nowIso
+                    }, { merge: true });
+                    showToast('✅ Unit updated');
+                } else {
+                    let email = document.getElementById('um_email').value.trim().toLowerCase();
+                    let pass = document.getElementById('um_pass').value.trim();
+                    if (!email || pass.length < 6) { alert('Valid email & 6+ char password required.'); return; }
+                    let uid = await createAuthUserWithoutLogout(email, pass);
+                    let slug = name.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 6) || 'UNIT';
+                    let unitId = `UNIT_${slug}_${String(Date.now()).slice(-4)}`;
+
+                    const batch = db.batch();
+                    batch.set(db.collection('units').doc(unitId), {
+                        unitId, name, ownerName, ownerEmail: email, ownerUid: uid, phone, address: '', logoDataUrl: '',
+                        lang: 'en', plan, expiryDate, maxMachines, status, supportWa, stats: { machines: 0, workers: 0 },
+                        createdAt: nowIso, updatedAt: nowIso
+                    });
+                    batch.set(db.collection('userMap').doc(uid), {
+                        unitId, role: 'owner', email, createdAt: nowIso
+                    });
+                    batch.set(db.collection('units').doc(unitId).collection('data').doc('masters'), {
+                        allMachineBonusOn: true, adminPassword: '1234', ownerWa: phone,
+                        alterRule: { unit: 'Hour', rate: 120, minHrs: 0, lim1: 0, bon1: 0, lim2: 0, bon2: 0 },
+                        paymentModes: [], machineNumbers: [], workerTypes: [
+                            { id: 'C_1', name: 'Machine Worker', hasProduction: true, prodMode: 'true' },
+                            { id: 'C_2', name: 'Alter', hasProduction: true, prodMode: 'optional' },
+                            { id: 'C_3', name: 'Mending', hasProduction: false, prodMode: 'false' },
+                            { id: 'C_4', name: 'Designer', hasProduction: false, prodMode: 'false' }
+                        ],
+                        workers: [], designs: [], machineRules: [{ id: 'MR1', name: 'Type 25', unitType: 'stitch', rateMode: 'single', min: 185000, rate: 1.75, lowAlert: 0, rateSlabs: [] }],
+                        updatedAt: nowIso
+                    });
+                    batch.set(db.collection('units').doc(unitId).collection('data').doc('floorMasters'), {
+                        workersPublic: [], machineNumbers: [], workerTypes: [
+                            { id: 'C_1', name: 'Machine Worker', hasProduction: true, prodMode: 'true' },
+                            { id: 'C_2', name: 'Alter', hasProduction: true, prodMode: 'optional' },
+                            { id: 'C_3', name: 'Mending', hasProduction: false, prodMode: 'false' },
+                            { id: 'C_4', name: 'Designer', hasProduction: false, prodMode: 'false' }
+                        ],
+                        designsPublic: [], machineRulesPublic: [{ id: 'MR1', name: 'Type 25', unitType: 'stitch', lowAlert: 0 }],
+                        updatedAt: nowIso
+                    });
+                    batch.set(db.collection('units').doc(unitId).collection('data').doc('carryforward'), {
+                        months: {}, updatedAt: nowIso
+                    });
+                    await batch.commit();
+                    showToast(`✅ Created ${name} (${unitId})`);
+                }
+                closeModal('unitModal');
+                await loadAllUnits(false);
+            } catch (err) {
+                alert('Error: ' + (err.message || err));
+            } finally {
+                btn.disabled = false; btn.innerText = 'Save Embroidery Unit';
+            }
+        }
+
+        async function extendUnit(unitId, days) {
+            let u = unitsList.find(x => x.id === unitId); if (!u) return;
+            let base = (u.expiryDate && u.expiryDate > getTodayYMD()) ? u.expiryDate : getTodayYMD();
+            let newExp = addDaysYMD(base, days);
+            await db.collection('units').doc(unitId).set({ expiryDate: newExp, status: 'active', updatedAt: new Date().toISOString() }, { merge: true });
+            showToast(`✅ Extended to ${newExp}`);
+            await loadAllUnits(false);
+        }
+
+        async function toggleSuspendUnit(unitId) {
+            let u = unitsList.find(x => x.id === unitId); if (!u) return;
+            let next = u.status === 'active' ? 'suspended' : 'active';
+            if (!confirm(`${next === 'suspended' ? 'Lock / Suspend' : 'Unlock / Activate'} ${u.name}?`)) return;
+            await db.collection('units').doc(unitId).set({ status: next, updatedAt: new Date().toISOString() }, { merge: true });
+            showToast(next === 'active' ? '🔓 Unlocked' : '🔒 Suspended');
+            await loadAllUnits(false);
+        }
+
+        function openMgrModal(unitId) {
+            let u = unitsList.find(x => x.id === unitId);
+            document.getElementById('mgr_unit_id').value = unitId;
+            document.getElementById('mgr_title').innerText = `Add Manager — ${u ? u.name : unitId}`;
+            document.getElementById('mgr_email').value = '';
+            document.getElementById('mgr_pass').value = '123456';
+            document.getElementById('mgrModal').classList.add('active');
+        }
+
+        async function saveManagerLogin(e) {
+            e.preventDefault();
+            let btn = document.getElementById('mgr_save_btn');
+            btn.disabled = true; btn.innerText = 'Creating...';
+            try {
+                let unitId = document.getElementById('mgr_unit_id').value;
+                let email = document.getElementById('mgr_email').value.trim().toLowerCase();
+                let pass = document.getElementById('mgr_pass').value.trim();
+                let uid = await createAuthUserWithoutLogout(email, pass);
+                await db.collection('userMap').doc(uid).set({ unitId, role: 'manager', email, createdAt: new Date().toISOString() });
+                closeModal('mgrModal');
+                showToast(`✅ Manager login created: ${email}`);
+            } catch (err) {
+                alert('Error: ' + (err.message || err));
+            } finally {
+                btn.disabled = false; btn.innerText = 'Create Manager Login';
+            }
+        }
+
+        // ====== 1-CLICK MIGRATE LEGACY karkhana/floor + private -> units/UNIT_MAHI (MONTH-WISE) ======
+        async function migrateLegacyKarkhanaData() {
+            if (!auth.currentUser) return;
+            if (!confirm('Aapka purana data (karkhana/floor + private) naye Month-Wise Multi-Company format (units/UNIT_MAHI) mein copy hoga. Purana data safe rahega. Shuru karein?')) return;
+            let btn = document.getElementById('btn_migrate_old');
+            btn.disabled = true; btn.innerText = 'Migrating...';
+            try {
+                let [fDoc, pDoc] = await Promise.all([
+                    db.collection('karkhana').doc('floor').get(),
+                    db.collection('karkhana').doc('private').get()
+                ]);
+                let f = fDoc.exists ? fDoc.data() : {};
+                let p = pDoc.exists ? pDoc.data() : {};
+                let unitId = 'UNIT_MAHI';
+                let nowIso = new Date().toISOString();
+
+                let workers = Array.isArray(p.workers) ? p.workers.filter(Boolean) : [];
+                let machineNumbers = Array.isArray(f.machineNumbers) ? f.machineNumbers.filter(Boolean) : [];
+                let workerTypes = Array.isArray(f.workerTypes) && f.workerTypes.length ? f.workerTypes.filter(Boolean) : [
+                    { id: 'C_1', name: 'Machine Worker', hasProduction: true, prodMode: 'true' },
+                    { id: 'C_2', name: 'Alter', hasProduction: true, prodMode: 'optional' },
+                    { id: 'C_3', name: 'Mending', hasProduction: false, prodMode: 'false' },
+                    { id: 'C_4', name: 'Designer', hasProduction: false, prodMode: 'false' }
+                ];
+                let designs = Array.isArray(p.designs) ? p.designs.filter(Boolean) : [];
+                let machineRules = Array.isArray(p.machineRules) ? p.machineRules.filter(Boolean) : [];
+                let paymentModes = Array.isArray(p.paymentModes) ? p.paymentModes.filter(Boolean) : [];
+                let attendance = Array.isArray(f.attendance) ? f.attendance.filter(Boolean) : [];
+                let maintenanceLogs = Array.isArray(f.maintenanceLogs) ? f.maintenanceLogs.filter(Boolean) : [];
+                let machineIdleLogs = Array.isArray(f.machineIdleLogs) ? f.machineIdleLogs.filter(Boolean) : [];
+                let advanceData = Array.isArray(p.advanceData) ? p.advanceData.filter(Boolean) : [];
+                let cashBook = Array.isArray(p.cashBook) ? p.cashBook.filter(Boolean) : [];
+                let attExtras = (p.attExtras && typeof p.attExtras === 'object') ? p.attExtras : {};
+                let waSentLog = (p.waSentLog && typeof p.waSentLog === 'object') ? p.waSentLog : {};
+
+                // Group by YYYY-MM
+                let monthsMap = {}, finMap = {}, attMonthLookup = {};
+                const ensureM = (ym) => {
+                    if (!ym || ym.length !== 7) return;
+                    if (!monthsMap[ym]) monthsMap[ym] = { ym, attendance: [], maintenanceLogs: [], machineIdleLogs: [], updatedAt: nowIso };
+                    if (!finMap[ym]) finMap[ym] = { ym, advanceData: [], cashBook: [], attExtras: {}, waSentLog: {}, updatedAt: nowIso };
+                };
+
+                attendance.forEach(a => {
+                    let ym = String(a.date || '').substring(0, 7);
+                    if (ym.length !== 7) return;
+                    ensureM(ym);
+                    monthsMap[ym].attendance.push(a);
+                    attMonthLookup[a.id] = ym;
+                });
+                maintenanceLogs.forEach(m => {
+                    let ym = String(m.date || '').substring(0, 7) || getTodayYMD().substring(0, 7);
+                    ensureM(ym);
+                    monthsMap[ym].maintenanceLogs.push(m);
+                });
+                machineIdleLogs.forEach(idl => {
+                    let ym = String(idl.startDate || idl.date || '').substring(0, 7) || getTodayYMD().substring(0, 7);
+                    ensureM(ym);
+                    monthsMap[ym].machineIdleLogs.push(idl);
+                });
+                advanceData.forEach(u => {
+                    let ym = String(u.date || '').substring(0, 7);
+                    if (ym.length !== 7) return;
+                    ensureM(ym);
+                    finMap[ym].advanceData.push(u);
+                });
+                cashBook.forEach(c => {
+                    let ym = String(c.date || '').substring(0, 7);
+                    if (ym.length !== 7) return;
+                    ensureM(ym);
+                    finMap[ym].cashBook.push(c);
+                });
+                Object.keys(attExtras).forEach(attId => {
+                    let ym = attMonthLookup[attId];
+                    if (ym && finMap[ym]) finMap[ym].attExtras[attId] = attExtras[attId];
+                });
+                Object.keys(waSentLog).forEach(ym => {
+                    if (ym.length === 7) { ensureM(ym); finMap[ym].waSentLog = waSentLog[ym] || {}; }
+                });
+
+                let allMonths = Object.keys(monthsMap).sort();
+                let uRef = db.collection('units').doc(unitId);
+
+                const batch = db.batch();
+                batch.set(uRef, {
+                    unitId, name: 'Mahi and Devansh co.', ownerName: 'Tarangkumar R. Pansuriya',
+                    ownerEmail: auth.currentUser.email, ownerUid: auth.currentUser.uid,
+                    phone: p.ownerWa || f.ownerWa || '', address: 'Gujarat', logoDataUrl: '',
+                    lang: localStorage.getItem('karkhana_lang') === 'gu' ? 'gu' : 'en',
+                    plan: 'Owner', expiryDate: addDaysYMD(getTodayYMD(), 3650), maxMachines: 50,
+                    status: 'active', supportWa: p.ownerWa || f.ownerWa || '',
+                    stats: { machines: machineNumbers.length, workers: workers.filter(w => w.isActive !== false).length },
+                    createdAt: nowIso, updatedAt: nowIso
+                }, { merge: true });
+
+                batch.set(db.collection('userMap').doc(auth.currentUser.uid), {
+                    unitId, role: 'owner', email: auth.currentUser.email, isSuperAdmin: true, updatedAt: nowIso
+                });
+
+                batch.set(uRef.collection('data').doc('masters'), JSON.parse(JSON.stringify({
+                    allMachineBonusOn: p.allMachineBonusOn !== false,
+                    adminPassword: String(p.adminPassword || '1234'),
+                    ownerWa: p.ownerWa || f.ownerWa || '',
+                    alterRule: p.alterRule || { unit: 'Hour', rate: p.alterRate || 120, minHrs: 0, lim1: 0, bon1: 0, lim2: 0, bon2: 0 },
+                    paymentModes, machineNumbers, workerTypes, workers, designs, machineRules, updatedAt: nowIso
+                })));
+
+                batch.set(uRef.collection('data').doc('floorMasters'), JSON.parse(JSON.stringify({
+                    workersPublic: workers.map(w => ({ id: w.id, code: w.code || w.id, name: w.name || '', type: w.type || '', defaultMachineNo: w.defaultMachineNo || '', isActive: w.isActive !== false })),
+                    machineNumbers, workerTypes,
+                    designsPublic: designs.map(d => ({ id: d.id, code: d.code || '', subPart: d.subPart || '', stitches: d.stitches || 0, lotMode: d.lotMode || 'parts' })),
+                    machineRulesPublic: machineRules.map(m => ({ id: m.id, name: m.name || '', unitType: m.unitType || 'stitch', lowAlert: m.lowAlert || 0 })),
+                    updatedAt: nowIso
+                })));
+
+                batch.set(uRef.collection('data').doc('carryforward'), { months: {}, updatedAt: nowIso }, { merge: true });
+
+                allMonths.forEach(ym => {
+                    batch.set(uRef.collection('months').doc(ym), JSON.parse(JSON.stringify(monthsMap[ym])));
+                    batch.set(uRef.collection('finance').doc(ym), JSON.parse(JSON.stringify(finMap[ym])));
+                });
+
+                await batch.commit();
+                alert(`✅ Migration Complete!\n\nUnit: Mahi and Devansh co. (${unitId})\nWorkers: ${workers.length}\nMachines: ${machineNumbers.length}\nMonths Split: ${allMonths.length} (${allMonths.join(', ') || 'None yet'})`);
+                await loadAllUnits(false);
+                await checkMyUserMapBanner();
+            } catch (err) {
+                alert('Migration Error: ' + (err.message || err));
+            } finally {
+                btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles mr-1"></i> 1-Click Migrate My Old Data';
+            }
+        }
+
+        // ====== 1-CLICK DEMO UNIT CREATOR (FOR SHOWING BUYERS LATER) ======
+        async function openDemoUnitModal() {
+            let email = prompt('Demo account ke liye naya email dalein (e.g. demo1@embroideryunitpro.com):', 'demo@embroideryunitpro.com');
+            if (!email || !email.trim()) return;
+            let pass = prompt('Demo password (Min 6 chars):', '123456');
+            if (!pass || pass.trim().length < 6) return;
+            try {
+                let uid = await createAuthUserWithoutLogout(email.trim(), pass.trim());
+                let unitId = 'UNIT_DEMO_' + String(Date.now()).slice(-4);
+                let nowIso = new Date().toISOString(), ym = getTodayYMD().substring(0, 7), td = getTodayYMD();
+                let uRef = db.collection('units').doc(unitId);
+
+                let demoMcs = [1,2,3,4].map(n => ({ id: 'MN_' + n, no: 'SQ-' + n, heads: 25, area: 300, defaultType: 'Type 25' }));
+                let demoWorkers = [
+                    { id: 'W_1', code: 'W01', name: 'Ramesh Patel', type: 'Machine Worker', fixSalary: 18000, rule: 'FixedMonth30', defaultMachineNo: 'SQ-1', isActive: true, salaryHistory: [{ effectiveMonth: ym, updatedDate: td, salary: 18000 }] },
+                    { id: 'W_2', code: 'W02', name: 'Suresh Bhai', type: 'Machine Worker', fixSalary: 18000, rule: 'FixedMonth30', defaultMachineNo: 'SQ-2', isActive: true, salaryHistory: [{ effectiveMonth: ym, updatedDate: td, salary: 18000 }] },
+                    { id: 'W_3', code: 'W03', name: 'Vikash Kumar', type: 'Machine Worker', fixSalary: 16500, rule: 'FixedMonth30', defaultMachineNo: 'SQ-3', isActive: true, salaryHistory: [{ effectiveMonth: ym, updatedDate: td, salary: 16500 }] },
+                    { id: 'W_4', code: 'W04', name: 'Mahesh Alter', type: 'Alter', fixSalary: 14000, rule: 'FixedMonth30', defaultMachineNo: '', isActive: true, salaryHistory: [{ effectiveMonth: ym, updatedDate: td, salary: 14000 }] }
+                ];
+                let demoDesigns = [
+                    { id: 'D_1', code: '1001-C', subPart: 'C', stitches: 12000, lotMode: 'parts', fixBonus: 0 },
+                    { id: 'D_2', code: '1001-P', subPart: 'P', stitches: 18000, lotMode: 'parts', fixBonus: 0 },
+                    { id: 'D_3', code: '2005-ALL OVER', subPart: 'ALL OVER', stitches: 25000, lotMode: 'allover', fixBonus: 0 }
+                ];
+                let demoRules = [{ id: 'MR1', name: 'Type 25', unitType: 'stitch', fixSal: 15000, lowAlert: 150000, rateMode: 'single', min: 185000, rate: 1.75, rateSlabs: [] }];
+                let demoTypes = [
+                    { id: 'C_1', name: 'Machine Worker', hasProduction: true, prodMode: 'true' },
+                    { id: 'C_2', name: 'Alter', hasProduction: true, prodMode: 'optional' },
+                    { id: 'C_3', name: 'Mending', hasProduction: false, prodMode: 'false' }
+                ];
+                let demoAtt = [
+                    { id: 'A_D1', workerId: 'W_1', date: td, shift: 'Day', status: 'Full', mode: 'Normal', machineNo: 'SQ-1', runningHeads: 25, machine: 'Type 25', design: '1001-C', designItems: [{ design: '1001-C', frame: 18 }], frame: 18, qty: 245000, note: '-' },
+                    { id: 'A_D2', workerId: 'W_2', date: td, shift: 'Day', status: 'Full', mode: 'Normal', machineNo: 'SQ-2', runningHeads: 25, machine: 'Type 25', design: '1001-C', designItems: [{ design: '1001-C', frame: 16 }], frame: 16, qty: 215000, note: '-' }
+                ];
+
+                const batch = db.batch();
+                batch.set(uRef, {
+                    unitId, name: 'Demo Embroidery Unit', ownerName: 'Demo Owner', ownerEmail: email.trim().toLowerCase(), ownerUid: uid,
+                    phone: '', address: 'Surat', logoDataUrl: '', lang: 'en', plan: 'Demo', expiryDate: addDaysYMD(td, 30), maxMachines: 10,
+                    status: 'active', supportWa: localStorage.getItem('karkhana_ownerWa') || '', stats: { machines: 4, workers: 4 },
+                    createdAt: nowIso, updatedAt: nowIso
+                });
+                batch.set(db.collection('userMap').doc(uid), { unitId, role: 'owner', email: email.trim().toLowerCase(), createdAt: nowIso });
+                batch.set(uRef.collection('data').doc('masters'), { allMachineBonusOn: true, adminPassword: '1234', ownerWa: '', alterRule: { unit: 'Hour', rate: 120, minHrs: 0, lim1: 0, bon1: 0, lim2: 0, bon2: 0 }, paymentModes: [], machineNumbers: demoMcs, workerTypes: demoTypes, workers: demoWorkers, designs: demoDesigns, machineRules: demoRules, updatedAt: nowIso });
+                batch.set(uRef.collection('data').doc('floorMasters'), { workersPublic: demoWorkers.map(w => ({ id: w.id, code: w.code, name: w.name, type: w.type, defaultMachineNo: w.defaultMachineNo, isActive: true })), machineNumbers: demoMcs, workerTypes: demoTypes, designsPublic: demoDesigns, machineRulesPublic: demoRules, updatedAt: nowIso });
+                batch.set(uRef.collection('data').doc('carryforward'), { months: {}, updatedAt: nowIso });
+                batch.set(uRef.collection('months').doc(ym), { ym, attendance: demoAtt, maintenanceLogs: [], machineIdleLogs: [], updatedAt: nowIso });
+                batch.set(uRef.collection('finance').doc(ym), { ym, advanceData: [{ id: 'U_D1', date: td, workerId: 'W_1', amount: 2000, payMode: 'Cash', forMonth: ym, note: 'Advance' }], cashBook: [{ id: 'CB_D1', date: td, type: 'CashIn', amount: 25000, note: 'Opening Cash' }], attExtras: { A_D1: { customBonus: 0, extraBonus: 0, finalBonus: 105 }, A_D2: { customBonus: 0, extraBonus: 0, finalBonus: 52.5 } }, waSentLog: {}, updatedAt: nowIso });
+                await batch.commit();
+
+                alert(`✅ Demo Unit Ready!\nLogin: ${email}\nPassword: ${pass}`);
+                await loadAllUnits(false);
+            } catch (err) {
+                alert('Error: ' + (err.message || err));
+            }
+        }
+    </script>
+</body>
+</html>
