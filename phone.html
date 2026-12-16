@@ -1,0 +1,2060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Embroidery Unit Pro — Phone App</title>
+    <link rel="icon" type="image/png" sizes="192x192" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+    <meta name="theme-color" content="#1e1b4b">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <style>
+        body { padding-bottom: 84px; background-color: #f1f5f9; color: #0f172a; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+        .view-sec, .modal { display: none; }
+        .view-sec.active { display: block; }
+        .modal.active { display: flex; }
+        #toast { pointer-events: none; transition: opacity 0.25s ease; }
+        button, select, input { touch-action: manipulation; }
+        .live-locked { opacity: 0.55 !important; cursor: not-allowed !important; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* ====== DARK MODE ====== */
+        html.dark body { background-color: #0b1120; color: #e2e8f0; }
+        html.dark header { background-color: #020617 !important; border-bottom: 1px solid #1e293b; }
+        html.dark nav#bottom_nav { background-color: #0f172a !important; border-color: #1e293b !important; }
+        html.dark .bg-white { background-color: #111827 !important; color: #f8fafc; }
+        html.dark .bg-white\/85, html.dark .bg-white\/90 { background-color: #1e293b !important; color: #f8fafc; }
+        html.dark .bg-slate-50, html.dark .bg-slate-50\/70 { background-color: #1e293b !important; color: #e2e8f0; }
+        html.dark .bg-slate-100 { background-color: #1e293b !important; color: #cbd5e1; }
+        html.dark .bg-slate-200 { background-color: #334155 !important; color: #f8fafc; }
+        html.dark .text-slate-900, html.dark .text-slate-800, html.dark .text-indigo-950, html.dark .text-teal-950, html.dark .text-emerald-950, html.dark .text-purple-950, html.dark .text-amber-950, html.dark .text-sky-950 { color: #f8fafc !important; }
+        html.dark .text-slate-700, html.dark .text-indigo-900, html.dark .text-teal-900, html.dark .text-emerald-900, html.dark .text-purple-900, html.dark .text-amber-900, html.dark .text-sky-900 { color: #cbd5e1 !important; }
+        html.dark .text-slate-600, html.dark .text-slate-500 { color: #94a3b8 !important; }
+        html.dark .text-indigo-800, html.dark .text-indigo-700, html.dark .text-indigo-600 { color: #a5b4fc !important; }
+        html.dark .text-teal-800, html.dark .text-teal-700 { color: #5eead4 !important; }
+        html.dark .text-emerald-800, html.dark .text-emerald-700 { color: #6ee7b7 !important; }
+        html.dark .text-red-800, html.dark .text-red-700, html.dark .text-red-600, html.dark .text-rose-800, html.dark .text-rose-700 { color: #fca5a5 !important; }
+        html.dark .text-amber-800, html.dark .text-amber-700 { color: #fcd34d !important; }
+        html.dark .text-purple-800, html.dark .text-purple-700 { color: #d8b4fe !important; }
+        html.dark .border, html.dark .border-b, html.dark .border-t, html.dark .border-slate-200, html.dark .border-slate-100, html.dark .border-slate-300 { border-color: #334155 !important; }
+        html.dark .bg-emerald-50, html.dark .bg-emerald-50\/90, html.dark .bg-emerald-50\/40 { background-color: rgba(16, 185, 129, 0.14) !important; }
+        html.dark .bg-red-50, html.dark .bg-red-50\/90, html.dark .bg-red-50\/80, html.dark .bg-red-50\/30, html.dark .bg-rose-50, html.dark .bg-rose-50\/80 { background-color: rgba(239, 68, 68, 0.14) !important; }
+        html.dark .bg-amber-50, html.dark .bg-amber-50\/80, html.dark .bg-amber-50\/40 { background-color: rgba(245, 158, 11, 0.14) !important; }
+        html.dark .bg-purple-50, html.dark .bg-purple-50\/70, html.dark .bg-purple-50\/60 { background-color: rgba(168, 85, 247, 0.16) !important; }
+        html.dark .bg-teal-50, html.dark .bg-teal-50\/70, html.dark .bg-teal-50\/50 { background-color: rgba(20, 184, 166, 0.14) !important; }
+        html.dark .bg-indigo-50, html.dark .bg-indigo-50\/60, html.dark .bg-indigo-50\/50 { background-color: rgba(99, 102, 241, 0.16) !important; }
+        html.dark .bg-sky-50 { background-color: rgba(14, 165, 233, 0.14) !important; }
+        html.dark .bg-emerald-100 { background-color: rgba(16, 185, 129, 0.24) !important; }
+        html.dark .bg-red-100, html.dark .bg-rose-100 { background-color: rgba(239, 68, 68, 0.24) !important; }
+        html.dark .bg-amber-100 { background-color: rgba(245, 158, 11, 0.24) !important; }
+        html.dark .bg-purple-100 { background-color: rgba(168, 85, 247, 0.26) !important; }
+        html.dark .bg-teal-100 { background-color: rgba(20, 184, 166, 0.24) !important; }
+        html.dark .bg-indigo-100 { background-color: rgba(99, 102, 241, 0.26) !important; }
+        html.dark .bg-sky-100 { background-color: rgba(14, 165, 233, 0.24) !important; }
+        html.dark input:not([type="checkbox"]):not([type="radio"]), html.dark select, html.dark textarea {
+            background-color: #0f172a !important; color: #f8fafc !important; border-color: #475569 !important;
+        }
+        html.dark header input[type="month"] { background-color: transparent !important; border: none !important; color: #ffffff !important; }
+        html.dark #v_home input[type="date"] { background-color: rgba(255,255,255,0.12) !important; border-color: rgba(255,255,255,0.25) !important; color: #ffffff !important; }
+        html.dark .border-emerald-400, html.dark .border-emerald-300 { border-color: #059669 !important; }
+        html.dark .border-red-400, html.dark .border-red-300, html.dark .border-rose-400 { border-color: #dc2626 !important; }
+        html.dark .border-amber-400, html.dark .border-amber-300 { border-color: #d97706 !important; }
+        html.dark .border-purple-400, html.dark .border-purple-300 { border-color: #9333ea !important; }
+        html.dark .border-teal-400, html.dark .border-teal-300, html.dark .border-teal-200 { border-color: #0d9488 !important; }
+        html.dark .border-indigo-400, html.dark .border-indigo-300, html.dark .border-indigo-200 { border-color: #4f46e5 !important; }
+    </style>
+    <script>
+        if (localStorage.getItem('eup_theme') === 'dark') document.documentElement.classList.add('dark');
+    </script>
+</head>
+<body>
+
+    <!-- MULTI-COMPANY LOGIN SCREEN -->
+    <div id="login_screen" class="fixed inset-0 bg-indigo-950 z-[9999] flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 text-center border border-indigo-200 my-auto">
+            <div class="flex justify-center gap-2 mb-3">
+                <button type="button" onclick="setAppLanguage('en')" data-lang-btn="en" class="lang-btn px-3.5 py-1.5 rounded-full text-xs font-black border bg-indigo-600 text-white">English</button>
+                <button type="button" onclick="setAppLanguage('gu')" data-lang-btn="gu" class="lang-btn px-3.5 py-1.5 rounded-full text-xs font-black border bg-slate-100 text-slate-700">ગુજરાતી</button>
+            </div>
+            <div class="w-14 h-14 mx-auto mb-2.5 rounded-2xl bg-indigo-950 text-amber-400 flex items-center justify-center text-2xl shadow">
+                <i class="fa-solid fa-industry"></i>
+            </div>
+            <h1 class="text-xl font-black text-indigo-950">Embroidery Unit Pro</h1>
+            <p class="text-xs font-bold text-indigo-600 mb-4" data-i18n="login_sub">Mobile App (Owner &amp; Manager)</p>
+            <form onsubmit="handleAppLogin(event)" class="space-y-3 text-left">
+                <div><label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="lbl_email">Login Email</label><input type="email" id="login_email_input" required placeholder="email@domain.com" class="w-full border border-slate-300 p-2.5 rounded-xl text-sm font-bold outline-none bg-slate-50"></div>
+                <div><label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="lbl_pass">Password</label><input type="password" id="login_pass_input" placeholder="••••••" required autofocus class="w-full border-2 border-indigo-200 p-3 rounded-xl text-center text-base font-bold tracking-widest outline-none bg-indigo-50/40"></div>
+                <div id="login_err" class="hidden text-xs font-bold text-red-600 bg-red-50 p-2.5 rounded-lg border border-red-200 text-center"></div>
+                <button type="submit" id="login_btn" class="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-black py-3.5 rounded-xl shadow-lg text-sm"><i class="fa-solid fa-lock-open mr-1"></i> <span data-i18n="unlock_btn">Sign In</span></button>
+            </form>
+            <div class="mt-4 pt-3 border-t border-slate-200 text-[10px] text-emerald-700 font-bold" data-i18n="secured_note">🔒 Cloud Multi-Unit • Month-Wise Storage</div>
+        </div>
+    </div>
+
+    <!-- SUBSCRIPTION EXPIRED / SUSPENDED LOCK SCREEN -->
+    <div id="sub_lock_screen" class="hidden fixed inset-0 bg-slate-950/95 z-[9990] flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 text-center space-y-3 border-2 border-red-400">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-red-100 text-red-600 flex items-center justify-center text-2xl"><i class="fa-solid fa-lock"></i></div>
+            <h2 class="text-lg font-black text-red-700" id="sub_lock_title">Subscription Expired</h2>
+            <p class="text-xs font-semibold text-slate-600" id="sub_lock_msg">Please renew your Embroidery Unit Pro subscription to continue.</p>
+            <div class="flex flex-col gap-2 pt-2">
+                <a id="sub_lock_wa" href="#" target="_blank" class="hidden bg-green-600 hover:bg-green-700 text-white font-black py-2.5 rounded-xl text-xs shadow"><i class="fa-brands fa-whatsapp mr-1"></i> Contact Support</a>
+                <a id="sub_lock_admin" href="admin.html" class="hidden bg-amber-400 text-slate-950 font-black py-2.5 rounded-xl text-xs shadow"><i class="fa-solid fa-crown mr-1"></i> Open Super Admin</a>
+                <button type="button" onclick="auth.signOut()" class="bg-slate-200 text-slate-800 font-bold py-2.5 rounded-xl text-xs">Sign Out</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- COMPACT MOBILE TOP HEADER -->
+    <header class="sticky top-0 z-50 bg-indigo-950 text-white shadow-md px-2.5 py-2">
+        <div class="max-w-xl mx-auto flex items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1.5 min-w-0 cursor-pointer" onclick="openView('v_home')">
+                <img id="hdr_unit_logo" src="icon.png" onerror="this.style.display='none'" class="w-7 h-7 rounded-lg object-cover shrink-0 bg-white/10" alt="Logo">
+                <div class="min-w-0">
+                    <div id="hdr_unit_name" class="font-black text-xs truncate leading-tight">Embroidery Unit Pro</div>
+                    <div id="hdr_role_badge" class="text-[9px] text-amber-300 font-bold truncate leading-tight"></div>
+                </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+                <a id="hdr_admin_link" href="admin.html" class="hidden bg-amber-400 text-slate-950 px-2 py-1.5 rounded-lg text-[10px] font-black" title="Super Admin"><i class="fa-solid fa-crown"></i></a>
+                <button type="button" id="theme_toggle_btn" onclick="toggleDarkMode()" class="bg-indigo-900 border border-indigo-700 px-2 py-1.5 rounded-lg text-xs font-bold">🌙</button>
+                <button type="button" id="hdr_sal_eye_btn" onclick="toggleGlobalSalaryPrivacy()" class="owner-only sal-eye-global bg-amber-400 text-indigo-950 px-2 py-1.5 rounded-lg text-[10px] font-black shadow"><i class="fa-solid fa-eye-slash"></i></button>
+                <button type="button" id="hdr_lang_toggle" onclick="toggleAppLanguage()" class="bg-indigo-900 border border-indigo-700 px-2 py-1.5 rounded-lg text-[10px] font-black text-amber-300">EN</button>
+                <div class="bg-indigo-900 px-1.5 py-1 rounded-lg border border-indigo-700">
+                    <input type="month" id="app_month" onchange="onMonthChanged()" class="bg-transparent text-white font-bold outline-none text-[11px] w-[96px]">
+                </div>
+                <button type="button" onclick="forceReconnectOrSync()" class="sync-badge bg-indigo-900 border border-indigo-700 px-1.5 py-1.5 rounded-lg text-[10px] font-black"><span class="sync-status-text">⏳</span></button>
+                <button type="button" onclick="lockApp()" class="bg-red-600 px-2 py-1.5 rounded-lg text-xs"><i class="fa-solid fa-right-from-bracket"></i></button>
+            </div>
+        </div>
+    </header>
+
+    <!-- OFFLINE GUARD BANNER -->
+    <div id="live_lock_banner" class="hidden sticky top-[46px] z-40 bg-red-600 text-white px-3 py-1.5 shadow-md">
+        <div class="max-w-xl mx-auto flex items-center justify-between gap-2 text-[11px] font-bold">
+            <span data-i18n="live_lock_msg">Offline — Data entry locked.</span>
+            <button type="button" onclick="forceReconnectOrSync()" class="bg-white text-red-700 px-2.5 py-1 rounded-lg text-[10px] font-black" data-i18n="retry_live">Reconnect</button>
+        </div>
+    </div>
+
+    <!-- PHONE SINGLE-COLUMN WORKSPACE -->
+    <main class="max-w-xl mx-auto p-2.5 space-y-3">
+
+        <!-- VIEW 1: HOME -->
+        <section id="v_home" class="view-sec active space-y-3">
+            <div id="bonus_off_banner" class="owner-only hidden bg-rose-600 text-white p-2.5 rounded-2xl text-xs font-black flex justify-between items-center gap-2">
+                <span data-i18n="bonus_off_warn">🔴 All Machine Bonus is OFF</span>
+                <button type="button" data-live-req="1" onclick="toggleAllMachineBonus()" class="bg-white text-rose-700 px-2.5 py-1 rounded-lg text-[11px] font-black" data-i18n="turn_bonus_on">Turn ON</button>
+            </div>
+
+            <div class="bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-800 text-white p-3.5 rounded-3xl shadow-lg space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <div class="text-[10px] font-bold text-indigo-300 uppercase" data-i18n="live_summary">Live Summary</div>
+                        <div class="text-sm font-black" id="dash_month_label"></div>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button type="button" onclick="shiftWorkDate(-1)" class="bg-white/15 px-2.5 py-1.5 rounded-lg text-xs"><i class="fa-solid fa-chevron-left"></i></button>
+                        <input type="date" id="home_date" onchange="syncWorkDate(this.value)" class="bg-white/15 border border-white/25 text-white px-2 py-1 rounded-lg text-xs font-bold outline-none w-[124px]">
+                        <button type="button" onclick="shiftWorkDate(1)" class="bg-white/15 px-2.5 py-1.5 rounded-lg text-xs"><i class="fa-solid fa-chevron-right"></i></button>
+                        <button type="button" onclick="setWorkToday()" class="bg-amber-400 text-indigo-950 px-2 py-1.5 rounded-lg text-[11px] font-black" data-i18n="today">Today</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div onclick="openView('v_prod')" class="bg-white/10 active:scale-[0.98] transition p-2.5 rounded-2xl border border-white/10">
+                        <div class="text-[10px] text-indigo-200 font-bold" data-i18n="kpi_present">Present Today</div>
+                        <div id="kpi_present" class="text-lg font-black">0 / 0</div>
+                        <div id="kpi_pend_txt" class="text-[10px] text-amber-300 font-bold">0</div>
+                    </div>
+                    <div onclick="openView('v_prod')" class="bg-white/10 active:scale-[0.98] transition p-2.5 rounded-2xl border border-white/10">
+                        <div class="text-[10px] text-indigo-200 font-bold" data-i18n="kpi_stitches">Today's Stitches</div>
+                        <div id="kpi_stitches" class="text-lg font-black">0</div>
+                        <div id="kpi_frames" class="text-[10px] text-emerald-300 font-bold">0</div>
+                    </div>
+                    <div onclick="openView('v_upad')" class="owner-only bg-emerald-500/20 active:scale-[0.98] transition p-2.5 rounded-2xl border border-emerald-400/30">
+                        <div class="flex justify-between items-center"><span class="text-[10px] text-emerald-200 font-bold" data-i18n="kpi_pagar">Net Payable</span><button type="button" onclick="event.stopPropagation(); toggleGlobalSalaryPrivacy()" class="sal-eye-icon-only text-xs text-white"><i class="fa-solid fa-eye-slash"></i></button></div>
+                        <div id="kpi_pagar" class="text-lg font-black text-emerald-300">₹••••</div>
+                        <div class="text-[10px] text-emerald-100 font-semibold" data-i18n="tap_ac">Accounts ↗</div>
+                    </div>
+                    <div class="owner-only bg-amber-500/20 p-2.5 rounded-2xl border border-amber-400/30">
+                        <div class="text-[10px] text-amber-200 font-bold" data-i18n="kpi_rokda">Office Cash</div>
+                        <div id="kpi_rokda" class="text-lg font-black text-amber-300">₹0</div>
+                        <button type="button" data-live-req="1" onclick="toggleAllMachineBonus()" class="bonus-toggle-btn text-[10px] font-black text-white bg-emerald-600/80 px-2 py-0.5 rounded-md mt-0.5">🎁 Bonus: ON</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PENDING WORKERS QUICK CHIPS -->
+            <div id="home_pending_box"></div>
+
+            <!-- LIVE MACHINE STATUS -->
+            <div class="bg-white p-3 rounded-2xl shadow-sm border border-teal-200 space-y-2.5">
+                <div class="flex justify-between items-center pb-1.5 border-b">
+                    <h2 class="font-black text-sm text-teal-950"><i class="fa-solid fa-microchip text-teal-600 mr-1"></i> <span data-i18n="live_mc_status">Live Machine Status</span></h2>
+                    <button type="button" onclick="openView('v_prod')" class="text-xs font-black text-teal-700" data-i18n="full_grid">Production ↗</button>
+                </div>
+                <div id="home_mc_summary" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5 text-[11px] font-black"></div>
+                <div id="home_mc_list" class="space-y-1.5"></div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: PRODUCTION & ATTENDANCE -->
+        <section id="v_prod" class="view-sec space-y-3">
+            <div class="bg-white p-3 rounded-2xl shadow-sm border border-teal-200 space-y-2.5">
+                <div class="flex items-center justify-between gap-1.5">
+                    <div class="flex items-center gap-1">
+                        <button type="button" onclick="shiftWorkDate(-1)" class="px-2.5 py-2 bg-slate-100 rounded-xl font-bold border text-xs"><i class="fa-solid fa-chevron-left"></i></button>
+                        <input type="date" id="grid_date" onchange="syncWorkDate(this.value)" class="border border-teal-300 bg-teal-50 px-2 py-1.5 rounded-xl font-bold text-xs w-[124px]">
+                        <button type="button" onclick="shiftWorkDate(1)" class="px-2.5 py-2 bg-slate-100 rounded-xl font-bold border text-xs"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <select id="grid_shift" onchange="renderPhoneMachineGrid()" class="border border-amber-300 bg-amber-50 px-2 py-2 rounded-xl font-bold text-xs">
+                            <option value="ALL" data-i18n="all_shifts">☀️🌙 Both</option>
+                            <option value="Day" data-i18n="day_shift">☀️ Day</option>
+                            <option value="Night" data-i18n="night_shift">🌙 Night</option>
+                        </select>
+                        <button type="button" onclick="openManualQuickPopup()" class="bg-indigo-600 text-white px-2.5 py-2 rounded-xl text-xs font-black"><i class="fa-solid fa-plus"></i></button>
+                    </div>
+                </div>
+                <div id="grid_status_counts" class="text-[11px] font-bold text-slate-600 flex flex-wrap gap-2"></div>
+            </div>
+
+            <div id="p_machine_grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            <div id="p_fixed_rollcall"></div>
+        </section>
+
+        <!-- VIEW 3: MERGED SALARY & ADVANCE WORKER BOX GRID (OWNER ONLY) -->
+        <section id="v_upad" class="view-sec owner-only space-y-3">
+            <div class="bg-white p-3 rounded-2xl shadow-sm border border-emerald-200 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex gap-1.5">
+                        <button type="button" id="utab_grid" onclick="setUpadSubView('grid')" class="px-3 py-1.5 rounded-xl text-xs font-black bg-emerald-600 text-white shadow" data-i18n="tab_balance">Worker Boxes</button>
+                        <button type="button" id="utab_list" onclick="setUpadSubView('list')" class="px-3 py-1.5 rounded-xl text-xs font-black bg-slate-100 text-slate-700" data-i18n="tab_upad_list">Advance List</button>
+                    </div>
+                    <button type="button" onclick="toggleGlobalSalaryPrivacy()" class="sal-eye-global bg-amber-400 text-indigo-950 px-2.5 py-1.5 rounded-xl text-[11px] font-black"><i class="fa-solid fa-eye-slash mr-1"></i><span data-i18n="sal_hidden">Hidden</span></button>
+                </div>
+                <div id="upad_grid_controls" class="space-y-2">
+                    <input type="text" id="pagar_search" onkeyup="filterPagarCards(this.value)" placeholder="🔍" class="w-full border border-emerald-300 p-2 rounded-xl bg-emerald-50/40 text-xs font-bold outline-none">
+                    <div id="pagar_filters" class="flex gap-1.5 overflow-x-auto no-scrollbar text-[11px] font-black"></div>
+                </div>
+            </div>
+
+            <div id="upad_grid_wrap">
+                <div id="p_upad_grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            </div>
+
+            <div id="upad_list_wrap" class="hidden bg-white p-3 rounded-2xl shadow-sm border border-slate-200 space-y-2.5">
+                <div class="flex justify-between items-center gap-2">
+                    <span class="font-black text-xs text-slate-800" data-i18n="tab_upad_list">Advance List</span>
+                    <select id="upad_mode_filter" onchange="renderPhoneAdvanceList()" class="border border-amber-300 bg-amber-50 px-2 py-1 rounded-lg text-xs font-bold">
+                        <option value="ALL" data-i18n="filter_all_modes">All</option>
+                        <option value="Cash" data-i18n="mode_cash">Cash</option>
+                        <option value="UPI" data-i18n="mode_upi">UPI / Bank</option>
+                    </select>
+                </div>
+                <div id="upad_totals_bar" class="flex flex-wrap gap-1.5 text-[11px] font-bold"></div>
+                <div id="upad_list_body" class="space-y-1.5"></div>
+            </div>
+        </section>
+
+        <!-- VIEW 4: WORKER DETAILS, MACHINE DETAILS & COMPARE -->
+        <section id="v_details" class="view-sec space-y-3">
+            <div class="bg-white p-2 rounded-2xl shadow-sm border border-slate-200 grid grid-cols-3 gap-1.5">
+                <button type="button" id="dtab_workers" onclick="setDetailsTab('workers')" class="py-2 rounded-xl text-xs font-black bg-indigo-600 text-white shadow"><i class="fa-solid fa-users mr-1"></i><span data-i18n="tab_workers">Workers</span></button>
+                <button type="button" id="dtab_machines" onclick="setDetailsTab('machines')" class="py-2 rounded-xl text-xs font-black bg-slate-100 text-slate-700"><i class="fa-solid fa-microchip mr-1"></i><span data-i18n="tab_machines">Machines</span></button>
+                <button type="button" id="dtab_compare" onclick="setDetailsTab('compare')" class="py-2 rounded-xl text-xs font-black bg-slate-100 text-slate-700"><i class="fa-solid fa-scale-balanced mr-1"></i><span data-i18n="tab_compare">Compare</span></button>
+            </div>
+            <div id="p_details_body" class="space-y-2.5"></div>
+        </section>
+    </main>
+
+    <!-- MOBILE ENTRY / UPDATE SHEET MODAL (1 TOTAL PRODUCTION BOX + SEPARATE DESIGN & FRAME + ALTER BONUS) -->
+    <div id="attPopupModal" class="modal fixed inset-0 bg-black/75 z-[130] items-end sm:items-center justify-center p-0 sm:p-3">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[92vh] border-t-2 sm:border-2 border-teal-400">
+            <div class="bg-gradient-to-r from-teal-900 to-indigo-950 text-white px-4 py-3 flex justify-between items-center gap-2 shrink-0">
+                <div class="min-w-0">
+                    <h3 class="font-black text-sm truncate" id="att_popup_title">Machine Entry</h3>
+                    <p class="text-[11px] text-teal-200 truncate" id="att_popup_sub"></p>
+                </div>
+                <button type="button" onclick="closeAttPopup()" class="bg-white/15 text-white rounded-xl w-8 h-8 flex items-center justify-center font-black text-xl shrink-0">&times;</button>
+            </div>
+            <div class="p-3 overflow-y-auto flex-1 space-y-2.5 bg-slate-50">
+                <div id="att_popup_idle_bar" class="hidden"></div>
+                <div id="att_popup_existing" class="hidden space-y-2"></div>
+                <div id="att_popup_form_wrap">
+                    <form id="att_form" onsubmit="saveAttendance(event, false)" class="bg-white p-3 rounded-2xl border border-indigo-200 space-y-3 text-xs">
+                        <input type="hidden" id="h_edit_id">
+                        <div class="flex justify-between items-center pb-1.5 border-b">
+                            <span class="font-black text-indigo-950" id="single_form_hdr">New Entry</span>
+                            <button type="button" onclick="repeatLastDesignSingle()" class="bg-indigo-100 text-indigo-800 px-2 py-1 rounded-lg text-[10px] font-bold"><i class="fa-solid fa-clock-rotate-left mr-1"></i><span data-i18n="repeat_design">Repeat Last</span></button>
+                        </div>
+                        <div id="h_dup_warn" class="hidden bg-red-50 border border-red-400 text-red-700 p-2 rounded-xl font-bold"></div>
+
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <div><label class="block text-[10px] font-bold text-slate-600 mb-0.5" data-i18n="lbl_date">Date</label><input type="date" id="h_date" required onchange="onSingleDateOrWorkerChange(false)" class="w-full border p-1.5 rounded-xl font-bold"></div>
+                            <div><label class="block text-[10px] font-bold text-slate-600 mb-0.5" data-i18n="lbl_shift">Shift</label><select id="h_shift" onchange="checkAttDupWarning()" class="w-full border p-1.5 rounded-xl font-bold"><option value="Day" data-i18n="day_shift">☀️ Day</option><option value="Night" data-i18n="night_shift">🌙 Night</option></select></div>
+                            <div><label class="block text-[10px] font-bold text-slate-600 mb-0.5" data-i18n="lbl_status">Status</label><select id="h_status" onchange="updateLiveBonusPreview()" class="w-full border p-1.5 rounded-xl font-bold"><option value="Full" data-i18n="st_full">Full Day</option><option value="Half" data-i18n="st_half">Half Day</option><option value="Absent" data-i18n="st_absent">Absent</option></select></div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 mb-0.5" data-i18n="lbl_worker">Worker *</label>
+                            <div class="grid grid-cols-3 gap-1.5">
+                                <input type="text" id="search_w1" onkeyup="filterWorkerSelect(this.value, 'h_worker1')" placeholder="🔍" class="border p-2 rounded-xl outline-none">
+                                <select id="h_worker1" required onchange="onSingleDateOrWorkerChange(true)" class="col-span-2 border p-2 rounded-xl font-bold"></select>
+                            </div>
+                        </div>
+                        <div id="w1_summary" class="text-[11px] font-bold text-indigo-800 bg-indigo-50/50 p-2 rounded-xl border border-indigo-100"></div>
+
+                        <!-- DEDICATED ALTER BONUS BOX (NO MACHINE NEEDED) -->
+                        <div id="h_opt_extra_wrap" class="hidden bg-sky-50 border border-sky-300 p-2.5 rounded-xl space-y-2">
+                            <div class="flex justify-between items-center gap-2">
+                                <label class="flex items-center gap-1.5 font-black text-sky-950"><input type="checkbox" id="h_use_alter_bonus" onchange="onOptExtraToggle()" class="w-4 h-4 accent-sky-600"><span data-i18n="chk_alter_bonus">⏱️ Alter Bonus</span></label>
+                                <label class="flex items-center gap-1 font-bold text-teal-900 text-[10px]"><input type="checkbox" id="h_use_opt_extra" onchange="onOptExtraToggle()" class="w-3.5 h-3.5 accent-teal-600"><span data-i18n="chk_run_mc">Machine</span></label>
+                            </div>
+                            <div id="h_alter_inputs_box" class="hidden grid grid-cols-2 gap-2 pt-1.5 border-t border-sky-200">
+                                <div><label class="block text-[10px] font-bold text-sky-900 mb-0.5" id="h_alter_qty_lbl">Alter Qty *</label><input type="number" step="any" id="h_alter_qty" placeholder="0" oninput="updateLiveBonusPreview()" class="w-full border-2 border-sky-400 p-2 rounded-xl font-black text-base"></div>
+                                <div class="owner-only"><label class="block text-[10px] font-bold text-emerald-800 mb-0.5" data-i18n="lbl_custom">Custom ₹</label><input type="number" id="h_alter_custom" value="0" oninput="updateLiveBonusPreview()" class="w-full border p-2 rounded-xl font-bold text-base"></div>
+                                <div id="h_alter_rate_badge" class="owner-only col-span-2 text-[10px] font-bold text-sky-800"></div>
+                            </div>
+                        </div>
+
+                        <!-- MACHINE FIELDS: 1 TOTAL PRODUCTION BOX + SEPARATE DESIGN & FRAME -->
+                        <div class="machine-only-field bg-teal-50/50 p-2.5 rounded-xl border border-teal-200 space-y-2.5">
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <div><label class="block text-[10px] font-bold text-teal-900 mb-0.5" data-i18n="lbl_mc_no">Machine *</label><select id="h_machine_no" onchange="autoSelectMachineType('h_machine_no','h_machine','h_run_heads'); updateLiveBonusPreview();" class="w-full border p-1.5 rounded-xl font-bold"></select></div>
+                                <div><label class="block text-[10px] font-bold text-slate-600 mb-0.5" data-i18n="lbl_rule">Rule *</label><select id="h_machine" onchange="updateLiveBonusPreview()" class="w-full border p-1.5 rounded-xl font-semibold"></select></div>
+                                <div><label class="block text-[10px] font-bold text-slate-600 mb-0.5" data-i18n="lbl_paymode">Pay Mode</label><select id="h_mode" onchange="toggleWorker2(); updateLiveBonusPreview();" class="w-full border p-1.5 rounded-xl font-semibold"></select></div>
+                                <div><label class="block text-[10px] font-bold text-purple-900 mb-0.5" data-i18n="lbl_heads">Heads</label><div class="flex gap-1"><input type="number" step="any" id="h_run_heads" placeholder="Auto" class="w-full border p-1.5 rounded-xl font-bold"><button type="button" onclick="toggleHalfHeads('h_machine_no','h_run_heads')" class="bg-purple-200 text-purple-950 px-2 rounded-xl font-black">½</button></div></div>
+                            </div>
+                            <div id="worker2_div" class="hidden bg-indigo-50 p-2 rounded-xl border border-indigo-200 space-y-1">
+                                <label class="block text-[10px] font-bold text-indigo-900" data-i18n="lbl_partner">2nd Partner (50-50) *</label>
+                                <div class="grid grid-cols-3 gap-1"><input type="text" id="search_w2" onkeyup="filterWorkerSelect(this.value, 'h_worker2')" placeholder="🔍" class="border p-1.5 rounded-lg"><select id="h_worker2" class="col-span-2 border p-1.5 rounded-lg font-bold"></select></div>
+                            </div>
+
+                            <!-- 1 SINGLE TOTAL PRODUCTION BOX -->
+                            <div class="grid grid-cols-3 gap-1.5 bg-white p-2 rounded-xl border-2 border-indigo-300">
+                                <div class="col-span-2">
+                                    <label class="block text-[10px] font-black text-indigo-950 mb-0.5">🧵 <span data-i18n="lbl_tot_prod">Total Production (Stitches) *</span></label>
+                                    <input type="number" step="any" id="h_total_qty" placeholder="250000" oninput="updateAttDesignTotals()" class="w-full border-2 border-indigo-400 p-2 rounded-xl font-black text-base">
+                                </div>
+                                <div class="owner-only">
+                                    <label class="block text-[10px] font-bold text-emerald-800 mb-0.5" data-i18n="lbl_custom">Custom ₹</label>
+                                    <input type="number" id="h_custom" value="0" oninput="updateLiveBonusPreview()" class="w-full border p-2 rounded-xl font-bold text-base text-right">
+                                </div>
+                            </div>
+
+                            <!-- SEPARATE DESIGN & FRAME ROWS -->
+                            <div class="space-y-1.5">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-[11px] font-black text-teal-900" data-i18n="lbl_designs_frames">Designs &amp; Frames</span>
+                                    <button type="button" onclick="addAttDesignRow()" class="bg-indigo-600 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold">+ <span data-i18n="btn_add_row">Design</span></button>
+                                </div>
+                                <div id="h_design_rows" class="space-y-1.5"></div>
+                                <div id="h_typo_warn" class="hidden bg-red-100 border border-red-400 text-red-800 p-1.5 rounded-lg text-[11px] font-bold"></div>
+                                <div id="h_design_totals" class="text-[11px] font-bold text-indigo-800 flex gap-3"></div>
+                            </div>
+                        </div>
+
+                        <!-- OPTIONAL EXTRA MACHINE -->
+                        <div class="machine-only-field bg-amber-50 p-2.5 rounded-xl border border-amber-200">
+                            <label class="flex items-center gap-2 font-black text-amber-950">
+                                <input type="checkbox" id="h_has_extra" onchange="toggleExtraMachineBox(); updateLiveBonusPreview();" class="w-4 h-4 accent-amber-600">
+                                <span data-i18n="lbl_extra1_mc">Extra Machine (Optional)</span>
+                            </label>
+                            <div id="extra_machine_box" class="hidden grid grid-cols-2 gap-1.5 mt-2 pt-2 border-t border-amber-200">
+                                <select id="h_extra_mode" onchange="toggleExtraWorker2(); updateLiveBonusPreview();" class="border p-1.5 rounded-lg font-semibold"></select>
+                                <select id="h_extra_machine_no" onchange="autoSelectMachineType('h_extra_machine_no','h_extra_machine','h_ex_run_heads'); updateLiveBonusPreview();" class="border p-1.5 rounded-lg font-bold"></select>
+                                <select id="h_extra_machine" onchange="updateLiveBonusPreview()" class="border p-1.5 rounded-lg font-semibold"></select>
+                                <select id="h_extra_design" onchange="updateLiveBonusPreview()" class="border p-1.5 rounded-lg"></select>
+                                <input type="number" step="any" id="h_extra_qty" placeholder="Total Stitches" oninput="updateLiveBonusPreview()" class="border p-1.5 rounded-lg font-bold">
+                                <input type="number" id="h_extra_frame" placeholder="Frames" oninput="updateLiveBonusPreview()" class="border p-1.5 rounded-lg">
+                                <input type="hidden" id="h_ex_run_heads">
+                                <div id="extra_worker2_div" class="hidden col-span-2 grid grid-cols-3 gap-1 pt-1">
+                                    <input type="text" id="search_ew2" onkeyup="filterWorkerSelect(this.value,'h_extra_worker2')" placeholder="🔍" class="border p-1.5 rounded-lg">
+                                    <select id="h_extra_worker2" class="col-span-2 border p-1.5 rounded-lg font-bold"></select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- REMARKS & LIVE ESTIMATE -->
+                        <div class="space-y-1.5">
+                            <div class="flex flex-wrap gap-1 text-[10px]">
+                                <button type="button" onclick="appendChip('h_note','Sick')" class="bg-red-50 border border-red-200 text-red-700 px-2 py-0.5 rounded-full font-bold" data-i18n="chip_sick">Sick</button>
+                                <button type="button" onclick="appendChip('h_note','Leave')" class="bg-red-50 border border-red-200 text-red-700 px-2 py-0.5 rounded-full font-bold" data-i18n="chip_leave">Leave</button>
+                                <button type="button" onclick="appendChip('h_note','Late')" class="bg-red-50 border border-red-200 text-red-700 px-2 py-0.5 rounded-full font-bold" data-i18n="chip_late">Late</button>
+                                <button type="button" onclick="appendChip('h_note','Complaint')" class="bg-rose-100 border border-rose-300 text-rose-800 px-2 py-0.5 rounded-full font-bold" data-i18n="chip_complaint">Complaint</button>
+                                <button type="button" onclick="appendChip('h_note','Machine Issue')" class="bg-amber-50 border border-amber-200 text-amber-800 px-2 py-0.5 rounded-full font-bold" data-i18n="chip_mc_issue">Machine Issue</button>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 items-center">
+                                <input type="text" id="h_note" placeholder="Remarks..." class="col-span-2 border p-2 rounded-xl">
+                                <div class="owner-only bg-emerald-50 border border-emerald-300 p-1.5 rounded-xl text-center">
+                                    <div class="text-[9px] font-bold text-emerald-700" data-i18n="est_bonus">Bonus</div>
+                                    <div id="h_live_bonus_val" class="text-sm font-black text-emerald-800">₹0</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <button type="submit" id="h_btn_save" data-live-req="1" class="bg-indigo-600 text-white font-black py-3 rounded-xl shadow text-xs"><i class="fa-solid fa-check mr-1"></i><span data-i18n="save_entry">Save Entry</span></button>
+                            <button type="button" id="h_btn_save_next" data-live-req="1" onclick="saveAttendance(event, true)" class="bg-teal-600 text-white font-black py-3 rounded-xl shadow text-xs" data-i18n="save_next_mc">Save &amp; Next ➡️</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PERSISTENT NO WORKER MODAL -->
+    <div id="idleMachineModal" class="modal fixed inset-0 bg-black/70 z-[145] items-end sm:items-center justify-center p-0 sm:p-3">
+        <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border-t-2 sm:border-2 border-purple-400">
+            <div class="bg-purple-800 text-white px-4 py-3 flex justify-between items-center">
+                <div class="min-w-0">
+                    <h3 class="font-black text-sm truncate" id="idle_modal_title">No Worker</h3>
+                    <p class="text-[11px] text-purple-200 truncate" id="idle_modal_sub"></p>
+                </div>
+                <button type="button" onclick="document.getElementById('idleMachineModal').classList.remove('active')" class="text-2xl font-bold px-2">&times;</button>
+            </div>
+            <form onsubmit="saveIdleModalForm(event)" class="p-4 space-y-3 text-xs">
+                <input type="hidden" id="idle_mc_no">
+                <input type="hidden" id="idle_date">
+                <select id="idle_shift" class="w-full border-2 border-purple-300 p-2 rounded-xl font-black text-sm">
+                    <option value="Day" data-i18n="day_shift">☀️ Day</option>
+                    <option value="Night" data-i18n="night_shift">🌙 Night</option>
+                    <option value="BOTH" data-i18n="all_shifts">☀️🌙 Both</option>
+                </select>
+                <div class="bg-purple-50 border border-purple-200 p-2 rounded-xl text-[11px] font-bold text-purple-900" data-i18n="idle_persist_note">
+                    Stays 'No Worker' on future dates until an entry starts or you resume.
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button type="button" data-live-req="1" onclick="applyIdleQuickReason('Worker Not Available')" class="bg-purple-100 text-purple-950 border border-purple-300 p-2.5 rounded-xl font-black text-left" data-i18n="rsn_no_worker">👤 No Worker</button>
+                    <button type="button" data-live-req="1" onclick="applyIdleQuickReason('No Design')" class="bg-indigo-50 text-indigo-900 border border-indigo-200 p-2.5 rounded-xl font-bold text-left" data-i18n="rsn_no_design">🎨 No Design</button>
+                    <button type="button" data-live-req="1" onclick="applyIdleQuickReason('Thread / Material')" class="bg-amber-50 text-amber-900 border border-amber-200 p-2.5 rounded-xl font-bold text-left" data-i18n="rsn_material">🧵 Material</button>
+                    <button type="button" data-live-req="1" onclick="applyIdleQuickReason('Power Cut')" class="bg-rose-50 text-rose-900 border border-rose-200 p-2.5 rounded-xl font-bold text-left" data-i18n="rsn_power">⚡ Power Cut</button>
+                </div>
+                <input type="text" id="idle_reason_inp" value="Worker Not Available" required class="w-full border border-purple-300 p-2 rounded-xl font-bold text-sm">
+                <div class="flex gap-2">
+                    <button type="submit" data-live-req="1" class="flex-1 bg-purple-700 text-white font-black py-3 rounded-xl text-sm" data-i18n="btn_save">Save</button>
+                    <button type="button" id="idle_clear_btn" data-live-req="1" onclick="clearIdleFromModal()" class="hidden bg-emerald-100 text-emerald-900 border border-emerald-300 font-black px-4 py-3 rounded-xl" data-i18n="btn_resume">Resume</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- UNIFIED WORKER ACCOUNT + DIRECT ADVANCE MOBILE SHEET (OWNER ONLY) -->
+    <div id="workerAcModal" class="modal fixed inset-0 bg-black/75 z-[140] items-end sm:items-center justify-center p-0 sm:p-3">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[92vh]">
+            <div class="bg-indigo-950 text-white px-4 py-3 flex justify-between items-center gap-2 shrink-0">
+                <div class="min-w-0">
+                    <h3 class="font-black text-sm truncate" id="ac_modal_title">Worker Account</h3>
+                    <p class="text-[11px] text-indigo-300 truncate" id="ac_modal_sub"></p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="ac_modal_eye_btn" class="bg-amber-400 text-indigo-950 px-2.5 py-1.5 rounded-xl text-xs font-black"><i class="fa-solid fa-eye-slash"></i></button>
+                    <button type="button" onclick="document.getElementById('workerAcModal').classList.remove('active')" class="text-white font-bold text-2xl px-1.5">&times;</button>
+                </div>
+            </div>
+            <div class="p-3 overflow-y-auto flex-1 space-y-3 bg-slate-50" id="ac_modal_body"></div>
+            <div class="p-2.5 bg-white border-t flex justify-between items-center gap-2 shrink-0" id="ac_modal_footer"></div>
+        </div>
+    </div>
+
+    <!-- FIXED PHONE BOTTOM NAVIGATION -->
+    <nav id="bottom_nav" class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 flex justify-around items-center z-[100] py-1.5 shadow-[0_-4px_12px_rgba(0,0,0,0.08)]">
+        <button type="button" onclick="openView('v_home')" id="bnav_v_home" class="bnav-btn flex-1 flex flex-col items-center py-1 text-indigo-700"><i class="fa-solid fa-house text-lg mb-0.5"></i><span class="text-[10px] font-black" data-i18n="nav_home">Home</span></button>
+        <button type="button" onclick="openView('v_prod')" id="bnav_v_prod" class="bnav-btn flex-1 flex flex-col items-center py-1 text-slate-500"><i class="fa-solid fa-microchip text-lg mb-0.5"></i><span class="text-[10px] font-black" data-i18n="nav_prod">Production</span></button>
+        <button type="button" onclick="openView('v_upad')" id="bnav_v_upad" class="owner-only bnav-btn flex-1 flex flex-col items-center py-1 text-slate-500"><i class="fa-solid fa-wallet text-lg mb-0.5"></i><span class="text-[10px] font-black" data-i18n="nav_upad">Advance</span></button>
+        <button type="button" onclick="openView('v_details')" id="bnav_v_details" class="bnav-btn flex-1 flex flex-col items-center py-1 text-slate-500"><i class="fa-solid fa-chart-simple text-lg mb-0.5"></i><span class="text-[10px] font-black" data-i18n="nav_details">Details</span></button>
+    </nav>
+
+    <div id="toast" class="fixed top-14 left-1/2 transform -translate-x-1/2 bg-slate-900 text-white px-4 py-2 rounded-full shadow-xl opacity-0 z-[200] text-xs font-bold"><span id="toastMsg">Saved</span></div>
+<script>
+        // ====== 100% PURE ENGLISH & GUJARATI I18N ======
+        let currentLang = localStorage.getItem('eup_lang') === 'gu' ? 'gu' : 'en';
+        const I18N = {
+            en: {
+                login_sub: "Mobile App (Owner & Manager)", lbl_email: "Login Email", lbl_pass: "Password",
+                unlock_btn: "Sign In", secured_note: "🔒 Cloud Multi-Unit • Month-Wise Storage",
+                live_lock_msg: "Offline — Data entry locked.", retry_live: "Reconnect",
+                bonus_off_warn: "🔴 All Machine Bonus is OFF", turn_bonus_on: "Turn ON",
+                bonus_on_lbl: "🎁 Bonus: ON", bonus_off_lbl: "🎁 Bonus: OFF",
+                sal_hidden: "Hidden", sal_visible: "Visible",
+                live_summary: "Live Summary", today: "Today", kpi_present: "Present Today",
+                kpi_stitches: "Today's Stitches", kpi_pagar: "Net Payable", tap_ac: "Accounts ↗",
+                kpi_rokda: "Office Cash", live_mc_status: "Live Machine Status", full_grid: "Production ↗",
+                all_shifts: "☀️🌙 Both", day_shift: "☀️ Day", night_shift: "🌙 Night",
+                tab_balance: "Worker Boxes", tab_upad_list: "Advance List", filter_all_modes: "All",
+                mode_cash: "Cash", mode_upi: "UPI / Bank", tab_workers: "Workers", tab_machines: "Machines", tab_compare: "Compare",
+                nav_home: "Home", nav_prod: "Production", nav_upad: "Advance", nav_details: "Details",
+                repeat_design: "Repeat Last", lbl_date: "Date", lbl_shift: "Shift", lbl_status: "Status",
+                st_full: "Full Day", st_half: "Half Day", st_absent: "Absent", lbl_worker: "Worker *",
+                chk_alter_bonus: "⏱️ Alter Bonus", chk_run_mc: "Machine", lbl_custom: "Custom ₹",
+                lbl_mc_no: "Machine *", lbl_rule: "Rule *", lbl_paymode: "Pay Mode", lbl_heads: "Heads",
+                lbl_partner: "2nd Partner (50-50) *", lbl_tot_prod: "Total Production (Stitches) *",
+                lbl_designs_frames: "Designs & Frames", btn_add_row: "Design", lbl_extra1_mc: "Extra Machine (Optional)",
+                chip_sick: "Sick", chip_leave: "Leave", chip_late: "Late", chip_complaint: "Complaint", chip_mc_issue: "Machine Issue",
+                est_bonus: "Bonus", save_entry: "Save Entry", save_next_mc: "Save & Next ➡️",
+                idle_persist_note: "Stays 'No Worker' on future dates until an entry starts or you resume.",
+                rsn_no_worker: "👤 No Worker", rsn_no_design: "🎨 No Design", rsn_material: "🧵 Material", rsn_power: "⚡ Power Cut",
+                btn_save: "Save", btn_resume: "Resume", cancel: "Cancel",
+                st_running: "Running", st_stopped: "Stopped", st_no_worker: "No Worker", st_pending: "Pending", st_band: "Stop",
+                payable_lbl: "Payable", advance_lbl: "Advance", clear_lbl: "Clear",
+                prev_bal_lbl: "Previous Due", curr_run_lbl: "Current Month",
+                all_done: "All Complete ✓", pending_lbl: "Pending", frames_lbl: "Frames", tap_entry: "Tap Entry",
+                move_to: "Move to", edit_here: "Edit", delete_lbl: "Delete", account_lbl: "Account",
+                pin_prompt: "Enter Safety PIN:", wrong_pin: "Invalid PIN!", live_blocked_alert: "Offline! Connect internet first."
+            },
+            gu: {
+                login_sub: "મોબાઇલ એપ (ઓનર અને મેનેજર)", lbl_email: "લોગિન ઇમેઇલ", lbl_pass: "પાસવર્ડ",
+                unlock_btn: "સાઇન ઇન", secured_note: "🔒 ક્લાઉડ મલ્ટી-યુનિટ • મહિના મુજબ સ્ટોરેજ",
+                live_lock_msg: "ઓફલાઇન — ડેટા એન્ટ્રી બંધ છે.", retry_live: "ફરી જોડો",
+                bonus_off_warn: "🔴 બધા મશીનનું બોનસ બંધ છે", turn_bonus_on: "ચાલુ કરો",
+                bonus_on_lbl: "🎁 બોનસ: ચાલુ", bonus_off_lbl: "🎁 બોનસ: બંધ",
+                sal_hidden: "છુપાવેલ", sal_visible: "દેખાય છે",
+                live_summary: "લાઇવ સારાંશ", today: "આજ", kpi_present: "આજે હાજર",
+                kpi_stitches: "આજના સ્ટિચ", kpi_pagar: "ચૂકવવાનો પગાર", tap_ac: "ખાતા ↗",
+                kpi_rokda: "ઓફિસ રોકડા", live_mc_status: "લાઇવ મશીન સ્થિતિ", full_grid: "પ્રોડક્શન ↗",
+                all_shifts: "☀️🌙 બંને", day_shift: "☀️ દિવસ", night_shift: "🌙 રાત",
+                tab_balance: "વર્કર બોક્સ", tab_upad_list: "ઉપાડ લિસ્ટ", filter_all_modes: "બધા",
+                mode_cash: "રોકડા", mode_upi: "UPI / બેંક", tab_workers: "વર્કર", tab_machines: "મશીન", tab_compare: "સરખામણી",
+                nav_home: "હોમ", nav_prod: "પ્રોડક્શન", nav_upad: "ઉપાડ", nav_details: "વિગત",
+                repeat_design: "છેલ્લી ડિઝાઇન", lbl_date: "તારીખ", lbl_shift: "શિફ્ટ", lbl_status: "સ્થિતિ",
+                st_full: "પૂરો દિવસ", st_half: "અડધો દિવસ", st_absent: "ગેરહાજર", lbl_worker: "વર્કર *",
+                chk_alter_bonus: "⏱️ ઓલ્ટર બોનસ", chk_run_mc: "મશીન", lbl_custom: "અલગ ₹",
+                lbl_mc_no: "મશીન *", lbl_rule: "નિયમ *", lbl_paymode: "પગાર મોડ", lbl_heads: "હેડ્સ",
+                lbl_partner: "બીજો પાર્ટનર (50-50) *", lbl_tot_prod: "કુલ ઉત્પાદન (સ્ટિચ) *",
+                lbl_designs_frames: "ડિઝાઇન અને ફ્રેમ", btn_add_row: "ડિઝાઇન", lbl_extra1_mc: "એક્સ્ટ્રા મશીન (વૈકલ્પિક)",
+                chip_sick: "બીમાર", chip_leave: "રજા", chip_late: "મોડા", chip_complaint: "ફરિયાદ", chip_mc_issue: "મશીન ખામી",
+                est_bonus: "બોનસ", save_entry: "એન્ટ્રી સેવ", save_next_mc: "સેવ અને આગળ ➡️",
+                idle_persist_note: "નવી એન્ટ્રી શરૂ ન થાય ત્યાં સુધી આગળના દિવસોમાં પણ 'વર્કર નથી' જ રહેશે.",
+                rsn_no_worker: "👤 વર્કર નથી", rsn_no_design: "🎨 ડિઝાઇન નથી", rsn_material: "🧵 માલ નથી", rsn_power: "⚡ લાઇટ બંધ",
+                btn_save: "સેવ", btn_resume: "ફરી ચાલુ કરો", cancel: "રદ કરો",
+                st_running: "ચાલુ", st_stopped: "બંધ", st_no_worker: "વર્કર નથી", st_pending: "બાકી", st_band: "બંધ",
+                payable_lbl: "ચૂકવવાના બાકી", advance_lbl: "ઉપાડ (ઉધાર)", clear_lbl: "ચોખ્ખું",
+                prev_bal_lbl: "ગયા મહિનાનો બાકી", curr_run_lbl: "ચાલુ મહિનો",
+                all_done: "બધું પૂર્ણ ✓", pending_lbl: "બાકી", frames_lbl: "ફ્રેમ", tap_entry: "એન્ટ્રી કરો",
+                move_to: "બદલો:", edit_here: "સુધારો", delete_lbl: "ડિલીટ", account_lbl: "ખાતું",
+                pin_prompt: "સલામતી PIN નાખો:", wrong_pin: "ખોટો PIN!", live_blocked_alert: "ઓફલાઇન! પહેલા ઇન્ટરનેટ ચાલુ કરો."
+            }
+        };
+        function t(k, fb = '') { return (I18N[currentLang] && I18N[currentLang][k]) || (I18N.en && I18N.en[k]) || fb || k; }
+
+        function applyAppLanguage() {
+            let hb = document.getElementById('hdr_lang_toggle');
+            if (hb) hb.innerText = currentLang === 'gu' ? 'ગુજ' : 'EN';
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                let act = btn.dataset.langBtn === currentLang;
+                btn.className = act ? 'lang-btn px-3.5 py-1.5 rounded-full text-xs font-black border bg-indigo-600 text-white' : 'lang-btn px-3.5 py-1.5 rounded-full text-xs font-black border bg-slate-100 text-slate-700';
+            });
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                let val = t(el.getAttribute('data-i18n'));
+                if (val && el.textContent !== val) el.textContent = val;
+            });
+            updateBonusToggleUI();
+            updateSalaryEyeUI();
+        }
+        function setAppLanguage(lang) {
+            currentLang = lang === 'gu' ? 'gu' : 'en';
+            localStorage.setItem('eup_lang', currentLang);
+            applyAppLanguage();
+            refreshCurrentView();
+            showToast(currentLang === 'gu' ? '🌐 ગુજરાતી' : '🌐 English');
+        }
+        function toggleAppLanguage() { setAppLanguage(currentLang === 'en' ? 'gu' : 'en'); }
+
+        // ====== DARK MODE ======
+        function syncDarkModeUI() {
+            let isDark = document.documentElement.classList.contains('dark');
+            let btn = document.getElementById('theme_toggle_btn');
+            if (btn) btn.innerText = isDark ? '☀️' : '🌙';
+            let meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', isDark ? '#020617' : '#1e1b4b');
+        }
+        function toggleDarkMode() {
+            let isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('eup_theme', isDark ? 'dark' : 'light');
+            syncDarkModeUI();
+            showToast(isDark ? '🌙 Dark Mode' : '☀️ Light Mode');
+        }
+
+        // ====== DATE HELPERS ======
+        function formatLocalYMD(dt) { return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`; }
+        function getTodayYMD() { return formatLocalYMD(new Date()); }
+        function addDaysToYMD(ymd, days) { let p = String(ymd || getTodayYMD()).split('-').map(Number); return p.length === 3 ? formatLocalYMD(new Date(p[0], p[1]-1, p[2] + days)) : getTodayYMD(); }
+        function getPrevMonthYM(ym) { let [y, m] = String(ym || getTodayYMD().substring(0, 7)).split('-').map(Number); let d = new Date(y, m - 2, 1); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; }
+        function getSelMonth() { return document.getElementById('app_month')?.value || getTodayYMD().substring(0, 7); }
+        function getMonthName(ym) { return ym ? new Date(ym + '-01').toLocaleString(currentLang === 'gu' ? 'gu-IN' : 'en-IN', { month: 'short', year: 'numeric' }) : ''; }
+        function getDaysInMonth(ym) { if (!ym) return 30; let [y, m] = ym.split('-'); return new Date(y, m, 0).getDate(); }
+        function getAutoShift() { let h = new Date().getHours(); return (h >= 7 && h < 19) ? 'Day' : 'Night'; }
+        function normMc(v) { return String(v || '').trim().toLowerCase(); }
+
+        // ====== FIREBASE MULTI-COMPANY + MONTH-WISE STORAGE ENGINE ======
+        const SUPER_ADMIN_EMAIL = 'mahifashion0128@gmail.com';
+        const firebaseConfig = {
+            apiKey: "AIzaSyBFB3J1ZKYZaer3-h8vqLyjkE4Y42-u9Kg",
+            authDomain: "mahi-devansh-app.firebaseapp.com",
+            projectId: "mahi-devansh-app",
+            storageBucket: "mahi-devansh-app.firebasestorage.app",
+            messagingSenderId: "351034057187",
+            appId: "1:351034057187:web:bb6e7ae6a2eb7c41d980d6",
+            measurementId: "G-3M8XYE4PYH"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        db.settings({ experimentalAutoDetectLongPolling: true });
+
+        const DEFAULT_PAYMENT_MODES = [
+            { id: 'Normal', name: 'Normal (Base + Bonus)', dayMult: 1, salBasis: 'default', bonusType: 'stitch', bonusMult: 1, flatBonus: 0, isShared: false },
+            { id: 'FixMonth', name: 'Fixed Month (28/30/31 Fix • Mid=30)', dayMult: 1, salBasis: 'FixedMonth30', bonusType: 'stitch', bonusMult: 1, flatBonus: 0, isShared: false },
+            { id: 'ExactMonth', name: 'Exact Month Days', dayMult: 1, salBasis: 'ExactMonth', bonusType: 'stitch', bonusMult: 1, flatBonus: 0, isShared: false },
+            { id: 'ExtraStitch', name: 'Extra Machine (Stitch Bonus)', dayMult: 0, salBasis: 'default', bonusType: 'stitch', bonusMult: 1, flatBonus: 0, isShared: false },
+            { id: 'ExtraPagar', name: 'Extra Machine (Fixed Salary Only)', dayMult: 0, salBasis: 'default', bonusType: 'fixPagar', bonusMult: 1, flatBonus: 0, isShared: false },
+            { id: 'ExtraPagarPlusBonus', name: 'Extra Machine (Fixed Salary + Bonus)', dayMult: 0, salBasis: 'default', bonusType: 'fixPagarPlusBonus', bonusMult: 1, flatBonus: 0, isShared: false },
+            { id: 'Shared50', name: 'Shared 50-50', dayMult: 0.5, salBasis: 'default', bonusType: 'stitch', bonusMult: 0.5, flatBonus: 0, isShared: true },
+            { id: 'ExtraShared50', name: 'Extra 50-50', dayMult: 0, salBasis: 'default', bonusType: 'stitch', bonusMult: 0.5, flatBonus: 0, isShared: true }
+        ];
+
+        let activeUnitId = '', activeRole = 'owner', isSuperAdminUser = false, unitProfile = null;
+        let isAppLive = false, unsubs = [], monthUnsubs = [];
+        let allMachineBonusOn = true, adminPassword = '1234', ownerWa = '';
+        let alterRule = { unit: 'Hour', rate: 120, minHrs: 0, lim1: 0, bon1: 0, lim2: 0, bon2: 0 };
+        let paymentModes = JSON.parse(JSON.stringify(DEFAULT_PAYMENT_MODES));
+        let machineNumbers = [], workerTypes = [], workers = [], designs = [], machineRules = [];
+        // Month-Wise Caches: monthsCache[ym] = { attendance, maintenanceLogs, machineIdleLogs }, financeCache[ym] = { advanceData, cashBook, attExtras, waSentLog }
+        let monthsCache = {}, financeCache = {}, historyLoaded = false;
+        let attendance = [], advanceData = [], cashBook = [], maintenanceLogs = [], machineIdleLogs = [], attExtras = {}, waSentLog = {};
+
+        let currentView = 'v_home', detailsTab = 'workers', upadSubView = 'grid';
+        let homeMcFilter = 'ALL', pagarGridFilter = 'ALL';
+        let attPopupCtx = { machNo: '', dateStr: '', shift: '' }, currentAcWorkerId = null;
+        let compareState = { mode: 'multi', monthA: '', monthB: '', design: '', selectedWIds: [] };
+
+        // SALARY PRIVACY (DEFAULT HIDDEN)
+        let showAllSalaries = false, revealedWorkerIds = new Set(), maskedWorkerIds = new Set();
+        function isSalaryVisibleFor(wId = null) {
+            if (activeRole === 'manager') return false;
+            if (showAllSalaries) return !wId || !maskedWorkerIds.has(wId);
+            return !!wId && revealedWorkerIds.has(wId);
+        }
+        function updateSalaryEyeUI() {
+            let lbl = showAllSalaries ? t('sal_visible') : t('sal_hidden');
+            document.querySelectorAll('.sal-eye-global').forEach(btn => {
+                let hasSpan = btn.querySelector('span');
+                btn.innerHTML = hasSpan ? `<i class="fa-solid ${showAllSalaries ? 'fa-eye' : 'fa-eye-slash'} mr-1"></i><span>${lbl}</span>` : `<i class="fa-solid ${showAllSalaries ? 'fa-eye' : 'fa-eye-slash'}"></i>`;
+                btn.classList.toggle('bg-emerald-400', showAllSalaries);
+                btn.classList.toggle('bg-amber-400', !showAllSalaries);
+            });
+            document.querySelectorAll('.sal-eye-icon-only').forEach(btn => btn.innerHTML = `<i class="fa-solid ${showAllSalaries ? 'fa-eye' : 'fa-eye-slash'}"></i>`);
+        }
+        function toggleGlobalSalaryPrivacy() {
+            if (activeRole === 'manager') return;
+            showAllSalaries = !showAllSalaries; revealedWorkerIds.clear(); maskedWorkerIds.clear();
+            updateSalaryEyeUI(); refreshCurrentView();
+            if (document.getElementById('workerAcModal')?.classList.contains('active') && currentAcWorkerId) openWorkerAccountModal(currentAcWorkerId);
+        }
+        function toggleWorkerSalaryEye(wId, ev = null) {
+            if (ev && ev.stopPropagation) ev.stopPropagation();
+            if (activeRole === 'manager' || !wId) return;
+            if (showAllSalaries) { if (maskedWorkerIds.has(wId)) maskedWorkerIds.delete(wId); else maskedWorkerIds.add(wId); }
+            else { if (revealedWorkerIds.has(wId)) revealedWorkerIds.delete(wId); else revealedWorkerIds.add(wId); }
+            refreshCurrentView();
+            if (document.getElementById('workerAcModal')?.classList.contains('active') && currentAcWorkerId === wId) openWorkerAccountModal(wId);
+            if (document.getElementById('attPopupModal')?.classList.contains('active') && attPopupCtx.machNo && document.getElementById('att_popup_form_wrap')?.classList.contains('hidden')) onOwnerMachineShiftTap(attPopupCtx.machNo, attPopupCtx.shift, attPopupCtx.dateStr);
+        }
+        function updateBonusToggleUI() {
+            let on = allMachineBonusOn !== false;
+            document.getElementById('bonus_off_banner')?.classList.toggle('hidden', on || activeRole === 'manager');
+            document.querySelectorAll('.bonus-toggle-btn').forEach(b => {
+                b.textContent = on ? t('bonus_on_lbl') : t('bonus_off_lbl');
+                b.classList.toggle('bg-emerald-600/80', on); b.classList.toggle('bg-rose-600', !on);
+            });
+        }
+
+        function setSyncBadge(txt, cls) {
+            document.querySelectorAll('.sync-status-text').forEach(e => e.innerText = txt);
+            document.querySelectorAll('.sync-badge').forEach(e => { e.classList.remove('text-emerald-300', 'text-yellow-300', 'text-red-300'); e.classList.add(cls); });
+        }
+        function updateLiveLockUI(liveFlag, txt = null, cls = null) {
+            isAppLive = !!liveFlag && navigator.onLine && !!auth.currentUser && !!activeUnitId;
+            if (txt) setSyncBadge(txt, cls || (isAppLive ? 'text-emerald-300' : 'text-yellow-300'));
+            document.getElementById('live_lock_banner')?.classList.toggle('hidden', !(auth.currentUser && !isAppLive));
+            document.querySelectorAll('[data-live-req="1"]').forEach(b => b.classList.toggle('live-locked', !isAppLive));
+        }
+        function requireLive() {
+            if (!isAppLive || !navigator.onLine || !auth.currentUser) { alert(t('live_blocked_alert')); forceReconnectOrSync(); return false; }
+            return true;
+        }
+        function checkAdmin(msg = null) { let p = prompt(msg || t('pin_prompt')); if (p === null) return false; if (String(p).trim() !== String(adminPassword || '1234').trim()) { alert(t('wrong_pin')); return false; } return true; }
+        function showToast(msg) { let el = document.getElementById('toast'); document.getElementById('toastMsg').innerText = msg; el.classList.remove('opacity-0'); setTimeout(() => el.classList.add('opacity-0'), 2400); }
+        function setSelSafe(sel, val) { if (!sel || val === undefined || val === null || val === '') return; if (!Array.from(sel.options).some(o => o.value === val)) { let o = document.createElement('option'); o.value = val; o.text = val; sel.appendChild(o); } sel.value = val; }
+
+        function clearAllListeners() {
+            unsubs.forEach(fn => { try { fn(); } catch (e) {} }); unsubs = [];
+            monthUnsubs.forEach(fn => { try { fn(); } catch (e) {} }); monthUnsubs = [];
+        }
+
+        // ====== MERGE MONTH-WISE CACHES INTO WORKING ARRAYS ======
+        function rebuildMergedArrays() {
+            let aList = [], mList = [], iList = [], uList = [], cList = [], exMap = {}, waMap = {};
+            Object.keys(monthsCache).sort().forEach(ym => {
+                let d = monthsCache[ym]; if (!d) return;
+                if (Array.isArray(d.attendance)) aList.push(...d.attendance.filter(Boolean));
+                if (Array.isArray(d.maintenanceLogs)) mList.push(...d.maintenanceLogs.filter(Boolean));
+                if (Array.isArray(d.machineIdleLogs)) iList.push(...d.machineIdleLogs.filter(Boolean));
+            });
+            Object.keys(financeCache).sort().forEach(ym => {
+                let d = financeCache[ym]; if (!d) return;
+                if (Array.isArray(d.advanceData)) uList.push(...d.advanceData.filter(Boolean));
+                if (Array.isArray(d.cashBook)) cList.push(...d.cashBook.filter(Boolean));
+                if (d.attExtras && typeof d.attExtras === 'object') Object.assign(exMap, d.attExtras);
+                if (d.waSentLog && typeof d.waSentLog === 'object') waMap[ym] = d.waSentLog;
+            });
+            attExtras = exMap; waSentLog = waMap;
+            maintenanceLogs = mList.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+            machineIdleLogs = iList;
+            advanceData = uList;
+            cashBook = cList;
+            attendance = aList.map(a => {
+                let ex = attExtras[a.id];
+                if (ex && ex.finalBonus !== undefined) return { ...a, customBonus: ex.customBonus || 0, extraBonus: ex.extraBonus || 0, finalBonus: ex.finalBonus || 0 };
+                let st = a.status || 'Full';
+                if (a.machine === 'ALTER_BONUS') return { ...a, customBonus: a.customBonus || 0, extraBonus: 0, finalBonus: calcAlterStandaloneBonus(a.qty || 0, st) + (a.customBonus || 0) };
+                let isM = a.machine && a.machine !== 'NONE';
+                let items = (Array.isArray(a.designItems) && a.designItems.length) ? a.designItems : [{ design: a.design || '-', frame: a.frame || 0 }];
+                let prim = (isM && st !== 'Absent') ? calcProductionBonus(getPaymentMode(a.mode || 'Normal'), a.machine, a.design || '-', a.qty || 0, a.frame || 0, a.date || getTodayYMD(), st, items) : 0;
+                let exBon = (a.hasExtraMachine && a.extraMachine && a.extraMachine !== 'NONE' && st !== 'Absent') ? calcProductionBonus(getPaymentMode(a.extraMode || 'ExtraStitch'), a.extraMachine, a.extraDesign || '-', a.extraQty || 0, a.extraFrame || 0, a.date || getTodayYMD(), st) : 0;
+                return { ...a, customBonus: a.customBonus || 0, extraBonus: exBon, finalBonus: prim + exBon + (a.customBonus || 0) };
+            });
+        }
+
+        // ====== AUTH & MULTI-UNIT BOOT ======
+        auth.onAuthStateChanged(async (user) => {
+            clearAllListeners();
+            let screen = document.getElementById('login_screen'), errEl = document.getElementById('login_err');
+            if (!user) {
+                activeUnitId = ''; unitProfile = null; monthsCache = {}; financeCache = {}; historyLoaded = false;
+                updateLiveLockUI(false, '🔒', 'text-yellow-300');
+                document.getElementById('sub_lock_screen')?.classList.add('hidden');
+                if (screen) screen.style.display = 'flex';
+                return;
+            }
+            isSuperAdminUser = String(user.email || '').toLowerCase() === SUPER_ADMIN_EMAIL;
+            try {
+                let mapDoc = await db.collection('userMap').doc(user.uid).get();
+                if (!mapDoc.exists) {
+                    if (isSuperAdminUser) {
+                        if (confirm('Your Super Admin account is not linked to a Unit yet. Open Super Admin Panel to run 1-Click Migrate?')) window.location.href = 'admin.html';
+                    } else {
+                        errEl.innerText = 'Account not linked to any Embroidery Unit. Contact Admin.';
+                        errEl.classList.remove('hidden');
+                        await auth.signOut();
+                    }
+                    return;
+                }
+                let md = mapDoc.data();
+                activeUnitId = md.unitId;
+                activeRole = md.role === 'manager' ? 'manager' : 'owner';
+                applyRoleVisibility();
+                if (screen) screen.style.display = 'none';
+                document.getElementById('hdr_admin_link')?.classList.toggle('hidden', !isSuperAdminUser);
+                startUnitListeners();
+            } catch (ex) {
+                errEl.innerText = ex.message || 'Could not load unit mapping.';
+                errEl.classList.remove('hidden');
+            }
+        });
+
+        function applyRoleVisibility() {
+            let isMgr = activeRole === 'manager';
+            document.querySelectorAll('.owner-only').forEach(el => { el.style.display = isMgr ? 'none' : ''; });
+            let rb = document.getElementById('hdr_role_badge');
+            if (rb) rb.innerText = isMgr ? 'Manager Mode' : (isSuperAdminUser ? 'Owner • Super Admin' : 'Owner');
+        }
+
+        async function handleAppLogin(e) {
+            e.preventDefault();
+            let email = document.getElementById('login_email_input').value.trim(), pass = document.getElementById('login_pass_input').value.trim();
+            let errEl = document.getElementById('login_err'), btn = document.getElementById('login_btn');
+            errEl.classList.add('hidden'); btn.disabled = true; btn.innerText = '...';
+            try {
+                await auth.signInWithEmailAndPassword(email, pass);
+                document.getElementById('login_pass_input').value = '';
+            } catch (err) {
+                errEl.innerText = err.message || 'Invalid login.';
+                errEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false; btn.innerHTML = `<i class="fa-solid fa-lock-open mr-1"></i> <span data-i18n="unlock_btn">${t('unlock_btn')}</span>`;
+            }
+        }
+        function lockApp() { if (confirm('Sign out?')) auth.signOut(); }
+
+        function applyUnitProfile(u) {
+            unitProfile = u || {};
+            document.getElementById('hdr_unit_name').innerText = u.name || 'Embroidery Unit Pro';
+            document.title = (u.name || 'Embroidery Unit Pro') + ' — Phone';
+            let logoEl = document.getElementById('hdr_unit_logo');
+            if (logoEl) {
+                if (u.logoDataUrl) { logoEl.src = u.logoDataUrl; logoEl.style.display = ''; }
+            }
+            let today = getTodayYMD();
+            let isExpired = u.expiryDate && u.expiryDate < today;
+            let isLocked = (u.status && u.status !== 'active') || isExpired;
+            let lockScreen = document.getElementById('sub_lock_screen');
+            if (isLocked) {
+                document.getElementById('sub_lock_title').innerText = u.status !== 'active' ? 'Account Suspended' : 'Subscription Expired';
+                document.getElementById('sub_lock_msg').innerText = `${u.name || 'Unit'} — Expiry: ${u.expiryDate || '-'}. Please contact support to renew.`;
+                let waBtn = document.getElementById('sub_lock_wa');
+                if (waBtn && u.supportWa) {
+                    let ph = String(u.supportWa).replace(/\D/g, ''); if (ph.length === 10) ph = '91' + ph;
+                    waBtn.href = `https://wa.me/${ph}?text=${encodeURIComponent(`Renewal request for ${u.name} (${u.unitId})`)}`;
+                    waBtn.classList.remove('hidden');
+                }
+                document.getElementById('sub_lock_admin')?.classList.toggle('hidden', !isSuperAdminUser);
+                lockScreen.classList.remove('hidden');
+            } else {
+                lockScreen.classList.add('hidden');
+            }
+        }
+
+        function startUnitListeners() {
+            clearAllListeners();
+            updateLiveLockUI(false, '⏳', 'text-yellow-300');
+            let uRef = db.collection('units').doc(activeUnitId);
+
+            // 1. Unit profile & subscription status
+            unsubs.push(uRef.onSnapshot(doc => {
+                if (doc.exists) applyUnitProfile(doc.data());
+            }));
+
+            // 2. Masters (Owner reads full masters; Manager reads public floorMasters)
+            let masterDoc = activeRole === 'owner' ? uRef.collection('data').doc('masters') : uRef.collection('data').doc('floorMasters');
+            unsubs.push(masterDoc.onSnapshot(doc => {
+                if (doc.exists) {
+                    let d = doc.data();
+                    if (activeRole === 'owner') {
+                        allMachineBonusOn = d.allMachineBonusOn !== false;
+                        if (d.adminPassword) adminPassword = String(d.adminPassword);
+                        if (d.ownerWa !== undefined) ownerWa = String(d.ownerWa);
+                        if (d.alterRule) alterRule = { unit: 'Hour', ...alterRule, ...d.alterRule };
+                        paymentModes = (Array.isArray(d.paymentModes) && d.paymentModes.length) ? d.paymentModes.filter(Boolean) : JSON.parse(JSON.stringify(DEFAULT_PAYMENT_MODES));
+                        workers = Array.isArray(d.workers) ? d.workers.filter(Boolean) : [];
+                        designs = Array.isArray(d.designs) ? d.designs.filter(Boolean) : [];
+                        machineRules = Array.isArray(d.machineRules) ? d.machineRules.filter(Boolean) : [];
+                    } else {
+                        workers = Array.isArray(d.workersPublic) ? d.workersPublic.filter(Boolean) : [];
+                        designs = Array.isArray(d.designsPublic) ? d.designsPublic.filter(Boolean) : [];
+                        machineRules = Array.isArray(d.machineRulesPublic) ? d.machineRulesPublic.filter(Boolean) : [];
+                    }
+                    machineNumbers = Array.isArray(d.machineNumbers) ? d.machineNumbers.filter(Boolean) : [];
+                    workerTypes = Array.isArray(d.workerTypes) && d.workerTypes.length ? d.workerTypes.filter(Boolean) : [{ id: 'C_1', name: 'Machine Worker', prodMode: 'true' }];
+                    updateBonusToggleUI();
+                    refreshDropdowns();
+                    rebuildMergedArrays();
+                    refreshCurrentView();
+                }
+                if (!doc.metadata.fromCache && navigator.onLine) updateLiveLockUI(true, '🟢', 'text-emerald-300');
+            }));
+
+            // 3. One-time background fetch of all historical months (for accurate Previous Balance & persistent No Worker across months)
+            if (!historyLoaded) {
+                historyLoaded = true;
+                uRef.collection('months').get().then(snap => {
+                    snap.docs.forEach(d => { if (!monthsCache[d.id]) monthsCache[d.id] = d.data(); });
+                    rebuildMergedArrays(); refreshCurrentView();
+                }).catch(() => {});
+                if (activeRole === 'owner') {
+                    uRef.collection('finance').get().then(snap => {
+                        snap.docs.forEach(d => { if (!financeCache[d.id]) financeCache[d.id] = d.data(); });
+                        rebuildMergedArrays(); refreshCurrentView();
+                    }).catch(() => {});
+                }
+            }
+
+            // 4. Live Month-Wise Listeners for Selected Month + Previous Month
+            subscribeActiveMonths();
+        }
+
+        function subscribeActiveMonths() {
+            monthUnsubs.forEach(fn => { try { fn(); } catch (e) {} }); monthUnsubs = [];
+            if (!activeUnitId) return;
+            let uRef = db.collection('units').doc(activeUnitId);
+            let selM = getSelMonth(), prevM = getPrevMonthYM(selM);
+            [...new Set([selM, prevM])].forEach(ym => {
+                monthUnsubs.push(uRef.collection('months').doc(ym).onSnapshot(doc => {
+                    monthsCache[ym] = doc.exists ? doc.data() : { ym, attendance: [], maintenanceLogs: [], machineIdleLogs: [] };
+                    rebuildMergedArrays(); refreshCurrentView();
+                    if (!doc.metadata.fromCache && navigator.onLine) updateLiveLockUI(true, '🟢', 'text-emerald-300');
+                }));
+                if (activeRole === 'owner') {
+                    monthUnsubs.push(uRef.collection('finance').doc(ym).onSnapshot(doc => {
+                        financeCache[ym] = doc.exists ? doc.data() : { ym, advanceData: [], cashBook: [], attExtras: {}, waSentLog: {} };
+                        rebuildMergedArrays(); refreshCurrentView();
+                        if (!doc.metadata.fromCache && navigator.onLine) updateLiveLockUI(true, '🟢', 'text-emerald-300');
+                    }));
+                }
+            });
+        }
+        function onMonthChanged() {
+            let m = getSelMonth();
+            compareState.monthB = m;
+            compareState.monthA = getPrevMonthYM(m);
+            subscribeActiveMonths();
+            refreshCurrentView();
+        }
+        function forceReconnectOrSync() {
+            if (!auth.currentUser || !activeUnitId) return;
+            if (!navigator.onLine) { updateLiveLockUI(false, '🟡', 'text-yellow-300'); return; }
+            setSyncBadge('⏳', 'text-yellow-300');
+            db.enableNetwork().catch(() => {});
+            let uRef = db.collection('units').doc(activeUnitId), selM = getSelMonth();
+            uRef.collection('months').doc(selM).get({ source: 'server' }).then(doc => {
+                monthsCache[selM] = doc.exists ? doc.data() : { ym: selM, attendance: [], maintenanceLogs: [], machineIdleLogs: [] };
+                rebuildMergedArrays(); refreshCurrentView();
+                updateLiveLockUI(true, '🟢', 'text-emerald-300');
+                showToast('🟢 Live');
+            }).catch(() => updateLiveLockUI(false, '🔴', 'text-red-300'));
+        }
+        window.addEventListener('online', () => forceReconnectOrSync());
+        window.addEventListener('offline', () => updateLiveLockUI(false, '🟡', 'text-yellow-300'));
+
+        // ====== FAST MONTH-WISE SAVE FUNCTIONS (ONLY WRITES 1 SMALL MONTH DOC!) ======
+        function cleanObj(o) { return JSON.parse(JSON.stringify(o)); }
+        async function saveMonthFloorDoc(ym) {
+            if (!activeUnitId || !ym) return;
+            setSyncBadge('⏳', 'text-yellow-300');
+            let nowIso = new Date().toISOString();
+            let mAtt = attendance.filter(a => a && String(a.date || '').startsWith(ym)).map(a => {
+                let c = { id: a.id, workerId: a.workerId, date: a.date, shift: a.shift || 'Day', status: a.status || 'Full', mode: a.mode || 'Normal', machine: a.machine || 'NONE' };
+                if (a.machineNo) c.machineNo = a.machineNo;
+                if (a.runningHeads) c.runningHeads = a.runningHeads;
+                if (a.design && a.design !== '-') c.design = a.design;
+                if (Array.isArray(a.designItems) && a.designItems.length) c.designItems = a.designItems;
+                if (a.frame) c.frame = a.frame;
+                if (a.qty) c.qty = a.qty;
+                if (a.note && a.note !== '-') c.note = a.note;
+                if (a.hasExtraMachine) {
+                    c.hasExtraMachine = true; c.extraMode = a.extraMode || ''; c.extraMachineNo = a.extraMachineNo || '';
+                    if (a.extraRunningHeads) c.extraRunningHeads = a.extraRunningHeads;
+                    c.extraMachine = a.extraMachine || ''; c.extraDesign = a.extraDesign || '-';
+                    if (a.extraQty) c.extraQty = a.extraQty; if (a.extraFrame) c.extraFrame = a.extraFrame;
+                }
+                return c;
+            });
+            let mMaint = maintenanceLogs.filter(m => m && String(m.date || '').startsWith(ym));
+            let mIdle = machineIdleLogs.filter(x => x && String(x.startDate || x.date || '').startsWith(ym));
+            let payload = cleanObj({ ym, attendance: mAtt, maintenanceLogs: mMaint, machineIdleLogs: mIdle, updatedAt: nowIso });
+            monthsCache[ym] = payload;
+            try {
+                await db.collection('units').doc(activeUnitId).collection('months').doc(ym).set(payload);
+                updateLiveLockUI(true, '🟢', 'text-emerald-300');
+            } catch (err) {
+                updateLiveLockUI(false, '🔴', 'text-red-300');
+                alert('Save error: ' + (err.message || err));
+            }
+        }
+        async function saveMonthFinanceDoc(ym) {
+            if (!activeUnitId || !ym || activeRole !== 'owner') return;
+            setSyncBadge('⏳', 'text-yellow-300');
+            let nowIso = new Date().toISOString();
+            let mAdv = advanceData.filter(u => u && String(u.date || '').startsWith(ym));
+            let mCb = cashBook.filter(c => c && String(c.date || '').startsWith(ym));
+            let mExtras = {};
+            attendance.filter(a => a && String(a.date || '').startsWith(ym)).forEach(a => {
+                if ((a.customBonus || 0) !== 0 || (a.extraBonus || 0) !== 0 || (a.finalBonus || 0) !== 0) {
+                    mExtras[a.id] = { customBonus: a.customBonus || 0, extraBonus: a.extraBonus || 0, finalBonus: a.finalBonus || 0 };
+                }
+            });
+            let payload = cleanObj({ ym, advanceData: mAdv, cashBook: mCb, attExtras: mExtras, waSentLog: waSentLog[ym] || {}, updatedAt: nowIso });
+            financeCache[ym] = payload;
+            try {
+                await db.collection('units').doc(activeUnitId).collection('finance').doc(ym).set(payload);
+                updateLiveLockUI(true, '🟢', 'text-emerald-300');
+            } catch (err) {
+                updateLiveLockUI(false, '🔴', 'text-red-300');
+                alert('Save error: ' + (err.message || err));
+            }
+        }
+        async function toggleAllMachineBonus() {
+            if (activeRole !== 'owner' || !requireLive()) return;
+            if (!confirm(allMachineBonusOn ? 'Turn ALL Machine Bonus OFF?' : 'Turn ALL Machine Bonus ON?')) return;
+            allMachineBonusOn = !allMachineBonusOn;
+            updateBonusToggleUI();
+            await db.collection('units').doc(activeUnitId).collection('data').doc('masters').set({ allMachineBonusOn, updatedAt: new Date().toISOString() }, { merge: true });
+            showToast(allMachineBonusOn ? t('bonus_on_lbl') : t('bonus_off_lbl'));
+            refreshCurrentView();
+        }
+
+        // ====== NAVIGATION ======
+        function openView(viewId) {
+            if (activeRole === 'manager' && viewId === 'v_upad') viewId = 'v_prod';
+            currentView = viewId;
+            document.querySelectorAll('.view-sec').forEach(s => s.classList.remove('active'));
+            document.getElementById(viewId)?.classList.add('active');
+            document.querySelectorAll('.bnav-btn').forEach(b => { b.classList.remove('text-indigo-700'); b.classList.add('text-slate-500'); });
+            let bn = document.getElementById('bnav_' + viewId);
+            if (bn) { bn.classList.remove('text-slate-500'); bn.classList.add('text-indigo-700'); }
+            refreshCurrentView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function setUpadSubView(mode) {
+            upadSubView = mode;
+            document.getElementById('utab_grid').className = mode === 'grid' ? 'px-3 py-1.5 rounded-xl text-xs font-black bg-emerald-600 text-white shadow' : 'px-3 py-1.5 rounded-xl text-xs font-black bg-slate-100 text-slate-700';
+            document.getElementById('utab_list').className = mode === 'list' ? 'px-3 py-1.5 rounded-xl text-xs font-black bg-emerald-600 text-white shadow' : 'px-3 py-1.5 rounded-xl text-xs font-black bg-slate-100 text-slate-700';
+            document.getElementById('upad_grid_controls').classList.toggle('hidden', mode !== 'grid');
+            document.getElementById('upad_grid_wrap').classList.toggle('hidden', mode !== 'grid');
+            document.getElementById('upad_list_wrap').classList.toggle('hidden', mode !== 'list');
+            if (mode === 'grid') renderPhoneUpadGrid(); else renderPhoneAdvanceList();
+        }
+        function setDetailsTab(tab) {
+            detailsTab = tab;
+            ['workers', 'machines', 'compare'].forEach(k => {
+                let b = document.getElementById('dtab_' + k);
+                if (b) b.className = k === tab ? 'py-2 rounded-xl text-xs font-black bg-indigo-600 text-white shadow' : 'py-2 rounded-xl text-xs font-black bg-slate-100 text-slate-700';
+            });
+            renderDetailsView();
+        }
+        function refreshCurrentView() {
+            let ml = document.getElementById('dash_month_label'); if (ml) ml.innerText = getMonthName(getSelMonth());
+            if (currentView === 'v_home') renderPhoneHome();
+            else if (currentView === 'v_prod') renderPhoneMachineGrid();
+            else if (currentView === 'v_upad') { if (upadSubView === 'grid') renderPhoneUpadGrid(); else renderPhoneAdvanceList(); }
+            else if (currentView === 'v_details') renderDetailsView();
+            updateLiveLockUI(isAppLive);
+        }
+
+        // ====== CORE DOMAIN HELPERS ======
+        function getWorkDate() { return document.getElementById(currentView === 'v_prod' ? 'grid_date' : 'home_date')?.value || getTodayYMD(); }
+        function syncWorkDate(val) {
+            if (!val) return;
+            ['home_date', 'grid_date'].forEach(id => { let el = document.getElementById(id); if (el) el.value = val; });
+            let dYm = val.substring(0, 7);
+            if (dYm !== getSelMonth() && !monthsCache[dYm] && activeUnitId) {
+                db.collection('units').doc(activeUnitId).collection('months').doc(dYm).get().then(d => {
+                    monthsCache[dYm] = d.exists ? d.data() : { ym: dYm, attendance: [], maintenanceLogs: [], machineIdleLogs: [] };
+                    rebuildMergedArrays(); refreshCurrentView();
+                }).catch(() => {});
+            }
+            refreshCurrentView();
+        }
+        function shiftWorkDate(d) { syncWorkDate(addDaysToYMD(getWorkDate(), d)); }
+        function setWorkToday() { syncWorkDate(getTodayYMD()); }
+        function appendChip(id, txt) { let el = document.getElementById(id); if (el) el.value = el.value.trim() ? el.value.trim() + ', ' + txt : txt; }
+        function getWorkerCode(w) { return (w && w.code) ? w.code : (w ? w.id : '-'); }
+        function getWorkerLabel(w) { return w ? `[${getWorkerCode(w)}] ${w.name}` : 'Unknown'; }
+        function isWorkerActive(w) { return w && w.isActive !== false; }
+        function getActiveWorkers() { return workers.filter(isWorkerActive).sort((a, b) => getWorkerCode(a).localeCompare(getWorkerCode(b), undefined, { numeric: true })); }
+        function getWorkerProdMode(w) { if (!w) return 'false'; let c = workerTypes.find(x => x && x.name === w.type); return c ? (c.prodMode || (c.hasProduction ? 'true' : 'false')) : 'false'; }
+        function getPaymentMode(id) {
+            if (!id || id === 'Full') id = 'Normal';
+            let f = paymentModes.find(m => m && m.id === id) || DEFAULT_PAYMENT_MODES.find(m => m.id === id);
+            return f ? { salBasis: 'default', ...f } : { id, name: id, dayMult: 1, salBasis: 'default', bonusType: 'stitch', bonusMult: 1, flatBonus: 0, isShared: false };
+        }
+        function isAlterMachine(mName, modeId) {
+            if (!mName || mName === 'NONE') return false;
+            if (mName === 'ALTER' || mName === 'ALTER_BONUS') return true;
+            let r = machineRules.find(x => x && x.name === mName);
+            return (r && r.unitType === 'alter') || (modeId && getPaymentMode(modeId).bonusType === 'alter');
+        }
+        function getMachineHeads(no) { let m = machineNumbers.find(x => x && normMc(x.no) === normMc(no)); return m && parseFloat(m.heads) > 0 ? parseFloat(m.heads) : 0; }
+        function isLowStitchEntry(mName, modeId, qty, st) {
+            if (!qty || st === 'Absent' || !mName || mName === 'NONE' || mName === 'ALTER_BONUS' || isAlterMachine(mName, modeId)) return false;
+            let r = machineRules.find(x => x && x.name === mName), lim = r && parseFloat(r.lowAlert) > 0 ? parseFloat(r.lowAlert) : 0;
+            return lim > 0 && qty < (st === 'Half' ? lim / 2 : lim);
+        }
+        function getUpadPayMode(u) {
+            if (!u) return 'Cash';
+            if (u.payMode === 'Cash' || u.payMode === 'UPI') return u.payMode;
+            let n = String(u.note || '').toLowerCase();
+            return (n.includes('upi') || n.includes('bank') || n.includes('gpay') || n.includes('phonepe') || n.includes('online')) ? 'UPI' : 'Cash';
+        }
+        function getBaseDesignCode(code) { if (!code || code === '-') return ''; let i = String(code).indexOf('-'); return i > 0 ? String(code).substring(0, i).trim() : String(code).trim(); }
+        function updateBaseDesignDatalist() {
+            let dl = document.getElementById('att_base_designs_list');
+            if (!dl) { dl = document.createElement('datalist'); dl.id = 'att_base_designs_list'; document.body.appendChild(dl); }
+            dl.innerHTML = [...new Set(designs.filter(d => d && d.code).map(d => getBaseDesignCode(d.code)))].map(b => `<option value="${b}">`).join('');
+        }
+        function refreshDropdowns() {
+            let actW = getActiveWorkers(), wHtml = actW.map(w => `<option value="${w.id}">[${getWorkerCode(w)}] ${w.name}</option>`).join('');
+            ['h_worker1', 'h_worker2', 'h_extra_worker2'].forEach(id => { let el = document.getElementById(id); if (el) { let pv = el.value; el.innerHTML = wHtml || '<option value="">--</option>'; if (pv && Array.from(el.options).some(o => o.value === pv)) el.value = pv; } });
+            let mnHtml = machineNumbers.map(m => `<option value="${m.no}">${m.no}${m.defaultType ? ' (' + m.defaultType + ')' : ''}</option>`).join('');
+            ['h_machine_no', 'h_extra_machine_no'].forEach(id => { let el = document.getElementById(id); if (el) { let pv = el.value; el.innerHTML = mnHtml || '<option value="-">--</option>'; if (pv && Array.from(el.options).some(o => o.value === pv)) el.value = pv; } });
+            let rHtml = machineRules.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
+            ['h_machine', 'h_extra_machine'].forEach(id => { let el = document.getElementById(id); if (el) { let pv = el.value; el.innerHTML = rHtml || '<option value="NONE">--</option>'; if (pv && Array.from(el.options).some(o => o.value === pv)) el.value = pv; } });
+            let pmHtml = paymentModes.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+            let exPm = paymentModes.filter(p => p.dayMult === 0 || String(p.id).startsWith('Extra'));
+            let exHtml = (exPm.length ? exPm : paymentModes).map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+            let hm = document.getElementById('h_mode'); if (hm) { let pv = hm.value; hm.innerHTML = pmHtml; if (pv && Array.from(hm.options).some(o => o.value === pv)) hm.value = pv; }
+            let em = document.getElementById('h_extra_mode'); if (em) { let pv = em.value; em.innerHTML = exHtml; if (pv && Array.from(em.options).some(o => o.value === pv)) em.value = pv; }
+            let ed = document.getElementById('h_extra_design'); if (ed) { let pv = ed.value; ed.innerHTML = '<option value="">Manual</option>' + designs.map(d => `<option value="${d.code}">${d.code}</option>`).join(''); if (pv) ed.value = pv; }
+        }
+        function filterWorkerSelect(q, selId) {
+            q = (q || '').toLowerCase();
+            let el = document.getElementById(selId); if (!el) return;
+            el.innerHTML = getActiveWorkers().filter(w => w.name.toLowerCase().includes(q) || getWorkerCode(w).toLowerCase().includes(q)).map(w => `<option value="${w.id}">[${getWorkerCode(w)}] ${w.name}</option>`).join('') || '<option value="">--</option>';
+            if (selId === 'h_worker1') onSingleDateOrWorkerChange(false);
+        }
+        function autoSelectMachineType(noId, typeId, hId = null) {
+            let noEl = document.getElementById(noId), tyEl = document.getElementById(typeId); if (!noEl) return;
+            let mn = machineNumbers.find(m => m && m.no === noEl.value);
+            if (tyEl && mn && mn.defaultType && Array.from(tyEl.options).some(o => o.value === mn.defaultType)) tyEl.value = mn.defaultType;
+            if (hId) { let he = document.getElementById(hId); if (he) he.value = (mn && parseFloat(mn.heads) > 0) ? mn.heads : ''; }
+        }
+        function toggleHalfHeads(noId, hId) {
+            let inp = document.getElementById(hId), full = getMachineHeads(document.getElementById(noId)?.value) || parseFloat(inp?.value) || 0;
+            if (!inp || !full) return;
+            inp.value = (parseFloat(inp.value) || full) === full ? Math.ceil(full / 2) : full;
+        }
+
+        // ====== SALARY, BONUS, SPLIT ACCOUNT & AUTO RATING ENGINE ======
+        function getWorkerSalaryForMonth(w, ym) {
+            if (!w) return 0;
+            if (!Array.isArray(w.salaryHistory) || !w.salaryHistory.length) return parseFloat(w.fixSalary) || 0;
+            let sorted = [...w.salaryHistory].sort((a, b) => (a.effectiveMonth || '').localeCompare(b.effectiveMonth || ''));
+            let ch = null; sorted.forEach(h => { if ((h.effectiveMonth || '') <= ym) ch = h; });
+            return parseFloat((ch || sorted[0]).salary) || 0;
+        }
+        function calcEffDays(wAtt) { return wAtt.reduce((s, a) => s + (((a.status || 'Full') === 'Full' ? 1 : (a.status === 'Half' ? 0.5 : 0)) * (getPaymentMode(a.mode).dayMult ?? 1)), 0); }
+        function isMidMonthJoin(w, ym, wAtt) {
+            if (!w || !ym) return false;
+            if (w.joinDate && w.joinDate.startsWith(ym) && parseInt(w.joinDate.slice(8, 10), 10) > 1) return true;
+            if (!attendance.some(a => a && a.workerId === w.id && a.date && a.date.substring(0, 7) < ym)) {
+                let dts = wAtt.map(a => a.date).filter(Boolean).sort();
+                if (dts.length && parseInt(dts[0].slice(8, 10), 10) > 1) return true;
+            }
+            return false;
+        }
+        function getWorkerSalaryDiv(w, ym, wAtt) {
+            let tDays = getDaysInMonth(ym), mid = isMidMonthJoin(w, ym, wAtt), basis = 'default';
+            for (let i = 0; i < wAtt.length; i++) { let pm = getPaymentMode(wAtt[i].mode); if ((pm.dayMult ?? 1) > 0 && pm.salBasis && pm.salBasis !== 'default') { basis = pm.salBasis; break; } }
+            let rule = basis !== 'default' ? basis : (w.rule || '30Days'), div = tDays;
+            if (mid || rule === 'ExactMonth' || rule === 'Always30') div = 30;
+            else if (rule === 'SundayOff') { let s = 0, [y, m] = ym.split('-'); for (let d = 1; d <= tDays; d++) if (new Date(y, m - 1, d).getDay() === 0) s++; div = tDays - s; }
+            else if (rule === '2Leaves') div = tDays - 2;
+            return div <= 0 ? 1 : div;
+        }
+        function calculateEarnedSalary(w, effDays, ym, wAtt) { return (!w || !effDays) ? 0 : (getWorkerSalaryForMonth(w, ym) / getWorkerSalaryDiv(w, ym, wAtt)) * effDays; }
+        function calculatePreviousBalance(w, curM) {
+            let pA = attendance.filter(a => a && a.workerId === w.id && a.date && a.date.substring(0, 7) < curM);
+            let pU = advanceData.filter(u => u && u.workerId === w.id && u.date && u.date.substring(0, 7) < curM);
+            let ms = [...new Set([...pA.map(a => a.date.substring(0, 7)), ...pU.map(u => u.date.substring(0, 7))])], pe = 0, pb = 0;
+            ms.forEach(pm => { let mA = pA.filter(a => a.date.startsWith(pm)); pe += calculateEarnedSalary(w, calcEffDays(mA), pm, mA); pb += mA.reduce((s, a) => s + (a.finalBonus || 0), 0); });
+            return (pe + pb) - pU.reduce((s, u) => s + (u.amount || 0), 0);
+        }
+        function calcAlterStandaloneBonus(qty, st = 'Full') {
+            if (st === 'Absent' || !qty || qty <= 0) return 0;
+            let b = Math.max(0, qty - (parseFloat(alterRule.minHrs) || 0)) * (parseFloat(alterRule.rate) || 0);
+            if ((alterRule.lim1 || 0) > 0 && qty >= alterRule.lim1) b += (parseFloat(alterRule.bon1) || 0);
+            if ((alterRule.lim2 || 0) > 0 && qty >= alterRule.lim2) b += (parseFloat(alterRule.bon2) || 0);
+            return b;
+        }
+        function calcMachineFixPagarPart(pmObj, machine, dateStr, st) {
+            if (st === 'Absent' || (pmObj.bonusType !== 'fixPagar' && pmObj.bonusType !== 'fixPagarPlusBonus')) return 0;
+            let rule = machineRules.find(r => r && r.name === machine);
+            if (!rule || !(rule.fixSal > 0)) return 0;
+            let div = (pmObj.salBasis === 'Always30' || pmObj.salBasis === 'FixedMonth30') ? 30 : getDaysInMonth(dateStr.substring(0, 7));
+            let d = rule.fixSal / (div || 30);
+            if (st === 'Half') d /= 2;
+            return d * (pmObj.bonusMult ?? 1);
+        }
+        function calcProductionBonus(pmObj, machine, designCode, qty, frame, dateStr, st, designItems = null) {
+            if (st === 'Absent') return 0;
+            if (machine === 'ALTER_BONUS') return calcAlterStandaloneBonus(qty, st);
+            let fixP = calcMachineFixPagarPart(pmObj, machine, dateStr, st), bon = 0;
+            if (allMachineBonusOn !== false) {
+                let baseAuto = 0, rule = machineRules.find(r => r && r.name === machine);
+                let isAlt = (rule && rule.unitType === 'alter') || machine === 'ALTER' || pmObj.bonusType === 'alter';
+                if (isAlt && pmObj.bonusType !== 'fixPagar' && pmObj.bonusType !== 'none') {
+                    if (qty > 0) {
+                        if (rule) {
+                            if (rule.rateMode === 'slabs' && rule.rateSlabs?.length) rule.rateSlabs.forEach(s => { let fr = parseFloat(s.from) || 0, to = parseFloat(s.to) > 0 ? parseFloat(s.to) : Infinity, rt = parseFloat(s.rate) || 0; if (qty > fr && to > fr && rt > 0) baseAuto += (Math.min(qty, to) - fr) * rt; });
+                            else if (qty > (rule.min || 0)) baseAuto += (qty - (rule.min || 0)) * (rule.rate || 0);
+                        } else baseAuto = calcAlterStandaloneBonus(qty, st);
+                    }
+                } else if (pmObj.bonusType === 'stitch' || pmObj.bonusType === 'fixPagarPlusBonus') {
+                    if (rule) {
+                        if (rule.rateMode === 'slabs' && rule.rateSlabs?.length) rule.rateSlabs.forEach(s => { let fr = parseFloat(s.from) || 0, to = parseFloat(s.to) > 0 ? parseFloat(s.to) : Infinity, rt = parseFloat(s.rate) || 0; if (qty > fr && to > fr && rt > 0) baseAuto += ((Math.min(qty, to) - fr) / 1000) * rt; });
+                        else if (qty > (rule.min || 0)) baseAuto += ((qty - (rule.min || 0)) / 1000) * (rule.rate || 0);
+                        if (rule.mLim1 > 0 && qty >= rule.mLim1) baseAuto += (rule.mBon1 || 0);
+                        if (rule.mLim2 > 0 && qty >= rule.mLim2) baseAuto += (rule.mBon2 || 0);
+                        if (rule.mLim3 > 0 && qty >= rule.mLim3) baseAuto += (rule.mBon3 || 0);
+                        if (rule.mFLim1 > 0 && frame >= rule.mFLim1) baseAuto += (rule.mFBon1 || 0);
+                        if (rule.mFLim2 > 0 && frame >= rule.mFLim2) baseAuto += (rule.mFBon2 || 0);
+                        if (rule.mFLim3 > 0 && frame >= rule.mFLim3) baseAuto += (rule.mFBon3 || 0);
+                    }
+                    let items = (Array.isArray(designItems) && designItems.length) ? designItems : [{ design: designCode, frame }];
+                    items.forEach(it => {
+                        let d = designs.find(x => x && x.code === it.design);
+                        if (d) {
+                            let fr = parseFloat(it.frame) || 0, iq = items.length === 1 ? qty : (parseFloat(it.qty) || 0);
+                            if (d.fixBonus > 0) baseAuto += d.fixBonus;
+                            if (d.fLim1 > 0 && fr >= d.fLim1) baseAuto += d.fBon1; if (d.fLim2 > 0 && fr >= d.fLim2) baseAuto += d.fBon2; if (d.fLim3 > 0 && fr >= d.fLim3) baseAuto += d.fBon3;
+                            if (d.sLim1 > 0 && iq >= d.sLim1) baseAuto += d.sBon1; if (d.sLim2 > 0 && iq >= d.sLim2) baseAuto += d.sBon2; if (d.sLim3 > 0 && iq >= d.sLim3) baseAuto += d.sBon3;
+                        }
+                    });
+                }
+                bon = (baseAuto * (pmObj.bonusMult ?? 1)) + (pmObj.bonusType !== 'fixPagar' ? (parseFloat(pmObj.flatBonus) || 0) : 0);
+            }
+            return fixP + bon;
+        }
+        function getWorkerSplitAccount(w, selM) {
+            let wA = attendance.filter(a => a && a.workerId === w.id && a.date && a.date.startsWith(selM)).sort((a, b) => a.date.localeCompare(b.date));
+            let wU = advanceData.filter(u => u && u.workerId === w.id && u.date && u.date.startsWith(selM)).sort((a, b) => a.date.localeCompare(b.date));
+            let effDays = calcEffDays(wA), earned = calculateEarnedSalary(w, effDays, selM, wA), bonus = wA.reduce((s, a) => s + (a.finalBonus || 0), 0);
+            let prevRaw = calculatePreviousBalance(w, selM);
+            let prevPaid = wU.filter(u => u.forMonth && u.forMonth < selM).reduce((s, u) => s + (u.amount || 0), 0);
+            let currUpad = wU.filter(u => !(u.forMonth && u.forMonth < selM)).reduce((s, u) => s + (u.amount || 0), 0);
+            let prevRemaining = prevRaw - prevPaid;
+            let currRunning = (earned + bonus) - currUpad;
+            return { wA, wU, effDays, currEarned: earned, currBonus: bonus, prevRaw, prevPaid, prevRemaining, currUpad, totalUpad: prevPaid + currUpad, currRunning, totalNet: prevRemaining + currRunning };
+        }
+        function isWorkerVisibleForMonth(w, selM) {
+            if (!w) return false;
+            if (isWorkerActive(w)) return true;
+            if (activeRole === 'manager') return false;
+            return Math.round(getWorkerSplitAccount(w, selM).totalNet) !== 0;
+        }
+        function getVisibleWorkersForMonth(selM) {
+            return workers.filter(w => isWorkerVisibleForMonth(w, selM)).sort((a, b) => getWorkerCode(a).localeCompare(getWorkerCode(b), undefined, { numeric: true }));
+        }
+        function calcOfficeCashClosing(selM) {
+            let bal = 0;
+            cashBook.filter(c => c && c.date && c.date.substring(0, 7) <= selM).forEach(c => { bal += (c.type === 'CashIn' ? (parseFloat(c.amount) || 0) : -(parseFloat(c.amount) || 0)); });
+            advanceData.filter(u => u && u.date && u.date.substring(0, 7) <= selM && getUpadPayMode(u) === 'Cash').forEach(u => { bal -= (parseFloat(u.amount) || 0); });
+            return bal;
+        }
+        function getFactoryAvgStitches(ym) {
+            let sum = 0, cnt = 0;
+            getVisibleWorkersForMonth(ym).forEach(w => {
+                if (getWorkerProdMode(w) !== 'true') return;
+                let wA = attendance.filter(a => a && a.workerId === w.id && a.date && a.date.startsWith(ym));
+                let d = calcEffDays(wA);
+                if (d > 0) {
+                    let st = wA.reduce((s, a) => s + (a.machine && a.machine !== 'NONE' && a.machine !== 'ALTER_BONUS' && !isAlterMachine(a.machine, a.mode) ? (a.qty || 0) : 0) + (a.hasExtraMachine && !isAlterMachine(a.extraMachine, a.extraMode) ? (a.extraQty || 0) : 0), 0);
+                    if (st > 0) { sum += (st / d); cnt++; }
+                }
+            });
+            return cnt > 0 ? Math.round(sum / cnt) : 200000;
+        }
+        function getWorkerMonthMetrics(w, ym, factoryAvg = 0) {
+            let wA = attendance.filter(a => a && a.workerId === w.id && a.date && a.date.startsWith(ym));
+            let days = calcEffDays(wA), st = 0, fr = 0, alt = 0, bon = 0, abs = 0, half = 0, rem = 0, low = 0, dStats = {};
+            const issueWords = ['late', 'complaint', 'mistake', 'damage', 'bad', 'slow', 'issue', 'error', 'fariyad'];
+            wA.forEach(a => {
+                let isP = !String(a.id || '').includes('_EX2_') && !String(a.id || '').includes('_EX1P_') && !String(a.id || '').includes('_EX2P_');
+                if (isP) { if (a.status === 'Absent') abs++; else if (a.status === 'Half') half++; }
+                let nl = String(a.note || '').toLowerCase();
+                if (nl && nl !== '-' && nl !== 'sunday off' && a.status === 'Full' && issueWords.some(k => nl.includes(k))) rem++;
+                if (isLowStitchEntry(a.machine, a.mode, a.qty, a.status)) low++;
+                bon += (a.finalBonus || 0);
+                if (a.machine === 'ALTER_BONUS') alt += (a.qty || 0);
+                else if (a.machine && a.machine !== 'NONE') {
+                    if (isAlterMachine(a.machine, a.mode)) alt += (a.qty || 0); else st += (a.qty || 0);
+                    fr += (a.frame || 0);
+                    if (!isAlterMachine(a.machine, a.mode) && a.status !== 'Absent') {
+                        let items = (Array.isArray(a.designItems) && a.designItems.length) ? a.designItems.filter(it => it && it.design && it.design !== '-') : ((a.design && a.design !== '-') ? [{ design: a.design, frame: a.frame || 0 }] : []);
+                        let tf = items.reduce((s, it) => s + (parseFloat(it.frame) || 0), 0);
+                        items.forEach(it => {
+                            let dk = it.design, sh = items.length === 1 ? 1 : (tf > 0 ? ((parseFloat(it.frame) || 0) / tf) : (1 / items.length));
+                            if (!dStats[dk]) dStats[dk] = { shifts: 0, stitches: 0, frames: 0 };
+                            dStats[dk].shifts += sh; dStats[dk].stitches += Math.round((a.qty || 0) * sh); dStats[dk].frames += (parseFloat(it.frame) || 0);
+                        });
+                    }
+                }
+                if (a.hasExtraMachine && a.extraMachine && a.extraMachine !== 'NONE') {
+                    if (isAlterMachine(a.extraMachine, a.extraMode)) alt += (a.extraQty || 0); else st += (a.extraQty || 0);
+                    fr += (a.extraFrame || 0);
+                }
+            });
+            let avg = days > 0 ? Math.round(st / days) : 0, comp = abs + half + rem + low, rating = 0;
+            if (wA.length > 0) {
+                let tDays = Math.min(getDaysInMonth(ym), ym === getTodayYMD().substring(0, 7) ? Math.max(1, parseInt(getTodayYMD().slice(8, 10), 10)) : getDaysInMonth(ym));
+                let score = 2.0 + (Math.min(1, days / Math.max(1, tDays - 2)) * 2.0);
+                if (getWorkerProdMode(w) === 'true') score += (Math.min(1.2, Math.max(0.4, avg / (factoryAvg || 200000))) - 0.5) * 1.4; else score += 0.8;
+                score -= (rem * 0.45) + (low * 0.3) + (Math.max(0, abs - 2) * 0.2) + (half * 0.1);
+                rating = Math.max(1.0, Math.min(5.0, Math.round(score * 10) / 10));
+            }
+            return { days, stitches: st, frames: fr, alterHrs: alt, bonus: bon, avgStPerDay: avg, complaints: comp, compDetails: { absent: abs, half, remarks: rem, lowStitch: low }, rating, designStats: dStats };
+        }
+        function renderRatingBadge(r) {
+            if (!r || r <= 0) return `<span class="bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-full text-[10px] font-bold">⭐ --</span>`;
+            let cls = r >= 4.2 ? 'bg-emerald-100 text-emerald-800' : (r >= 3.2 ? 'bg-amber-100 text-amber-900' : 'bg-rose-100 text-rose-800');
+            return `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-black ${cls}">⭐ ${r.toFixed(1)}</span>`;
+        }
+
+        // ====== PERSISTENT NO WORKER + MACHINE ENTRIES ======
+        function getMachineIdleLog(machNo, dStr, sh) {
+            let target = normMc(machNo);
+            return machineIdleLogs.find(x => {
+                if (!x || normMc(x.machineNo) !== target || (x.shift || 'Day') !== sh) return false;
+                let sD = x.startDate || x.date || '';
+                if (!sD || dStr < sD) return false;
+                if (x.startDate) return !x.endDate || dStr <= x.endDate;
+                return x.date === dStr;
+            }) || null;
+        }
+        function countMachineIdleShiftsInMonth(machNo, ym) {
+            let tDays = getDaysInMonth(ym), td = getTodayYMD(), maxD = (ym === td.substring(0, 7)) ? parseInt(td.slice(8, 10), 10) : (ym > td.substring(0, 7) ? 0 : tDays), cnt = 0;
+            for (let d = 1; d <= maxD; d++) {
+                let ds = `${ym}-${String(d).padStart(2, '0')}`;
+                ['Day', 'Night'].forEach(sh => { if (getMachineDayEntries(machNo, ds, sh).length === 0 && getMachineIdleLog(machNo, ds, sh)) cnt++; });
+            }
+            return cnt;
+        }
+        function closePersistentIdleOnDate(machNo, dStr, sh) {
+            if (!machNo || machNo === 'ALTER') return [];
+            let target = normMc(machNo), prevDay = addDaysToYMD(dStr, -1), touchedYms = new Set(), next = [];
+            machineIdleLogs.forEach(x => {
+                if (!x || normMc(x.machineNo) !== target || (x.shift || 'Day') !== sh) { next.push(x); return; }
+                let sD = x.startDate || x.date || '';
+                if (!sD) return;
+                if (x.startDate) {
+                    if (dStr < sD || (x.endDate && dStr > x.endDate)) { next.push(x); return; }
+                    touchedYms.add(sD.substring(0, 7));
+                    if (sD === dStr) return;
+                    next.push({ ...x, endDate: prevDay, active: false });
+                } else {
+                    if (x.date !== dStr) next.push(x); else touchedYms.add(x.date.substring(0, 7));
+                }
+            });
+            machineIdleLogs = next;
+            return [...touchedYms];
+        }
+        function getMachineDayEntries(machNo, dStr, sh) {
+            let target = normMc(machNo), list = [];
+            attendance.forEach(a => {
+                if (!a || a.date !== dStr) return;
+                if (sh !== 'ALL' && (a.shift || 'Day') !== sh) return;
+                if (a.machine && a.machine !== 'NONE' && a.machine !== 'ALTER_BONUS' && normMc(a.machineNo) === target) {
+                    let pm = getPaymentMode(a.mode);
+                    list.push({ att: a, isSharedEntry: !!pm.isShared, machineType: a.machine, design: a.design || '-', qty: a.qty || 0, frame: a.frame || 0, bonus: (a.finalBonus || 0) - (a.extraBonus || 0), isAlter: isAlterMachine(a.machine, a.mode) });
+                }
+                if (a.hasExtraMachine && a.extraMachine && a.extraMachine !== 'NONE' && normMc(a.extraMachineNo) === target) {
+                    let pm = getPaymentMode(a.extraMode);
+                    list.push({ att: a, isSharedEntry: !!pm.isShared, machineType: a.extraMachine, design: a.extraDesign || '-', qty: a.extraQty || 0, frame: a.extraFrame || 0, bonus: a.extraBonus || 0, isAlter: isAlterMachine(a.extraMachine, a.extraMode) });
+                }
+            });
+            return list;
+        }
+
+        // ====== VIEW 1: PHONE HOME ======
+        function setHomeMcFilter(f) { homeMcFilter = f; renderPhoneHome(); }
+        function renderPhoneHome() {
+            let dStr = getWorkDate(), selM = getSelMonth(), actW = getActiveWorkers();
+            let dayAtt = attendance.filter(a => a && a.date === dStr), doneIds = new Set(dayAtt.map(a => a.workerId));
+            let presC = new Set(dayAtt.filter(a => a.status !== 'Absent').map(a => a.workerId)).size;
+            let pendW = actW.filter(w => !doneIds.has(w.id));
+            let daySt = 0, dayFr = 0;
+            dayAtt.forEach(a => {
+                if (a.machine && a.machine !== 'NONE' && a.machine !== 'ALTER_BONUS' && !isAlterMachine(a.machine, a.mode)) { daySt += (a.qty || 0); dayFr += (a.frame || 0); }
+                if (a.hasExtraMachine && !isAlterMachine(a.extraMachine, a.extraMode)) { daySt += (a.extraQty || 0); dayFr += (a.extraFrame || 0); }
+            });
+            document.getElementById('kpi_present').innerText = `${presC} / ${actW.length}`;
+            document.getElementById('kpi_pend_txt').innerText = pendW.length ? `${pendW.length} ${t('pending_lbl')}` : t('all_done');
+            document.getElementById('kpi_stitches').innerText = daySt >= 100000 ? (daySt / 100000).toFixed(2) + 'L' : daySt.toLocaleString('en-IN');
+            document.getElementById('kpi_frames').innerText = `${dayFr} ${t('frames_lbl')}`;
+
+            if (activeRole === 'owner') {
+                let totP = 0;
+                getVisibleWorkersForMonth(selM).forEach(w => { let n = getWorkerSplitAccount(w, selM).totalNet; if (n > 0) totP += n; });
+                document.getElementById('kpi_pagar').innerText = showAllSalaries ? ('₹' + Math.round(totP).toLocaleString('en-IN')) : '₹••••';
+                document.getElementById('kpi_rokda').innerText = '₹' + Math.round(calcOfficeCashClosing(selM)).toLocaleString('en-IN');
+            }
+
+            let pBox = document.getElementById('home_pending_box');
+            if (pBox) {
+                pBox.innerHTML = pendW.length
+                    ? `<div class="bg-amber-50 border border-amber-300 rounded-2xl p-2.5 text-xs space-y-1.5"><div class="font-black text-amber-950">⏳ ${t('pending_lbl')} (${pendW.length})</div><div class="flex flex-wrap gap-1.5">${pendW.map(w => `<button type="button" onclick="openManualQuickPopup('${w.id}','${dStr}',false)" class="bg-white border border-amber-300 px-2 py-1 rounded-lg font-bold text-[11px]">[${getWorkerCode(w)}] ${w.name}</button>`).join('')}</div></div>`
+                    : `<div class="bg-emerald-50 border border-emerald-200 rounded-2xl px-3 py-2 text-xs font-bold text-emerald-800">✅ ${dStr}: ${t('all_done')}</div>`;
+            }
+
+            // Live Machine Status List
+            let sumEl = document.getElementById('home_mc_summary'), listEl = document.getElementById('home_mc_list');
+            if (!machineNumbers.length) { sumEl.innerHTML = ''; listEl.innerHTML = '<div class="text-xs text-slate-400 text-center p-4">--</div>'; return; }
+            let cRun = 0, cIdle = 0, cStop = 0, cPend = 0;
+            let items = machineNumbers.map(mn => {
+                let dE = getMachineDayEntries(mn.no, dStr, 'Day'), nE = getMachineDayEntries(mn.no, dStr, 'Night');
+                let dI = getMachineIdleLog(mn.no, dStr, 'Day'), nI = getMachineIdleLog(mn.no, dStr, 'Night');
+                let stop = maintenanceLogs.find(m => m && normMc(m.machineNo) === normMc(mn.no) && m.status === 'Stopped');
+                let st = stop ? 'stop' : ((dE.length || nE.length) ? 'run' : ((dI || nI) ? 'idle' : 'pend'));
+                if (st === 'stop') cStop++; else if (st === 'run') cRun++; else if (st === 'idle') cIdle++; else cPend++;
+                return { mn, dE, nE, dI, nI, stop, st };
+            });
+            const fb = (k, lbl, cls) => `<button type="button" onclick="setHomeMcFilter('${k}')" class="shrink-0 px-2.5 py-1 rounded-lg border ${homeMcFilter === k ? cls : 'bg-slate-50 text-slate-700 border-slate-200'}">${lbl}</button>`;
+            sumEl.innerHTML = [
+                fb('ALL', `All (${machineNumbers.length})`, 'bg-indigo-600 text-white border-indigo-700'),
+                fb('run', `🟢 ${t('st_running')} (${cRun})`, 'bg-emerald-600 text-white border-emerald-700'),
+                fb('idle', `👤 ${t('st_no_worker')} (${cIdle})`, 'bg-purple-600 text-white border-purple-700'),
+                fb('stop', `🔧 ${t('st_stopped')} (${cStop})`, 'bg-rose-600 text-white border-rose-700'),
+                fb('pend', `🔴 ${t('st_pending')} (${cPend})`, 'bg-amber-500 text-white border-amber-600')
+            ].join('');
+
+            let shown = items.filter(it => homeMcFilter === 'ALL' || it.st === homeMcFilter);
+            listEl.innerHTML = shown.map(({ mn, dE, nE, dI, nI, stop, st }) => {
+                let safe = mn.no.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                const chip = (sh, ents, idle) => {
+                    let ic = sh === 'Day' ? '☀️' : '🌙';
+                    if (ents.length) { let nm = workers.find(x => x && x.id === ents[0].att.workerId)?.name?.split(' ')[0] || '✓'; return `<button type="button" onclick="onOwnerMachineShiftTap('${safe}','${sh}','${dStr}')" class="bg-emerald-100 text-emerald-900 border border-emerald-300 px-2 py-1 rounded-lg text-[10px] font-bold truncate max-w-[82px]">${ic} ${nm}</button>`; }
+                    if (idle) return `<button type="button" onclick="onOwnerMachineShiftTap('${safe}','${sh}','${dStr}')" class="bg-purple-100 text-purple-900 border border-purple-300 px-2 py-1 rounded-lg text-[10px] font-black">${ic} 👤</button>`;
+                    return `<button type="button" onclick="onOwnerMachineShiftTap('${safe}','${sh}','${dStr}')" class="bg-red-50 text-red-700 border border-red-200 px-2 py-1 rounded-lg text-[10px] font-bold">${ic} ${t('st_pending')}</button>`;
+                };
+                let cls = st === 'stop' ? 'bg-rose-50 border-rose-300' : (st === 'run' ? 'bg-emerald-50/40 border-emerald-200' : (st === 'idle' ? 'bg-purple-50 border-purple-300' : 'bg-slate-50 border-slate-200'));
+                return `<div class="p-2 rounded-xl border ${cls} flex items-center justify-between gap-1.5 text-xs">
+                    <div class="min-w-0 font-black truncate">${mn.no}${stop ? ` <span class="text-[9px] text-rose-700">(${stop.reason})</span>` : ''}</div>
+                    <div class="flex items-center gap-1 shrink-0">${chip('Day', dE, dI)}${chip('Night', nE, nI)}</div>
+                </div>`;
+            }).join('') || '<div class="text-xs text-slate-400 text-center p-3">--</div>';
+        }
+
+        // ====== VIEW 2: PHONE MACHINE GRID ======
+        function renderPhoneMachineGrid() {
+            let box = document.getElementById('p_machine_grid'), fixBox = document.getElementById('p_fixed_rollcall'), cntEl = document.getElementById('grid_status_counts');
+            let dStr = document.getElementById('grid_date')?.value || getTodayYMD(), shF = document.getElementById('grid_shift')?.value || 'ALL';
+            let dDone = 0, nDone = 0, idlC = 0, stpC = 0;
+            box.innerHTML = machineNumbers.map(mn => {
+                let dE = getMachineDayEntries(mn.no, dStr, 'Day'), nE = getMachineDayEntries(mn.no, dStr, 'Night');
+                let dI = getMachineIdleLog(mn.no, dStr, 'Day'), nI = getMachineIdleLog(mn.no, dStr, 'Night');
+                let stop = maintenanceLogs.find(m => m && normMc(m.machineNo) === normMc(mn.no) && m.status === 'Stopped');
+                let safe = mn.no.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                if (dE.length) dDone++; if (nE.length) nDone++; if (dI && !dE.length) idlC++; if (nI && !nE.length) idlC++; if (stop) stpC++;
+
+                const half = (sh, ents, idle) => {
+                    let lbl = sh === 'Day' ? t('day_shift') : t('night_shift'), done = ents.length > 0, isIdl = !done && !!idle;
+                    let bg = done ? 'bg-emerald-50 border-emerald-400' : (isIdl ? 'bg-purple-50 border-purple-400' : (stop ? 'bg-slate-100 border-slate-300' : 'bg-red-50/80 border-red-300'));
+                    let dot = done ? `<span class="bg-emerald-600 text-white px-1.5 rounded-full text-[9px] font-black">✓</span>` : (isIdl ? `<span class="bg-purple-600 text-white px-1.5 rounded-full text-[9px] font-black">${t('st_no_worker')}</span>` : `<span class="bg-red-500 text-white px-1.5 rounded-full text-[9px] font-black">${t('st_pending')}</span>`);
+                    let body = isIdl ? `<div class="text-[10px] font-black text-purple-900 truncate">${idle.reason || t('st_no_worker')}</div>` : `<div class="text-[10px] font-bold ${stop ? 'text-slate-500' : 'text-red-700'}">${stop ? t('st_stopped') : t('tap_entry')}</div>`;
+                    if (done) {
+                        let st = ents.reduce((s, e) => s + (e.isAlter ? 0 : (e.qty || 0)), 0), nm = workers.find(x => x && x.id === ents[0].att.workerId)?.name?.split(' ')[0] || '?';
+                        body = `<div class="text-[11px] font-black text-emerald-950 truncate">${nm}${ents.length > 1 ? '+' : ''}</div><div class="text-[10px] font-bold text-emerald-700">${st.toLocaleString('en-IN')}</div>`;
+                    }
+                    return `<button type="button" onclick="onOwnerMachineShiftTap('${safe}','${sh}','${dStr}')" class="${bg} border rounded-xl p-2.5 text-left active:scale-[0.98] transition min-w-0">
+                        <div class="flex justify-between items-center gap-1 mb-0.5"><span class="text-[10px] font-black">${lbl}</span>${dot}</div>
+                        ${body}
+                    </button>`;
+                };
+                let grid = shF === 'Day' ? `<div class="grid grid-cols-1">${half('Day', dE, dI)}</div>` : (shF === 'Night' ? `<div class="grid grid-cols-1">${half('Night', nE, nI)}</div>` : `<div class="grid grid-cols-2 gap-1.5">${half('Day', dE, dI)}${half('Night', nE, nI)}</div>`);
+                return `<div class="bg-white border-2 ${stop ? 'border-rose-400' : ((dE.length && nE.length) ? 'border-emerald-400' : 'border-slate-200')} p-2.5 rounded-2xl shadow-sm space-y-2">
+                    <div class="flex justify-between items-center gap-1">
+                        <div class="font-black text-sm truncate">${mn.no}${mn.defaultType ? ` <span class="text-[10px] text-slate-500 font-semibold">${mn.defaultType}</span>` : ''}</div>
+                        <div class="flex gap-1 shrink-0">
+                            <button type="button" data-live-req="1" onclick="openIdleMachineModal('${safe}','${dStr}','${!dE.length ? 'Day' : 'Night'}')" class="bg-purple-100 text-purple-900 border border-purple-300 px-2 py-0.5 rounded-lg text-[10px] font-black">👤 ${t('st_no_worker')}</button>
+                            <button type="button" data-live-req="1" onclick="toggleMachineBandQuick('${safe}','${dStr}')" class="${stop ? 'bg-emerald-600 text-white' : 'bg-rose-100 text-rose-800 border border-rose-300'} px-2 py-0.5 rounded-lg text-[10px] font-black">${stop ? '🟢 ' + t('st_running') : '🔧 ' + t('st_band')}</button>
+                        </div>
+                    </div>
+                    ${stop ? `<div class="text-[10px] font-bold text-rose-800 bg-rose-100 px-2 py-0.5 rounded-lg truncate">🔴 ${stop.reason}</div>` : ''}
+                    ${grid}
+                </div>`;
+            }).join('') || '<div class="col-span-full bg-white p-6 rounded-2xl text-center text-xs text-slate-400">Add machines on PC App.</div>';
+            cntEl.innerHTML = `<span class="text-amber-700">${t('day_shift')}: ${dDone}/${machineNumbers.length}</span> • <span class="text-indigo-700">${t('night_shift')}: ${nDone}/${machineNumbers.length}</span>${idlC ? ` • <span class="text-purple-700">👤 ${idlC}</span>` : ''}${stpC ? ` • <span class="text-rose-700">🔧 ${stpC}</span>` : ''}`;
+
+            let doneIds = new Set(attendance.filter(a => a && a.date === dStr).map(a => a.workerId));
+            let fPend = getActiveWorkers().filter(w => { let pm = getWorkerProdMode(w); return (pm === 'false' || pm === 'optional') && !doneIds.has(w.id); });
+            fixBox.innerHTML = !fPend.length ? '' : `<div class="bg-white p-3 rounded-2xl border border-indigo-200 space-y-2"><div class="font-black text-xs text-indigo-900">⚡ Fixed &amp; Alter (${fPend.length})</div><div class="space-y-1.5">${fPend.map(w => `<div class="p-2 rounded-xl bg-slate-50 border flex justify-between items-center gap-2"><div class="min-w-0 truncate font-bold text-xs">${getWorkerLabel(w)} <span class="text-[10px] text-sky-700">(${w.type})</span></div><div class="flex gap-1 shrink-0"><button type="button" data-live-req="1" onclick="quickFixedSave('${w.id}','Full')" class="bg-emerald-600 text-white px-2.5 py-1.5 rounded-lg text-xs">✅</button><button type="button" data-live-req="1" onclick="quickFixedSave('${w.id}','Half')" class="bg-amber-500 text-white px-2.5 py-1.5 rounded-lg text-xs">🌗</button><button type="button" data-live-req="1" onclick="quickFixedSave('${w.id}','Absent')" class="bg-red-600 text-white px-2.5 py-1.5 rounded-lg text-xs">❌</button>${getWorkerProdMode(w) === 'optional' ? `<button type="button" onclick="openManualQuickPopup('${w.id}','${dStr}',true)" class="bg-sky-600 text-white px-2 py-1.5 rounded-lg text-[10px] font-black">+Alter</button>` : ''}</div></div>`).join('')}</div></div>`;
+        }
+
+        // ====== MACHINE ENTRY POPUP & PERSISTENT NO WORKER ACTIONS ======
+        function openIdleMachineModal(machNo, dStr, sh = 'Day') {
+            if (!requireLive()) return;
+            document.getElementById('idle_mc_no').value = machNo;
+            document.getElementById('idle_date').value = dStr || getWorkDate();
+            document.getElementById('idle_shift').value = (sh === 'Day' || sh === 'Night') ? sh : getAutoShift();
+            let ex = getMachineIdleLog(machNo, dStr || getWorkDate(), document.getElementById('idle_shift').value);
+            document.getElementById('idle_modal_title').innerText = `👤 ${machNo} — ${t('st_no_worker')}`;
+            document.getElementById('idle_modal_sub').innerText = `${dStr || getWorkDate()}${ex?.startDate ? ` (${ex.startDate}+)` : ''}`;
+            document.getElementById('idle_reason_inp').value = ex ? ex.reason : 'Worker Not Available';
+            document.getElementById('idle_clear_btn').classList.toggle('hidden', !ex);
+            document.getElementById('idleMachineModal').classList.add('active');
+        }
+        function applyIdleQuickReason(r) { document.getElementById('idle_reason_inp').value = r; saveIdleModalForm(null); }
+        async function saveMachineIdleStatus(machNo, dStr, shiftChoice, reason, closeAtt = false) {
+            if (!requireLive()) return;
+            let shifts = shiftChoice === 'BOTH' ? ['Day', 'Night'] : [shiftChoice || 'Day'];
+            let touched = new Set([dStr.substring(0, 7)]), ts = Date.now(), saved = 0;
+            shifts.forEach((sh, i) => {
+                if (getMachineDayEntries(machNo, dStr, sh).length > 0) return;
+                closePersistentIdleOnDate(machNo, dStr, sh).forEach(y => touched.add(y));
+                machineIdleLogs.push({ id: `IDL_${ts}_${i}`, date: dStr, startDate: dStr, endDate: '', active: true, machineNo: machNo, shift: sh, reason: reason || 'Worker Not Available' });
+                saved++;
+            });
+            if (!saved) { alert('Entry already exists for this shift.'); return; }
+            for (let ym of touched) await saveMonthFloorDoc(ym);
+            document.getElementById('idleMachineModal').classList.remove('active');
+            if (closeAtt) closeAttPopup();
+            refreshCurrentView(); showToast(`👤 ${machNo}: ${t('st_no_worker')}`);
+        }
+        function saveIdleModalForm(e) { if (e?.preventDefault) e.preventDefault(); saveMachineIdleStatus(document.getElementById('idle_mc_no').value, document.getElementById('idle_date').value, document.getElementById('idle_shift').value, document.getElementById('idle_reason_inp').value, false); }
+        async function clearMachineIdleStatus(machNo, dStr, shiftChoice, reopen = false) {
+            if (!requireLive()) return;
+            let shifts = shiftChoice === 'BOTH' ? ['Day', 'Night'] : [shiftChoice || 'Day'], touched = new Set();
+            shifts.forEach(sh => closePersistentIdleOnDate(machNo, dStr, sh).forEach(y => touched.add(y)));
+            for (let ym of touched) await saveMonthFloorDoc(ym);
+            document.getElementById('idleMachineModal').classList.remove('active');
+            refreshCurrentView(); showToast(`↺ ${t('btn_resume')}`);
+            if (reopen && attPopupCtx.machNo) onOwnerMachineShiftTap(attPopupCtx.machNo, attPopupCtx.shift, attPopupCtx.dateStr);
+        }
+        function clearIdleFromModal() { clearMachineIdleStatus(document.getElementById('idle_mc_no').value, document.getElementById('idle_date').value, document.getElementById('idle_shift').value, false); }
+        async function toggleMachineBandQuick(machNo, dStr) {
+            if (!requireLive()) return;
+            let stop = maintenanceLogs.find(m => m && normMc(m.machineNo) === normMc(machNo) && m.status === 'Stopped');
+            if (stop) {
+                if (!confirm(`Mark ${machNo} Running?`)) return;
+                stop.status = 'Fixed';
+                await saveMonthFloorDoc((stop.date || dStr).substring(0, 7));
+                showToast(`🟢 ${machNo}`);
+            } else {
+                let r = prompt(`Stop reason for ${machNo}:`, 'Repair'); if (!r || !r.trim()) return;
+                maintenanceLogs.unshift({ id: 'MT_' + Date.now(), date: dStr, machineNo: machNo, hrs: 0, cost: 0, status: 'Stopped', mechanic: '-', reason: r.trim() });
+                await saveMonthFloorDoc(dStr.substring(0, 7));
+                showToast(`🔴 ${machNo}`);
+            }
+            refreshCurrentView();
+        }
+
+        function closeAttPopup() { document.getElementById('attPopupModal').classList.remove('active'); attPopupCtx = { machNo: '', dateStr: '', shift: '' }; }
+        function findNextPendingMachineSlot(afterNo, dStr, sh) {
+            let idx = machineNumbers.findIndex(m => m && normMc(m.no) === normMc(afterNo));
+            for (let s = 1; s <= machineNumbers.length; s++) {
+                let mn = machineNumbers[(idx + s) % machineNumbers.length];
+                if (!mn || maintenanceLogs.some(m => m && normMc(m.machineNo) === normMc(mn.no) && m.status === 'Stopped')) continue;
+                if (getMachineIdleLog(mn.no, dStr, sh) || getMachineDayEntries(mn.no, dStr, sh).length > 0) continue;
+                return mn.no;
+            }
+            return null;
+        }
+        function onOwnerMachineShiftTap(machNo, sh, dateOv = null) {
+            let dStr = dateOv || getWorkDate();
+            attPopupCtx = { machNo, dateStr: dStr, shift: sh };
+            let ents = getMachineDayEntries(machNo, dStr, sh), idle = getMachineIdleLog(machNo, dStr, sh);
+            let exDiv = document.getElementById('att_popup_existing'), fWrap = document.getElementById('att_popup_form_wrap'), iBar = document.getElementById('att_popup_idle_bar');
+            let safe = machNo.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+            document.getElementById('att_popup_title').innerText = `🏭 ${machNo} — ${sh === 'Day' ? t('day_shift') : t('night_shift')}`;
+            document.getElementById('att_popup_sub').innerText = `${dStr}${ents.length ? ' • ✓' : (idle ? ` • 👤 ${idle.reason}` : ` • ${t('st_pending')}`)}`;
+
+            if (ents.length) {
+                iBar.classList.add('hidden'); fWrap.classList.add('hidden'); exDiv.classList.remove('hidden');
+                exDiv.innerHTML = ents.map(e => {
+                    let a = e.att, w = workers.find(x => x && x.id === a.workerId), vis = isSalaryVisibleFor(a.workerId);
+                    return `<div class="bg-white p-3 rounded-2xl border-2 border-emerald-300 space-y-1.5 text-xs">
+                        <div class="flex justify-between items-start gap-2">
+                            <div><div class="font-black text-sm">${w ? getWorkerLabel(w) : 'Unknown'}</div><div class="text-[11px] text-slate-500">${a.status} • ${e.machineType}</div></div>
+                            ${activeRole === 'owner' ? `<div class="flex items-center gap-1"><span class="font-black text-emerald-700 text-sm">${vis ? '₹' + Math.round(e.bonus || 0) : '₹••••'}</span><button type="button" onclick="toggleWorkerSalaryEye('${a.workerId}',event)" class="bg-slate-100 px-1.5 py-1 rounded-lg"><i class="fa-solid ${vis ? 'fa-eye' : 'fa-eye-slash'}"></i></button></div>` : ''}
+                        </div>
+                        <div>Stitches: <b>${e.qty.toLocaleString('en-IN')}</b> • ${t('frames_lbl')}: <b>${e.frame || 0}</b> • ${e.design}</div>
+                        ${a.note && a.note !== '-' ? `<div class="text-red-600 font-bold">📝 ${a.note}</div>` : ''}
+                        <div class="flex flex-wrap justify-end gap-1.5 pt-2 border-t">
+                            ${activeRole === 'owner' && w ? `<button type="button" onclick="openWorkerAccountModal('${w.id}')" class="bg-indigo-100 text-indigo-900 px-2.5 py-1.5 rounded-lg font-bold">${t('account_lbl')}</button>` : ''}
+                            <button type="button" data-live-req="1" onclick="triggerEditAttendance('${a.id}')" class="bg-amber-100 text-amber-950 px-2.5 py-1.5 rounded-lg font-black">✏️ ${t('edit_here')}</button>
+                            <button type="button" data-live-req="1" onclick="deleteAttendance('${a.id}')" class="bg-red-100 text-red-700 px-2.5 py-1.5 rounded-lg font-bold">🗑️ ${t('delete_lbl')}</button>
+                        </div>
+                    </div>`;
+                }).join('');
+            } else {
+                exDiv.classList.add('hidden'); fWrap.classList.remove('hidden'); iBar.classList.remove('hidden');
+                iBar.innerHTML = idle
+                    ? `<div class="bg-purple-100 border border-purple-400 p-2 rounded-xl flex justify-between items-center gap-2 text-xs"><span class="font-black text-purple-950 truncate">👤 ${idle.reason}</span><button type="button" data-live-req="1" onclick="clearMachineIdleStatus('${safe}','${dStr}','${sh}',true)" class="bg-white text-emerald-800 border border-emerald-400 px-2.5 py-1 rounded-lg font-black shrink-0">↺ ${t('btn_resume')}</button></div>`
+                    : `<div class="flex gap-1 overflow-x-auto no-scrollbar pb-0.5 text-[10px] font-black"><button type="button" data-live-req="1" onclick="saveMachineIdleStatus('${safe}','${dStr}','${sh}','Worker Not Available',true)" class="shrink-0 bg-purple-700 text-white px-2.5 py-1.5 rounded-lg">${t('rsn_no_worker')}</button><button type="button" data-live-req="1" onclick="saveMachineIdleStatus('${safe}','${dStr}','${sh}','No Design',true)" class="shrink-0 bg-indigo-100 text-indigo-900 px-2 py-1.5 rounded-lg">${t('rsn_no_design')}</button><button type="button" data-live-req="1" onclick="saveMachineIdleStatus('${safe}','${dStr}','${sh}','Thread / Material',true)" class="shrink-0 bg-amber-100 text-amber-900 px-2 py-1.5 rounded-lg">${t('rsn_material')}</button><button type="button" data-live-req="1" onclick="saveMachineIdleStatus('${safe}','${dStr}','${sh}','Power Cut',true)" class="shrink-0 bg-rose-100 text-rose-900 px-2 py-1.5 rounded-lg">${t('rsn_power')}</button></div>`;
+                preparePopupForm(machNo, dStr, sh);
+            }
+            document.getElementById('attPopupModal').classList.add('active');
+        }
+        function preparePopupForm(machNo, dStr, sh) {
+            let prev = attendance.filter(a => a && normMc(a.machineNo) === normMc(machNo) && (a.shift || 'Day') === sh).sort((a, b) => b.date.localeCompare(a.date))[0];
+            let picked = (prev && getActiveWorkers().find(w => w.id === prev.workerId)) || getActiveWorkers().find(w => normMc(w.defaultMachineNo) === normMc(machNo)) || null;
+            cancelEditAttendance(picked?.id || null);
+            document.getElementById('h_date').value = dStr;
+            document.getElementById('h_shift').value = sh;
+            setSelSafe(document.getElementById('h_machine_no'), machNo);
+            autoSelectMachineType('h_machine_no', 'h_machine', 'h_run_heads');
+            if (picked && getWorkerProdMode(picked) === 'optional') { document.getElementById('h_use_opt_extra').checked = true; document.getElementById('h_use_alter_bonus').checked = false; }
+            repeatLastDesignSingle(true);
+            document.getElementById('h_btn_save_next').classList.remove('hidden');
+            toggleMachineFields(); showWorkerSummary(); updateLiveBonusPreview();
+        }
+        function openManualQuickPopup(wId = null, dStr = null, forceAlter = false) {
+            let dt = dStr || getWorkDate();
+            attPopupCtx = { machNo: '', dateStr: dt, shift: '' };
+            document.getElementById('att_popup_idle_bar').classList.add('hidden');
+            document.getElementById('att_popup_existing').classList.add('hidden');
+            document.getElementById('att_popup_form_wrap').classList.remove('hidden');
+            cancelEditAttendance(wId);
+            document.getElementById('h_date').value = dt;
+            let w = workers.find(x => x && x.id === (wId || document.getElementById('h_worker1').value));
+            if (w && getWorkerProdMode(w) === 'optional') { document.getElementById('h_use_alter_bonus').checked = !!forceAlter; document.getElementById('h_use_opt_extra').checked = false; }
+            document.getElementById('att_popup_title').innerText = w ? `👷 ${getWorkerLabel(w)}` : 'Entry';
+            document.getElementById('att_popup_sub').innerText = dt;
+            document.getElementById('h_btn_save_next').classList.add('hidden');
+            toggleMachineFields(); showWorkerSummary(); updateLiveBonusPreview();
+            document.getElementById('attPopupModal').classList.add('active');
+        }
+        function addAttDesignRow(desVal = '', frVal = '') {
+            updateBaseDesignDatalist();
+            let cont = document.getElementById('h_design_rows'), idx = cont.children.length, base = (desVal && desVal !== '-') ? getBaseDesignCode(desVal) : '';
+            let r = document.createElement('div');
+            r.className = 'att-design-row grid grid-cols-12 gap-1.5 items-center bg-white p-1.5 rounded-xl border border-indigo-200';
+            r.innerHTML = `<input type="text" list="att_base_designs_list" value="${base}" placeholder="Design" oninput="onAttBaseInput(this)" class="ad-base col-span-4 border p-1.5 rounded-lg font-bold"><select class="ad-design col-span-4 border p-1.5 rounded-lg font-bold" onchange="updateAttDesignTotals()"></select><input type="number" step="any" value="${frVal}" placeholder="Fr" oninput="updateAttDesignTotals()" class="ad-frame col-span-3 border p-1.5 rounded-lg font-bold">${idx === 0 ? '<span class="col-span-1 text-center text-slate-400">1</span>' : '<button type="button" onclick="this.closest(\'.att-design-row\').remove(); updateAttDesignTotals();" class="col-span-1 text-red-500 font-black">&times;</button>'}`;
+            cont.appendChild(r);
+            populateAttPartOptions(r, base, desVal); updateAttDesignTotals();
+        }
+        function onAttBaseInput(inp) { populateAttPartOptions(inp.closest('.att-design-row'), inp.value.trim(), ''); }
+        function populateAttPartOptions(row, base, selFull = '') {
+            let sel = row.querySelector('.ad-design'); if (!sel) return;
+            if (!base) { sel.innerHTML = '<option value="">Manual</option>'; updateAttDesignTotals(); return; }
+            let ms = designs.filter(d => d && d.code && getBaseDesignCode(d.code).toLowerCase() === base.toLowerCase());
+            if (!ms.length) {
+                sel.innerHTML = [`${base}`, `${base}-C`, `${base}-P`, `${base}-K`, `${base}-B`, `${base}-ALL OVER`].map(c => `<option value="${c}">${c}</option>`).join('');
+                if (selFull && Array.from(sel.options).some(o => o.value === selFull)) sel.value = selFull;
+            } else {
+                sel.innerHTML = (ms.length > 1 ? '<option value="">--Part--</option>' : '') + ms.map(d => `<option value="${d.code}" ${((selFull && d.code === selFull) || (!selFull && ms.length === 1)) ? 'selected' : ''}>${d.code}</option>`).join('');
+            }
+            updateAttDesignTotals();
+        }
+        function readAttDesignRows() {
+            let rows = [];
+            document.querySelectorAll('#h_design_rows .att-design-row').forEach(r => {
+                let b = (r.querySelector('.ad-base')?.value || '').trim(), des = r.querySelector('.ad-design').value || b || '-', fr = parseFloat(r.querySelector('.ad-frame').value) || 0;
+                if (fr > 0 || des !== '-') rows.push({ design: des, frame: fr });
+            });
+            return rows;
+        }
+        function resetAttDesignRows(items = null) {
+            let cont = document.getElementById('h_design_rows'); cont.innerHTML = '';
+            if (Array.isArray(items) && items.length) items.forEach(it => addAttDesignRow(it.design === '-' ? '' : it.design, it.frame || ''));
+            else addAttDesignRow('', '');
+        }
+        function repeatLastDesignSingle(silent = false) {
+            let mNo = document.getElementById('h_machine_no')?.value;
+            let last = attendance.filter(a => a && normMc(a.machineNo) === normMc(mNo) && a.design && a.design !== '-').sort((a, b) => b.date.localeCompare(a.date))[0];
+            if (!last) { if (!silent) showToast('No previous design'); return; }
+            resetAttDesignRows((Array.isArray(last.designItems) && last.designItems.length) ? last.designItems.map(it => ({ design: it.design, frame: '' })) : [{ design: last.design, frame: '' }]);
+            if (!silent) showToast(`🔁 ${last.design}`);
+        }
+        function updateAttDesignTotals() {
+            let q = parseFloat(document.getElementById('h_total_qty')?.value) || 0, fr = readAttDesignRows().reduce((s, i) => s + i.frame, 0);
+            document.getElementById('h_design_totals').innerHTML = `<span>Stitches: ${q.toLocaleString('en-IN')}</span><span>${t('frames_lbl')}: ${fr}</span>`;
+            let tw = document.getElementById('h_typo_warn');
+            if (tw) { if (q > 0 && !isAlterMachine(document.getElementById('h_machine')?.value, document.getElementById('h_mode')?.value) && (q < 50000 || q > 600000)) { tw.innerText = `⚠️ Check ${q.toLocaleString('en-IN')} stitches.`; tw.classList.remove('hidden'); } else tw.classList.add('hidden'); }
+            updateLiveBonusPreview();
+        }
+        function isPopupUsingMachine() { let w = workers.find(x => x && x.id === document.getElementById('h_worker1')?.value), pm = getWorkerProdMode(w); return pm === 'true' || (pm === 'optional' && !!document.getElementById('h_use_opt_extra')?.checked); }
+        function isPopupUsingAlterStandalone() { let w = workers.find(x => x && x.id === document.getElementById('h_worker1')?.value); return getWorkerProdMode(w) === 'optional' && !!document.getElementById('h_use_alter_bonus')?.checked && !document.getElementById('h_use_opt_extra')?.checked; }
+        function onOptExtraToggle() { if (document.getElementById('h_use_opt_extra')?.checked) document.getElementById('h_use_alter_bonus').checked = false; toggleMachineFields(); updateLiveBonusPreview(); }
+        function toggleWorker2() { document.getElementById('worker2_div')?.classList.toggle('hidden', !getPaymentMode(document.getElementById('h_mode')?.value).isShared); }
+        function toggleExtraMachineBox() { let on = !!document.getElementById('h_has_extra')?.checked; document.getElementById('extra_machine_box')?.classList.toggle('hidden', !on); if (on) autoSelectMachineType('h_extra_machine_no', 'h_extra_machine', 'h_ex_run_heads'); toggleExtraWorker2(); }
+        function toggleExtraWorker2() { document.getElementById('extra_worker2_div')?.classList.toggle('hidden', !(document.getElementById('h_has_extra')?.checked && getPaymentMode(document.getElementById('h_extra_mode')?.value).isShared)); }
+        function toggleMachineFields() {
+            let w = workers.find(x => x && x.id === document.getElementById('h_worker1')?.value), pm = getWorkerProdMode(w);
+            document.getElementById('h_opt_extra_wrap')?.classList.toggle('hidden', pm !== 'optional');
+            let useAlt = isPopupUsingAlterStandalone();
+            document.getElementById('h_alter_inputs_box')?.classList.toggle('hidden', !useAlt);
+            if (useAlt) {
+                let u = alterRule.unit || 'Hour';
+                document.getElementById('h_alter_qty_lbl').innerText = `Alter ${u}s *`;
+                document.getElementById('h_alter_rate_badge').innerText = `Rate: ₹${alterRule.rate || 0}/${u}`;
+            }
+            let showM = isPopupUsingMachine();
+            document.querySelectorAll('#att_form .machine-only-field').forEach(el => el.style.display = showM ? '' : 'none');
+            if (showM) { toggleWorker2(); toggleExtraMachineBox(); }
+        }
+        function onSingleDateOrWorkerChange(isW) { if (isW && !attPopupCtx.machNo) { let w = workers.find(x => x && x.id === document.getElementById('h_worker1')?.value); if (w?.defaultMachineNo) { setSelSafe(document.getElementById('h_machine_no'), w.defaultMachineNo); autoSelectMachineType('h_machine_no', 'h_machine', 'h_run_heads'); } } toggleMachineFields(); checkAttDupWarning(); showWorkerSummary(); updateLiveBonusPreview(); }
+        function showWorkerSummary() {
+            let wId = document.getElementById('h_worker1')?.value, el = document.getElementById('w1_summary'); if (!el) return;
+            let ym = (document.getElementById('h_date')?.value || getTodayYMD()).substring(0, 7);
+            let wA = attendance.filter(a => a && a.workerId === wId && a.date && a.date.startsWith(ym));
+            el.innerText = `${ym}: ${calcEffDays(wA)} d`;
+        }
+        function checkAttDupWarning() {
+            let box = document.getElementById('h_dup_warn'); if (!box) return;
+            let editId = document.getElementById('h_edit_id')?.value || '', wId = document.getElementById('h_worker1')?.value, date = document.getElementById('h_date')?.value, sh = document.getElementById('h_shift')?.value || 'Day';
+            let oth = sh === 'Day' ? 'Night' : 'Day';
+            if (attendance.some(a => a && a.workerId === wId && a.date === date && (a.shift || 'Day') === oth && a.id !== editId)) { box.innerText = `🚫 Already has ${oth} shift entry on ${date}.`; box.classList.remove('hidden'); return; }
+            if (!editId && attendance.some(a => a && a.workerId === wId && a.date === date && (a.shift || 'Day') === sh)) { box.innerText = `⚠️ Already saved on ${date} (${sh}).`; box.classList.remove('hidden'); return; }
+            box.classList.add('hidden');
+        }
+        function updateLiveBonusPreview() {
+            let el = document.getElementById('h_live_bonus_val'); if (!el || activeRole === 'manager') return;
+            let st = document.getElementById('h_status')?.value || 'Full';
+            if (st === 'Absent') { el.innerText = '₹0'; return; }
+            if (isPopupUsingAlterStandalone()) { el.innerText = '₹' + Math.round(calcAlterStandaloneBonus(parseFloat(document.getElementById('h_alter_qty')?.value) || 0, st) + (parseFloat(document.getElementById('h_alter_custom')?.value) || 0)); return; }
+            if (!isPopupUsingMachine()) { el.innerText = '₹0'; return; }
+            let d = document.getElementById('h_date')?.value || getTodayYMD(), items = readAttDesignRows(), q = parseFloat(document.getElementById('h_total_qty')?.value) || 0, fr = items.reduce((s, i) => s + i.frame, 0);
+            let tot = calcProductionBonus(getPaymentMode(document.getElementById('h_mode')?.value), document.getElementById('h_machine')?.value, items.map(i => i.design).join(', ') || '-', q, fr, d, st, items) + (parseFloat(document.getElementById('h_custom')?.value) || 0);
+            if (document.getElementById('h_has_extra')?.checked) tot += calcProductionBonus(getPaymentMode(document.getElementById('h_extra_mode')?.value), document.getElementById('h_extra_machine')?.value, document.getElementById('h_extra_design')?.value || '-', parseFloat(document.getElementById('h_extra_qty')?.value) || 0, parseFloat(document.getElementById('h_extra_frame')?.value) || 0, d, st);
+            el.innerText = '₹' + Math.round(tot);
+        }
+        async function quickFixedSave(wId, status) {
+            if (!requireLive()) return;
+            let dStr = getWorkDate(), sh = getAutoShift(), note = '-';
+            if (status !== 'Full') { let r = prompt(`${status} note:`, 'Leave'); if (!r || !r.trim()) return; note = r.trim(); }
+            attendance.push({ id: 'A_' + Date.now(), workerId: wId, date: dStr, shift: sh, status, mode: 'Normal', machineNo: '', machine: 'NONE', design: '-', designItems: [], frame: 0, qty: 0, customBonus: 0, note, finalBonus: 0, hasExtraMachine: false });
+            await saveMonthFloorDoc(dStr.substring(0, 7));
+            showToast(`✅ ${status}`); refreshCurrentView();
+        }
+        async function saveAttendance(e, goNext = false) {
+            if (e?.preventDefault) e.preventDefault();
+            if (!requireLive()) return;
+            let editId = document.getElementById('h_edit_id').value, st = document.getElementById('h_status').value, note = (document.getElementById('h_note').value || '').trim();
+            if ((st === 'Half' || st === 'Absent') && (!note || note === '-')) { alert('Remarks required for Half / Absent.'); return; }
+            if (!note) note = '-';
+            let date = document.getElementById('h_date').value, sh = document.getElementById('h_shift').value || 'Day', w1 = document.getElementById('h_worker1').value;
+            let oth = sh === 'Day' ? 'Night' : 'Day';
+            if (attendance.some(a => a && a.workerId === w1 && a.date === date && (a.shift || 'Day') === oth && a.id !== editId)) { alert(`Already has ${oth} shift entry on ${date}.`); return; }
+
+            let useAlt = isPopupUsingAlterStandalone(), useM = isPopupUsingMachine();
+            let mode = 'Normal', machineNo = '', runningHeads = 0, machine = 'NONE', design = '-', designItems = [], qty = 0, frame = 0, customBonus = 0, primBon = 0;
+            let hasExtraMachine = false, extraMode = '', extraMachineNo = '', extraRunningHeads = 0, extraMachine = '', extraDesign = '-', extraQty = 0, extraFrame = 0, extraBonus = 0, pmObj = getPaymentMode('Normal'), exPm = null;
+
+            if (useAlt && st !== 'Absent') {
+                qty = parseFloat(document.getElementById('h_alter_qty').value) || 0;
+                customBonus = activeRole === 'owner' ? (parseFloat(document.getElementById('h_alter_custom').value) || 0) : 0;
+                machine = 'ALTER_BONUS'; machineNo = 'ALTER'; design = `Alter (${alterRule.unit || 'Hour'})`;
+                primBon = calcAlterStandaloneBonus(qty, st);
+            } else if (useM) {
+                mode = document.getElementById('h_mode').value; pmObj = getPaymentMode(mode);
+                machine = document.getElementById('h_machine').value;
+                machineNo = isAlterMachine(machine, mode) ? 'ALTER' : (document.getElementById('h_machine_no').value || '');
+                runningHeads = parseFloat(document.getElementById('h_run_heads').value) || getMachineHeads(machineNo) || 0;
+                designItems = readAttDesignRows(); qty = parseFloat(document.getElementById('h_total_qty').value) || 0; frame = designItems.reduce((s, i) => s + i.frame, 0);
+                design = designItems.map(i => i.design).filter(d => d && d !== '-').join(', ') || '-';
+                customBonus = activeRole === 'owner' ? (parseFloat(document.getElementById('h_custom').value) || 0) : 0;
+                if (st !== 'Absent' && !qty && pmObj.bonusType !== 'fixPagar' && pmObj.bonusType !== 'fixPagarPlusBonus') { alert('Enter Total Production!'); return; }
+                primBon = calcProductionBonus(pmObj, machine, design, qty, frame, date, st, designItems);
+                hasExtraMachine = !!document.getElementById('h_has_extra').checked && st !== 'Absent';
+                if (hasExtraMachine) {
+                    extraMode = document.getElementById('h_extra_mode').value; exPm = getPaymentMode(extraMode);
+                    extraMachine = document.getElementById('h_extra_machine').value;
+                    extraMachineNo = isAlterMachine(extraMachine, extraMode) ? 'ALTER' : (document.getElementById('h_extra_machine_no').value || '');
+                    if (extraMachineNo && normMc(extraMachineNo) === normMc(machineNo)) { alert('Extra machine cannot be same as main.'); return; }
+                    extraRunningHeads = getMachineHeads(extraMachineNo); extraDesign = document.getElementById('h_extra_design').value || '-';
+                    extraQty = parseFloat(document.getElementById('h_extra_qty').value) || 0; extraFrame = parseFloat(document.getElementById('h_extra_frame').value) || 0;
+                    extraBonus = calcProductionBonus(exPm, extraMachine, extraDesign, extraQty, extraFrame, date, st);
+                }
+            }
+            let ts = Date.now(), ym = date.substring(0, 7);
+            let base = { id: editId || 'A_' + ts, date, shift: sh, status: st, mode, machineNo, runningHeads, machine, design, designItems, frame, qty, customBonus, note, hasExtraMachine, extraMode, extraMachineNo, extraRunningHeads, extraMachine, extraDesign, extraQty, extraFrame, extraBonus };
+            if (editId) {
+                let old = attendance.find(a => a && a.id === editId), oldYm = old ? String(old.date || '').substring(0, 7) : '';
+                attendance = attendance.filter(a => a && a.id !== editId);
+                attendance.push({ ...base, workerId: w1, finalBonus: primBon + extraBonus + customBonus });
+                if (oldYm && oldYm !== ym) { await saveMonthFloorDoc(oldYm); if (activeRole === 'owner') await saveMonthFinanceDoc(oldYm); }
+            } else if (pmObj.isShared && useM) {
+                let w2 = document.getElementById('h_worker2').value;
+                if (!w2 || w2 === w1) { alert('Select different 2nd Partner.'); return; }
+                let sc = customBonus / 2, se = extraBonus / 2;
+                attendance.push({ ...base, workerId: w1, customBonus: sc, extraBonus: se, finalBonus: primBon + se + sc }, { ...base, id: 'A_' + (ts + 1), workerId: w2, customBonus: sc, extraBonus: se, finalBonus: primBon + se + sc });
+            } else {
+                attendance.push({ ...base, workerId: w1, finalBonus: primBon + extraBonus + customBonus });
+            }
+
+            let touchedYms = new Set([ym]);
+            [machineNo, hasExtraMachine ? extraMachineNo : ''].filter(m => m && m !== 'ALTER').forEach(mc => closePersistentIdleOnDate(mc, date, sh).forEach(y => touchedYms.add(y)));
+            for (let y of touchedYms) await saveMonthFloorDoc(y);
+            if (activeRole === 'owner' && (primBon + extraBonus + customBonus) !== 0) await saveMonthFinanceDoc(ym);
+
+            showToast('✅ ' + t('btn_save')); refreshCurrentView();
+            if (goNext && !editId && machineNo && machineNo !== 'ALTER') {
+                let nxt = findNextPendingMachineSlot(machineNo, date, sh);
+                if (nxt) { onOwnerMachineShiftTap(nxt, sh, date); return; }
+                else showToast('🎉 ' + t('all_done'));
+            }
+            closeAttPopup();
+        }
+        function triggerEditAttendance(id) {
+            if (!requireLive() || !checkAdmin()) return;
+            let a = attendance.find(x => x && x.id === id); if (!a) return;
+            document.getElementById('att_popup_idle_bar').classList.add('hidden');
+            document.getElementById('att_popup_existing').classList.add('hidden');
+            document.getElementById('att_popup_form_wrap').classList.remove('hidden');
+            document.getElementById('h_edit_id').value = a.id; document.getElementById('h_date').value = a.date; document.getElementById('h_shift').value = a.shift || 'Day'; document.getElementById('h_status').value = a.status || 'Full';
+            setSelSafe(document.getElementById('h_worker1'), a.workerId);
+            let w = workers.find(x => x && x.id === a.workerId);
+            if (getWorkerProdMode(w) === 'optional') {
+                document.getElementById('h_use_alter_bonus').checked = a.machine === 'ALTER_BONUS';
+                document.getElementById('h_use_opt_extra').checked = a.machine !== 'ALTER_BONUS' && a.machine !== 'NONE';
+                if (a.machine === 'ALTER_BONUS') { document.getElementById('h_alter_qty').value = a.qty || ''; document.getElementById('h_alter_custom').value = a.customBonus || 0; }
+            }
+            setSelSafe(document.getElementById('h_mode'), a.mode || 'Normal');
+            if (a.machineNo && a.machineNo !== 'ALTER') setSelSafe(document.getElementById('h_machine_no'), a.machineNo);
+            if (a.machine && a.machine !== 'NONE' && a.machine !== 'ALTER_BONUS') setSelSafe(document.getElementById('h_machine'), a.machine);
+            document.getElementById('h_total_qty').value = a.qty || ''; document.getElementById('h_custom').value = a.customBonus || 0; document.getElementById('h_note').value = a.note === '-' ? '' : a.note;
+            resetAttDesignRows((Array.isArray(a.designItems) && a.designItems.length) ? a.designItems : [{ design: a.design || '-', frame: a.frame || '' }]);
+            document.getElementById('h_has_extra').checked = !!a.hasExtraMachine;
+            if (a.hasExtraMachine) { setSelSafe(document.getElementById('h_extra_mode'), a.extraMode); setSelSafe(document.getElementById('h_extra_machine_no'), a.extraMachineNo); setSelSafe(document.getElementById('h_extra_machine'), a.extraMachine); setSelSafe(document.getElementById('h_extra_design'), a.extraDesign === '-' ? '' : a.extraDesign); document.getElementById('h_extra_qty').value = a.extraQty || ''; document.getElementById('h_extra_frame').value = a.extraFrame || ''; }
+            document.getElementById('h_btn_save_next').classList.add('hidden');
+            toggleMachineFields(); updateLiveBonusPreview();
+            document.getElementById('attPopupModal').classList.add('active');
+        }
+        async function deleteAttendance(id) {
+            if (!requireLive() || !checkAdmin() || !confirm(t('delete_lbl') + '?')) return;
+            let a = attendance.find(x => x && x.id === id), ym = a ? String(a.date || '').substring(0, 7) : getSelMonth();
+            attendance = attendance.filter(x => x && x.id !== id);
+            await saveMonthFloorDoc(ym);
+            if (activeRole === 'owner') await saveMonthFinanceDoc(ym);
+            showToast('🗑️ ' + t('delete_lbl')); refreshCurrentView();
+            if (attPopupCtx.machNo) onOwnerMachineShiftTap(attPopupCtx.machNo, attPopupCtx.shift, attPopupCtx.dateStr); else closeAttPopup();
+        }
+        function cancelEditAttendance(keepW) {
+            document.getElementById('h_edit_id').value = ''; document.getElementById('att_form').reset();
+            document.getElementById('h_date').value = getWorkDate(); document.getElementById('h_shift').value = getAutoShift();
+            document.getElementById('h_has_extra').checked = false; document.getElementById('h_use_alter_bonus').checked = false; document.getElementById('h_use_opt_extra').checked = false;
+            refreshDropdowns(); resetAttDesignRows();
+            if (keepW) setSelSafe(document.getElementById('h_worker1'), keepW);
+            autoSelectMachineType('h_machine_no', 'h_machine', 'h_run_heads');
+            toggleMachineFields(); updateLiveBonusPreview();
+        }
+
+        // ====== VIEW 3: MERGED SALARY & ADVANCE WORKER BOXES (15th-DATE PREV BIG + CURR SMALL) ======
+        function setPagarGridFilter(f) { pagarGridFilter = f; renderPhoneUpadGrid(); }
+        function renderPhoneUpadGrid() {
+            if (activeRole === 'manager') return;
+            let selM = getSelMonth(), prevM = getPrevMonthYM(selM), visW = getVisibleWorkersForMonth(selM), avgSt = getFactoryAvgStitches(selM);
+            let items = visW.map(w => ({ w, sp: getWorkerSplitAccount(w, selM), met: getWorkerMonthMetrics(w, selM, avgSt) }));
+            let cPay = items.filter(x => Math.round(x.sp.totalNet) > 0).length, cAdv = items.filter(x => Math.round(x.sp.totalNet) < 0).length, cClr = items.filter(x => Math.round(x.sp.totalNet) === 0).length;
+            const fb = (k, lbl, cls) => `<button type="button" onclick="setPagarGridFilter('${k}')" class="shrink-0 px-2.5 py-1 rounded-lg border ${pagarGridFilter === k ? cls : 'bg-slate-50 text-slate-700 border-slate-200'}">${lbl}</button>`;
+            document.getElementById('pagar_filters').innerHTML = [
+                fb('ALL', `All (${items.length})`, 'bg-indigo-600 text-white border-indigo-700'),
+                fb('PAY', `🟢 ${t('payable_lbl')} (${cPay})`, 'bg-emerald-600 text-white border-emerald-700'),
+                fb('ADV', `🔴 ${t('advance_lbl')} (${cAdv})`, 'bg-red-600 text-white border-red-700'),
+                fb('CLR', `${t('clear_lbl')} (${cClr})`, 'bg-slate-600 text-white border-slate-700')
+            ].join('');
+
+            let shown = items.filter(x => { let n = Math.round(x.sp.totalNet); return pagarGridFilter === 'PAY' ? n > 0 : (pagarGridFilter === 'ADV' ? n < 0 : (pagarGridFilter === 'CLR' ? n === 0 : true)); })
+                .sort((a, b) => (a.sp.totalNet < 0 && b.sp.totalNet >= 0) ? -1 : ((a.sp.totalNet >= 0 && b.sp.totalNet < 0) ? 1 : Math.abs(b.sp.totalNet) - Math.abs(a.sp.totalNet)));
+            document.getElementById('p_upad_grid').innerHTML = shown.map(({ w, sp, met }) => {
+                let show = isSalaryVisibleFor(w.id), netR = Math.round(sp.totalNet), prevR = Math.round(sp.prevRemaining), currR = Math.round(sp.currRunning);
+                let isRed = netR < 0, isGrn = netR > 0, hasPrev = prevR !== 0;
+                let cls = isRed ? 'bg-red-50/90 border-red-400' : (isGrn ? 'bg-emerald-50/90 border-emerald-400' : 'bg-white border-slate-300');
+                let fmt = v => show ? `${v < 0 ? '-' : ''}₹${Math.abs(v).toLocaleString('en-IN')}` : `${v < 0 ? '-' : ''}₹••••`;
+                let bigLbl = hasPrev ? `${t('prev_bal_lbl')} (${prevM})` : `${t('curr_run_lbl')} (${selM})`;
+                let bigVal = hasPrev ? prevR : currR;
+                let smallLine = hasPrev
+                    ? `<div class="mt-1 pt-1 border-t border-black/10 flex justify-between text-[11px] font-bold text-slate-600"><span>${t('curr_run_lbl')} (${sp.effDays}d):</span><span class="${currR < 0 ? 'text-red-600' : 'text-indigo-800'}">${fmt(currR)}</span></div>`
+                    : `<div class="mt-1 pt-1 border-t border-black/10 flex justify-between text-[10px] font-bold text-slate-500"><span>${sp.effDays}d</span><span>Total: ${fmt(netR)}</span></div>`;
+                return `<div onclick="openWorkerAccountModal('${w.id}')" class="pagar-w-card cursor-pointer border-2 ${cls} p-3 rounded-2xl shadow-sm active:scale-[0.98] transition space-y-2" data-key="${getWorkerCode(w).toLowerCase()} ${w.name.toLowerCase()}">
+                    <div class="flex justify-between items-start gap-1">
+                        <div class="min-w-0">
+                            <div class="font-black text-sm truncate"><span class="text-indigo-700 text-xs mr-1">[${getWorkerCode(w)}]</span>${w.name}</div>
+                            <div class="flex items-center gap-1 text-[10px] text-slate-500 font-bold mt-0.5"><span>${w.type}</span>${renderRatingBadge(met.rating)}</div>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <span class="px-2 py-0.5 rounded-full text-[9px] font-black text-white ${isRed ? 'bg-red-600' : (isGrn ? 'bg-emerald-600' : 'bg-slate-500')}">${isRed ? t('advance_lbl') : (isGrn ? t('payable_lbl') : t('clear_lbl'))}</span>
+                            <button type="button" onclick="toggleWorkerSalaryEye('${w.id}',event)" class="bg-white/90 border px-1.5 py-1 rounded-lg text-[10px]"><i class="fa-solid ${show ? 'fa-eye' : 'fa-eye-slash'}"></i></button>
+                        </div>
+                    </div>
+                    <div class="bg-white/90 rounded-xl p-2 border border-black/10">
+                        <div class="flex justify-between items-baseline"><span class="text-[10px] font-black text-slate-500 uppercase">${bigLbl}</span><span class="text-lg font-black ${bigVal < 0 ? 'text-red-600' : 'text-emerald-700'}">${fmt(bigVal)}</span></div>
+                        ${smallLine}
+                    </div>
+                </div>`;
+            }).join('') || '<div class="col-span-full bg-white p-6 rounded-2xl text-center text-xs text-slate-400">--</div>';
+            filterPagarCards(document.getElementById('pagar_search')?.value || '');
+        }
+        function filterPagarCards(q) { q = (q || '').toLowerCase(); document.querySelectorAll('.pagar-w-card').forEach(el => el.style.display = (el.dataset.key || '').includes(q) ? '' : 'none'); }
+        function renderPhoneAdvanceList() {
+            let selM = getSelMonth(), mf = document.getElementById('upad_mode_filter')?.value || 'ALL';
+            let allM = advanceData.filter(u => u && u.date && u.date.startsWith(selM));
+            let cT = allM.filter(u => getUpadPayMode(u) === 'Cash').reduce((s, u) => s + (u.amount || 0), 0);
+            let uT = allM.filter(u => getUpadPayMode(u) === 'UPI').reduce((s, u) => s + (u.amount || 0), 0);
+            document.getElementById('upad_totals_bar').innerHTML = `<span class="bg-amber-100 text-amber-900 px-2 py-0.5 rounded-lg">💵 ₹${cT.toLocaleString('en-IN')}</span><span class="bg-indigo-100 text-indigo-900 px-2 py-0.5 rounded-lg">📱 ₹${uT.toLocaleString('en-IN')}</span><span class="bg-slate-800 text-white px-2 py-0.5 rounded-lg">₹${(cT + uT).toLocaleString('en-IN')}</span>`;
+            let list = allM.filter(u => mf === 'ALL' || getUpadPayMode(u) === mf).sort((a, b) => b.date.localeCompare(a.date));
+            document.getElementById('upad_list_body').innerHTML = list.map(u => {
+                let w = workers.find(x => x && x.id === u.workerId), pm = getUpadPayMode(u);
+                return `<div class="p-2.5 rounded-xl bg-slate-50 border flex justify-between items-center gap-2 text-xs">
+                    <div class="min-w-0" onclick="openWorkerAccountModal('${u.workerId}')"><div class="font-black truncate">${w ? getWorkerLabel(w) : 'Unknown'}</div><div class="text-[10px] text-slate-500">${u.date} • ${pm === 'Cash' ? '💵 ' + t('mode_cash') : '📱 ' + t('mode_upi')} • ${u.note}</div></div>
+                    <div class="flex items-center gap-2 shrink-0"><span class="font-black text-red-600">₹${u.amount}</span><button type="button" data-live-req="1" onclick="deleteAdvance('${u.id}')" class="text-red-500 px-1"><i class="fa-solid fa-trash"></i></button></div>
+                </div>`;
+            }).join('') || '<div class="text-xs text-slate-400 text-center p-4">--</div>';
+        }
+
+        // ====== UNIFIED WORKER ACCOUNT + DIRECT ADVANCE POPUP ======
+        function openWorkerAccountModal(wId, editUId = '') {
+            if (activeRole === 'manager') return;
+            let selM = getSelMonth(), prevM = getPrevMonthYM(selM), w = workers.find(x => x && x.id === wId); if (!w) return;
+            currentAcWorkerId = wId;
+            let vis = isSalaryVisibleFor(wId), sp = getWorkerSplitAccount(w, selM), met = getWorkerMonthMetrics(w, selM, getFactoryAvgStitches(selM));
+            let editU = editUId ? advanceData.find(x => x && x.id === editUId) : null;
+            let fmt = v => vis ? `${v < 0 ? '-' : ''}₹${Math.abs(Math.round(v)).toLocaleString('en-IN')}` : `${v < 0 ? '-' : ''}₹••••`;
+
+            document.getElementById('ac_modal_title').innerText = `[${getWorkerCode(w)}] ${w.name}`;
+            document.getElementById('ac_modal_sub').innerText = `${getMonthName(selM)} • ${w.type || '-'} • Rate: ${vis ? '₹' + getWorkerSalaryForMonth(w, selM) : '₹••••'}`;
+            let eb = document.getElementById('ac_modal_eye_btn');
+            eb.innerHTML = `<i class="fa-solid ${vis ? 'fa-eye' : 'fa-eye-slash'}"></i>`;
+            eb.onclick = () => toggleWorkerSalaryEye(wId);
+
+            document.getElementById('ac_modal_body').innerHTML = `
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div class="p-2.5 rounded-2xl border-2 ${sp.prevRemaining < 0 ? 'bg-red-50 border-red-300' : (sp.prevRemaining > 0 ? 'bg-amber-50 border-amber-400' : 'bg-white border-slate-200')}">
+                        <div class="text-[10px] font-bold text-slate-500">${t('prev_bal_lbl')} (${prevM})</div>
+                        <div class="text-base font-black">${fmt(sp.prevRemaining)}</div>
+                        ${sp.prevRemaining > 0 ? `<button type="button" data-live-req="1" onclick="settlePrevMonthBalance('${w.id}')" class="mt-1 bg-indigo-700 text-white px-2 py-1 rounded-lg text-[10px] font-black w-full">Pay ${prevM}</button>` : ''}
+                    </div>
+                    <div class="p-2.5 rounded-2xl border bg-white">
+                        <div class="text-[10px] font-bold text-slate-500">${t('curr_run_lbl')} (${sp.effDays}d)</div>
+                        <div class="text-base font-black text-indigo-900">${fmt(sp.currRunning)}</div>
+                        <div class="text-[10px] text-slate-500">S:${fmt(sp.currEarned)} B:${fmt(sp.currBonus)}</div>
+                    </div>
+                    <div class="col-span-2 p-2.5 rounded-2xl border-2 ${sp.totalNet < 0 ? 'bg-red-50 border-red-400' : 'bg-emerald-50 border-emerald-400'} flex justify-between items-center">
+                        <div><div class="text-[10px] font-bold text-slate-600">Total Net Balance</div><div class="text-lg font-black ${sp.totalNet < 0 ? 'text-red-600' : 'text-emerald-700'}">${fmt(sp.totalNet)}</div></div>
+                        <div class="text-right">${renderRatingBadge(met.rating)}<div class="text-[10px] font-bold text-rose-700 mt-0.5">⚠️ Issues: ${met.complaints}</div></div>
+                    </div>
+                </div>
+
+                <form onsubmit="saveDirectWorkerAdvance(event,'${w.id}')" class="bg-amber-50/80 border-2 border-amber-300 p-3 rounded-2xl space-y-2 text-xs">
+                    <input type="hidden" id="ac_u_edit_id" value="${editU ? editU.id : ''}">
+                    <div class="font-black text-amber-950">💸 + ${t('advance_lbl')}</div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <input type="date" id="ac_u_date" value="${editU ? editU.date : getTodayYMD()}" required class="border p-2 rounded-xl font-bold">
+                        <input type="number" id="ac_u_amount" min="1" value="${editU ? editU.amount : ''}" required placeholder="Amount ₹" class="border-2 border-red-300 p-2 rounded-xl font-black text-red-700">
+                        <select id="ac_u_paymode" class="border p-2 rounded-xl font-bold"><option value="Cash" ${!editU || getUpadPayMode(editU) === 'Cash' ? 'selected' : ''}>💵 ${t('mode_cash')}</option><option value="UPI" ${editU && getUpadPayMode(editU) === 'UPI' ? 'selected' : ''}>📱 ${t('mode_upi')}</option></select>
+                        <select id="ac_u_formonth" class="border p-2 rounded-xl font-bold"><option value="${selM}">${selM} (${t('curr_run_lbl')})</option><option value="${prevM}">${prevM} (${t('prev_bal_lbl')})</option></select>
+                    </div>
+                    <div class="flex gap-1.5">
+                        <input type="text" id="ac_u_note" value="${editU && editU.note !== '-' ? editU.note : ''}" placeholder="Note" class="flex-1 border p-2 rounded-xl">
+                        <button type="submit" data-live-req="1" class="bg-amber-600 text-white font-black px-4 rounded-xl">${t('btn_save')}</button>
+                    </div>
+                </form>
+
+                ${sp.wU.length ? `<div class="bg-white rounded-xl border p-2.5 space-y-1.5 text-xs"><div class="font-black text-red-700">${t('tab_upad_list')} (${sp.wU.length})</div>${sp.wU.map(u => `<div class="flex justify-between items-center py-1 border-b"><div><b>${u.date}</b> • ${getUpadPayMode(u)} • ${u.note}</div><div class="flex items-center gap-2"><span class="font-black text-red-600">-₹${u.amount}</span><button type="button" data-live-req="1" onclick="deleteAdvance('${u.id}')" class="text-red-500"><i class="fa-solid fa-trash"></i></button></div></div>`).join('')}</div>` : ''}
+                ${sp.wA.length ? `<div class="bg-white rounded-xl border p-2.5 space-y-1 text-xs"><div class="font-black text-indigo-900">Attendance (${sp.wA.length})</div>${sp.wA.slice().reverse().map(a => `<div class="flex justify-between items-center py-1 border-b text-[11px]"><span><b>${a.date}</b> (${(a.shift || 'D')[0]}) • ${a.status} • ${a.machineNo || 'Fixed'}</span><span class="font-bold text-emerald-700">${a.qty ? a.qty.toLocaleString('en-IN') : '-'}${vis && a.finalBonus ? ' • ₹' + Math.round(a.finalBonus) : ''}</span></div>`).join('')}</div>` : ''}`;
+
+            document.getElementById('ac_modal_footer').innerHTML = `<button type="button" onclick="shareWorkerWhatsApp('${w.id}')" class="bg-green-600 text-white px-3.5 py-2 rounded-xl text-xs font-black"><i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp Slip</button><button type="button" onclick="document.getElementById('workerAcModal').classList.remove('active')" class="bg-slate-200 text-slate-800 px-3.5 py-2 rounded-xl text-xs font-bold">${t('cancel')}</button>`;
+            document.getElementById('workerAcModal').classList.add('active');
+        }
+        async function saveDirectWorkerAdvance(e, wId) {
+            e.preventDefault(); if (!requireLive() || activeRole !== 'owner') return;
+            let editId = document.getElementById('ac_u_edit_id')?.value || '', date = document.getElementById('ac_u_date').value, amount = parseFloat(document.getElementById('ac_u_amount').value) || 0, payMode = document.getElementById('ac_u_paymode').value, forMonth = document.getElementById('ac_u_formonth').value, note = (document.getElementById('ac_u_note').value || '').trim() || '-';
+            if (amount <= 0) return;
+            let rec = { id: editId || 'U_' + Date.now(), date, workerId: wId, amount, payMode, forMonth, note };
+            if (editId) advanceData = advanceData.map(u => u.id === editId ? rec : u); else advanceData.push(rec);
+            await saveMonthFinanceDoc(date.substring(0, 7));
+            showToast(`✅ ₹${amount} (${payMode})`); refreshCurrentView(); openWorkerAccountModal(wId);
+        }
+        async function settlePrevMonthBalance(wId) {
+            if (!requireLive() || activeRole !== 'owner' || !checkAdmin()) return;
+            let selM = getSelMonth(), prevM = getPrevMonthYM(selM), w = workers.find(x => x && x.id === wId), amt = Math.round(getWorkerSplitAccount(w, selM).prevRemaining);
+            if (amt <= 0) return;
+            let c = prompt(`${w.name} — ${prevM} (₹${amt})\n1 = Cash\n2 = UPI`, '1'); if (c === null) return;
+            let pm = String(c).trim() === '2' ? 'UPI' : 'Cash', td = getTodayYMD();
+            advanceData.push({ id: 'U_PREV_' + Date.now(), date: td, workerId: wId, amount: amt, payMode: pm, forMonth: prevM, note: `✅ ${prevM} Settled` });
+            await saveMonthFinanceDoc(td.substring(0, 7));
+            showToast(`✅ ₹${amt} Paid`); refreshCurrentView();
+            if (document.getElementById('workerAcModal').classList.contains('active')) openWorkerAccountModal(wId);
+        }
+        async function deleteAdvance(id) {
+            if (!requireLive() || activeRole !== 'owner' || !checkAdmin() || !confirm(t('delete_lbl') + '?')) return;
+            let u = advanceData.find(x => x && x.id === id), ym = u ? String(u.date || '').substring(0, 7) : getSelMonth();
+            advanceData = advanceData.filter(x => x && x.id !== id);
+            await saveMonthFinanceDoc(ym);
+            showToast('🗑️ ' + t('delete_lbl')); refreshCurrentView();
+            if (u && document.getElementById('workerAcModal').classList.contains('active')) openWorkerAccountModal(u.workerId);
+        }
+        function shareWorkerWhatsApp(wId) {
+            let selM = getSelMonth(), w = workers.find(x => x && x.id === wId); if (!w) return;
+            let sp = getWorkerSplitAccount(w, selM), uName = unitProfile?.name || 'Embroidery Unit Pro';
+            let msg = `*${uName}*\n*Salary Slip — ${getMonthName(selM)}*\n\nWorker: ${w.name} (${getWorkerCode(w)})\nDays: ${sp.effDays}\nSalary: ₹${Math.round(sp.currEarned)}\nBonus: ₹${Math.round(sp.currBonus)}\nPrevious Due: ₹${Math.round(sp.prevRaw)}\nAdvance: -₹${Math.round(sp.totalUpad)}\n----------------\n*Net Balance: ₹${Math.round(sp.totalNet)}*`;
+            let ph = String(w.mobile || '').replace(/\D/g, ''); if (ph.length === 10) ph = '91' + ph;
+            window.open(ph ? `https://wa.me/${ph}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        // ====== VIEW 4: WORKER DETAILS, MACHINE DETAILS & COMPARE ======
+        function setCompareMode(m) { compareState.mode = m; renderDetailsView(); }
+        function toggleCompareWorker(wId) { compareState.selectedWIds = compareState.selectedWIds.includes(wId) ? compareState.selectedWIds.filter(i => i !== wId) : [...compareState.selectedWIds, wId]; renderDetailsView(); }
+        function onCompareChange() {
+            let mA = document.getElementById('cmp_mA')?.value, mB = document.getElementById('cmp_mB')?.value, d = document.getElementById('cmp_des')?.value;
+            if (mA) compareState.monthA = mA; if (mB) compareState.monthB = mB; if (d !== undefined) compareState.design = d;
+            renderDetailsView();
+        }
+        function renderDetailsView() {
+            let body = document.getElementById('p_details_body'), selM = getSelMonth(), prevM = getPrevMonthYM(selM), visW = getVisibleWorkersForMonth(selM), avgSt = getFactoryAvgStitches(selM);
+            if (detailsTab === 'workers') {
+                body.innerHTML = `<input type="text" onkeyup="document.querySelectorAll('.dw-card').forEach(e=>e.style.display=(e.dataset.k||'').includes(this.value.toLowerCase())?'':'none')" placeholder="🔍" class="w-full border p-2.5 rounded-2xl bg-white text-xs font-bold">` +
+                    visW.map(w => {
+                        let m = getWorkerMonthMetrics(w, selM, avgSt), vis = isSalaryVisibleFor(w.id);
+                        return `<div onclick="${activeRole === 'owner' ? `openWorkerAccountModal('${w.id}')` : ''}" class="dw-card bg-white p-3 rounded-2xl border shadow-sm space-y-1.5 text-xs" data-k="${getWorkerCode(w).toLowerCase()} ${w.name.toLowerCase()}">
+                            <div class="flex justify-between items-center gap-1"><div class="font-black text-sm truncate"><span class="text-indigo-700 text-xs mr-1">[${getWorkerCode(w)}]</span>${w.name}</div>${renderRatingBadge(m.rating)}</div>
+                            <div class="grid grid-cols-3 gap-1.5 text-center">
+                                <div class="bg-slate-50 p-1.5 rounded-xl"><div class="text-[9px] text-slate-500 font-bold">Days</div><div class="font-black">${m.days}d</div></div>
+                                <div class="bg-slate-50 p-1.5 rounded-xl"><div class="text-[9px] text-slate-500 font-bold">Stitches</div><div class="font-black text-indigo-800">${m.stitches.toLocaleString('en-IN')}</div></div>
+                                <div class="bg-slate-50 p-1.5 rounded-xl"><div class="text-[9px] text-slate-500 font-bold">Issues</div><div class="font-black text-rose-700">${m.complaints}</div></div>
+                            </div>
+                            <div class="flex justify-between text-[11px] font-bold text-slate-500"><span>Avg: ${m.avgStPerDay.toLocaleString('en-IN')}/d • ${m.frames}F</span>${activeRole === 'owner' ? `<span class="text-emerald-700">Bonus: ${vis ? '₹' + Math.round(m.bonus) : '₹••••'}</span>` : ''}</div>
+                        </div>`;
+                    }).join('');
+            } else if (detailsTab === 'machines') {
+                body.innerHTML = machineNumbers.map(mn => {
+                    let ents = attendance.filter(a => a && a.date && a.date.startsWith(selM) && (normMc(a.machineNo) === normMc(mn.no) || (a.hasExtraMachine && normMc(a.extraMachineNo) === normMc(mn.no))));
+                    let st = 0, fr = 0, bon = 0;
+                    ents.forEach(a => {
+                        if (normMc(a.machineNo) === normMc(mn.no)) { st += (a.qty || 0); fr += (a.frame || 0); bon += ((a.finalBonus || 0) - (a.extraBonus || 0)); }
+                        if (a.hasExtraMachine && normMc(a.extraMachineNo) === normMc(mn.no)) { st += (a.extraQty || 0); fr += (a.extraFrame || 0); bon += (a.extraBonus || 0); }
+                    });
+                    let idl = countMachineIdleShiftsInMonth(mn.no, selM), stp = maintenanceLogs.filter(m => m && m.date && m.date.startsWith(selM) && normMc(m.machineNo) === normMc(mn.no)).length;
+                    return `<div class="bg-white p-3 rounded-2xl border border-teal-200 shadow-sm space-y-2 text-xs">
+                        <div class="flex justify-between items-center"><span class="bg-teal-700 text-white px-2.5 py-0.5 rounded-lg font-black">${mn.no}</span><span class="text-[11px] font-bold text-slate-500">${mn.heads ? mn.heads + 'H ' : ''}${mn.defaultType || ''}</span></div>
+                        <div class="flex flex-wrap gap-1.5 text-[10px] font-black">
+                            <span class="bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-lg">${t('st_running')}: ${ents.length}</span>
+                            <span class="bg-purple-100 text-purple-900 px-2 py-0.5 rounded-lg">👤 ${t('st_no_worker')}: ${idl}</span>
+                            <span class="bg-rose-100 text-rose-800 px-2 py-0.5 rounded-lg">🔧 ${t('st_stopped')}: ${stp}</span>
+                        </div>
+                        <div class="flex justify-between font-bold text-slate-700 pt-1 border-t"><span>🧵 ${st.toLocaleString('en-IN')} (${fr}F)</span>${activeRole === 'owner' ? `<span class="text-emerald-700">${showAllSalaries ? '₹' + Math.round(bon) : '₹••••'}</span>` : ''}</div>
+                    </div>`;
+                }).join('') || '<div class="bg-white p-6 rounded-2xl text-center text-xs text-slate-400">--</div>';
+            } else {
+                // COMPARE: 4+ Workers Rating | Same-Design | Month vs Month
+                if (!compareState.monthB) compareState.monthB = selM;
+                if (!compareState.monthA) compareState.monthA = prevM;
+                if (!compareState.selectedWIds.length) compareState.selectedWIds = visW.slice(0, 6).map(w => w.id);
+                let tabs = `<div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 text-xs font-black">
+                    <button type="button" onclick="setCompareMode('multi')" class="shrink-0 px-3 py-1.5 rounded-xl ${compareState.mode === 'multi' ? 'bg-purple-700 text-white' : 'bg-white border text-purple-900'}">⭐ 4+ Workers</button>
+                    <button type="button" onclick="setCompareMode('design')" class="shrink-0 px-3 py-1.5 rounded-xl ${compareState.mode === 'design' ? 'bg-purple-700 text-white' : 'bg-white border text-purple-900'}">🧵 Same Design</button>
+                    <button type="button" onclick="setCompareMode('month')" class="shrink-0 px-3 py-1.5 rounded-xl ${compareState.mode === 'month' ? 'bg-purple-700 text-white' : 'bg-white border text-purple-900'}">📅 Month vs Month</button>
+                </div>`;
+                if (compareState.mode === 'multi') {
+                    let pills = visW.map(w => { let s = compareState.selectedWIds.includes(w.id); return `<button type="button" onclick="toggleCompareWorker('${w.id}')" class="px-2 py-1 rounded-lg border text-[10px] font-bold ${s ? 'bg-purple-700 text-white border-purple-800' : 'bg-slate-50 text-slate-700'}">${s ? '✓ ' : ''}${w.name.split(' ')[0]}</button>`; }).join('');
+                    let list = visW.filter(w => compareState.selectedWIds.includes(w.id)).map(w => ({ w, m: getWorkerMonthMetrics(w, compareState.monthB, avgSt) })).sort((a, b) => b.m.rating - a.m.rating || b.m.avgStPerDay - a.m.avgStPerDay);
+                    body.innerHTML = `${tabs}<div class="bg-white p-3 rounded-2xl border space-y-2"><div class="flex flex-wrap gap-1">${pills}</div></div>` +
+                        list.map(({ w, m }, i) => `<div class="bg-white p-3 rounded-2xl border ${i === 0 ? 'border-emerald-400' : ''} flex justify-between items-center gap-2 text-xs">
+                            <div class="min-w-0"><div class="font-black truncate">${i === 0 ? '🥇' : (i === 1 ? '🥈' : (i === 2 ? '🥉' : (i + 1) + '.'))} ${getWorkerLabel(w)}</div><div class="text-[11px] text-slate-500 font-bold">${m.days}d • Avg ${m.avgStPerDay.toLocaleString('en-IN')}/d • ⚠️ ${m.complaints}</div></div>
+                            <div class="text-right shrink-0">${renderRatingBadge(m.rating)}<div class="text-[10px] font-black text-indigo-800 mt-0.5">${m.stitches.toLocaleString('en-IN')}</div></div>
+                        </div>`).join('');
+                } else if (compareState.mode === 'design') {
+                    let allM = visW.map(w => ({ w, m: getWorkerMonthMetrics(w, compareState.monthB, avgSt) })), dSet = new Set();
+                    allM.forEach(({ m }) => Object.keys(m.designStats).forEach(d => dSet.add(d)));
+                    let dList = [...dSet].sort();
+                    if (!compareState.design || !dSet.has(compareState.design)) compareState.design = dList[0] || '';
+                    let selD = compareState.design;
+                    let ms = allM.filter(({ m }) => selD && m.designStats[selD]).map(({ w, m }) => { let ds = m.designStats[selD]; return { w, m, sh: Math.round(ds.shifts * 10) / 10, st: ds.stitches, fr: ds.frames, avg: ds.shifts > 0 ? Math.round(ds.stitches / ds.shifts) : 0 }; }).sort((a, b) => b.avg - a.avg);
+                    body.innerHTML = `${tabs}<select id="cmp_des" onchange="onCompareChange()" class="w-full border p-2.5 rounded-2xl bg-white font-black text-xs">${dList.map(d => `<option value="${d}" ${d === selD ? 'selected' : ''}>🧵 ${d}</option>`).join('') || '<option value="">No designs</option>'}</select>` +
+                        (ms.map((r, i) => `<div class="bg-white p-3 rounded-2xl border ${i === 0 ? 'border-emerald-400' : ''} flex justify-between items-center text-xs"><div><div class="font-black">${i === 0 ? '🏆 ' : (i + 1) + '. '}${getWorkerLabel(r.w)}</div><div class="text-[11px] text-slate-500 font-bold">${r.sh} shifts • ${r.fr}F • ${renderRatingBadge(r.m.rating)}</div></div><div class="text-right"><div class="font-black text-teal-800 text-sm">${r.avg.toLocaleString('en-IN')}/sh</div><div class="text-[10px] text-slate-500">${r.st.toLocaleString('en-IN')}</div></div></div>`).join('') || '<div class="bg-white p-5 rounded-2xl text-center text-xs text-slate-400">--</div>');
+                } else {
+                    let mA = compareState.monthA, mB = compareState.monthB, avgA = getFactoryAvgStitches(mA), avgB = getFactoryAvgStitches(mB);
+                    let stA = 0, stB = 0, frA = 0, frB = 0;
+                    visW.forEach(w => { let a = getWorkerMonthMetrics(w, mA, avgA), b = getWorkerMonthMetrics(w, mB, avgB); stA += a.stitches; stB += b.stitches; frA += a.frames; frB += b.frames; });
+                    body.innerHTML = `${tabs}<div class="grid grid-cols-2 gap-2"><input type="month" id="cmp_mA" value="${mA}" onchange="onCompareChange()" class="border p-2 rounded-xl bg-white text-xs font-bold"><input type="month" id="cmp_mB" value="${mB}" onchange="onCompareChange()" class="border p-2 rounded-xl bg-white text-xs font-bold"></div>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="bg-white p-3 rounded-2xl border"><div class="text-[10px] text-slate-500 font-bold">Stitches</div><div class="font-black">${stA.toLocaleString('en-IN')} ➔ ${stB.toLocaleString('en-IN')}</div></div>
+                            <div class="bg-white p-3 rounded-2xl border"><div class="text-[10px] text-slate-500 font-bold">${t('frames_lbl')}</div><div class="font-black">${frA} ➔ ${frB}</div></div>
+                        </div>` +
+                        visW.map(w => { let a = getWorkerMonthMetrics(w, mA, avgA), b = getWorkerMonthMetrics(w, mB, avgB); return `<div class="bg-white p-2.5 rounded-2xl border flex justify-between items-center text-xs"><div><div class="font-black">${getWorkerLabel(w)}</div><div class="text-[10px] text-slate-500">${a.days}d ➔ <b>${b.days}d</b> • ⚠️ ${a.complaints} ➔ ${b.complaints}</div></div><div class="text-right font-black text-indigo-800">${a.stitches.toLocaleString('en-IN')} ➔ ${b.stitches.toLocaleString('en-IN')}</div></div>`; }).join('');
+                }
+            }
+        }
+
+        // ====== INIT PHONE APP ======
+        function initPhoneApp() {
+            let td = getTodayYMD(), mStr = td.substring(0, 7);
+            ['home_date', 'grid_date', 'h_date'].forEach(id => { let el = document.getElementById(id); if (el) el.value = td; });
+            document.getElementById('app_month').value = mStr;
+            compareState.monthB = mStr; compareState.monthA = getPrevMonthYM(mStr);
+            syncDarkModeUI();
+            applyAppLanguage();
+            resetAttDesignRows();
+            openView('v_home');
+        }
+        initPhoneApp();
+    </script>
+</body>
+</html>
