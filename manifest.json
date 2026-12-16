@@ -1,24 +1,26 @@
 {
-  "id": "./",
-  "name": "Mahi and Devansh co. — Owner App",
-  "short_name": "MD Owner",
-  "start_url": "./",
+  "id": "./phone.html",
+  "name": "Embroidery Unit Pro",
+  "short_name": "Embroidery Pro",
+  "description": "Embroidery Unit Pro - Mobile Production, Advance & Analytics App",
+  "start_url": "./phone.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#1e1b4b",
+  "orientation": "portrait",
+  "background_color": "#0b1120",
   "theme_color": "#1e1b4b",
   "icons": [
     {
-      "src": "icon.png",
+      "src": "./icon.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon.png",
+      "src": "./icon.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }
