@@ -1,52 +1,43 @@
-const CACHE_NAME = 'mahi-owner-v4';
-const APP_ASSETS = [
-  './',
+const CACHE_NAME = 'eup-shell-v3';
+const SHELL_FILES = [
+  './phone.html',
   './index.html',
-  './manifest.json',
-  './icon.png?v=4',
-  './logo.png?v=4'
+  './manifest-phone.json',
+  './icon.png'
 ];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_ASSETS))
-      .catch(() => {})
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_FILES)).catch(() => {})
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys()
-      .then((keys) =>
-        Promise.all(
-          keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-        )
-      )
-      .then(() => self.clients.claim())
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
+  if (event.request.method !== 'GET') return;
 
-  const url = new URL(req.url);
-
-  // Firebase aur external CDN requests ko direct network par bhejein
+  const url = new URL(event.request.url);
+  // Firebase, Auth, CDNs aur external APIs ko direct network par chalne dein
   if (url.origin !== self.location.origin) return;
 
-  // Network-First: online par fresh file load hogi, offline par cache fallback
+  // Same-origin files ke liye Network-First (hamesha latest code load hoga)
   event.respondWith(
-    fetch(req, { cache: 'no-store' })
-      .then((res) => {
-        if (res && res.status === 200 && res.type === 'basic') {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+    fetch(event.request)
+      .then((response) => {
+        if (response && response.status === 200) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
         }
-        return res;
+        return response;
       })
-      .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
+      .catch(() => caches.match(event.request))
   );
 });
