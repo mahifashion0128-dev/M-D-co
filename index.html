@@ -4939,6 +4939,448 @@
             navigator.serviceWorker.register('./sw.js').then(r => r.update()).catch(() => {});
         }
         initApp();
+            <!-- ====== UPDATE 1: BANK STATEMENT PASSBOOK & OWNER SALARY APPROVAL (PC APP) ====== -->
+    <script>
+        var salaryApprovals = {};
+        var stmtViewMode = 'month'; // 'month' | 'all'
+
+        // 1. Hook Month-Wise Merge & Finance Save so salaryApprovals syncs cleanly
+        function rebuildMergedArrays() {
+            let aList = [], mList = [], iList = [], uList = [], cList = [], exMap = {}, waMap = {}, apMap = {};
+            Object.keys(monthsCache).sort().forEach(ym => {
+                let d = monthsCache[ym]; if (!d) return;
+                if (Array.isArray(d.attendance)) aList.push(...d.attendance.filter(Boolean));
+                if (Array.isArray(d.maintenanceLogs)) mList.push(...d.maintenanceLogs.filter(Boolean));
+                if (Array.isArray(d.machineIdleLogs)) iList.push(...d.machineIdleLogs.filter(Boolean));
+            });
+            Object.keys(financeCache).sort().forEach(ym => {
+                let d = financeCache[ym]; if (!d) return;
+                if (Array.isArray(d.advanceData)) uList.push(...d.advanceData.filter(Boolean));
+                if (Array.isArray(d.cashBook)) cList.push(...d.cashBook.filter(Boolean));
+                if (d.attExtras && typeof d.attExtras === 'object') Object.assign(exMap, d.attExtras);
+                if (d.waSentLog && typeof d.waSentLog === 'object') waMap[ym] = d.waSentLog;
+                if (d.salaryApprovals && typeof d.salaryApprovals === 'object') apMap[ym] = d.salaryApprovals;
+            });
+            attExtras = exMap; waSentLog = waMap; salaryApprovals = apMap;
+            maintenanceLogs = mList.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+            machineIdleLogs = iList;
+            advanceData = uList;
+            cashBook = cList;
+            attendance = aList.map(a => {
+                let ex = attExtras[a.id];
+                if (ex && ex.finalBonus !== undefined) return { ...a, customBonus: ex.customBonus || 0, extraBonus: ex.extraBonus || 0, finalBonus: ex.finalBonus || 0 };
+                let st = a.status || 'Full';
+                if (a.machine === 'ALTER_BONUS') return { ...a, customBonus: a.customBonus || 0, extraBonus: 0, finalBonus: calcAlterStandaloneBonus(a.qty || 0, st) + (a.customBonus || 0) };
+                let isM = a.machine && a.machine !== 'NONE';
+                let items = (Array.isArray(a.designItems) && a.designItems.length) ? a.designItems : [{ design: a.design || '-', frame: a.frame || 0 }];
+                let prim = (isM && st !== 'Absent') ? calcProductionBonus(getPaymentMode(a.mode || 'Normal'), a.machine, a.design || '-', a.qty || 0, a.frame || 0, a.date || getTodayYMD(), st, items) : 0;
+                let exBon = (a.hasExtraMachine && a.extraMachine && a.extraMachine !== 'NONE' && st !== 'Absent') ? calcProductionBonus(getPaymentMode(a.extraMode || 'ExtraStitch'), a.extraMachine, a.extraDesign || '-', a.extraQty || 0, a.extraFrame || 0, a.date || getTodayYMD(), st) : 0;
+                return { ...a, customBonus: a.customBonus || 0, extraBonus: exBon, finalBonus: prim + exBon + (a.customBonus || 0) };
+            });
+        }
+
+        async function saveMonthFinanceDoc(ym) {
+            if (activeRole !== 'owner' || !activeUnitId || !ym) return;
+            setSyncBadge('⏳ Save', 'text-yellow-300');
+            let nowIso = new Date().toISOString();
+            let mAdv = advanceData.filter(u => u && String(u.date || '').startsWith(ym));
+            let mCb = cashBook.filter(c => c && String(c.date || '').startsWith(ym));
+            let mExtras = {};
+            attendance.filter(a => a && String(a.date || '').startsWith(ym)).forEach(a => {
+                if ((a.customBonus || 0) !== 0 || (a.extraBonus || 0) !== 0 || (a.finalBonus || 0) !== 0) {
+                    mExtras[a.id] = { customBonus: a.customBonus || 0, extraBonus: a.extraBonus || 0, finalBonus: a.finalBonus || 0 };
+                }
+            });
+            let payload = cleanForFirestore({
+                ym, advanceData: mAdv, cashBook: mCb, attExtras: mExtras,
+                waSentLog: waSentLog[ym] || {},
+                salaryApprovals: salaryApprovals[ym] || {},
+                updatedAt: nowIso
+            });
+            financeCache[ym] = payload;
+            try {
+                await db.collection('units').doc(activeUnitId).collection('finance').doc(ym).set(payload);
+                updateLiveLockUI(true, '🟢 Live', 'text-emerald-300');
+            } catch (err) {
+                updateLiveLockUI(false, '🔴 Err', 'text-red-300');
+                alert('Finance save error: ' + (err.message || err));
+            }
+        }
+
+        // 2. Approval & Bank Statement Passbook Core Engine
+        function getWorkerApproval(wId, ym) {
+            return (salaryApprovals && salaryApprovals[ym] && salaryApprovals[ym][wId]) ? salaryApprovals[ym][wId] : null;
+        }
+        function calcWorkerMonthDraftSalary(w, ym) {
+            let wA = attendance.filter(a => a && a.workerId === w.id && a.date && a.date.startsWith(ym)).sort((a, b) => a.date.localeCompare(b.date));
+            let bd = buildWorkerMachineBreakdown(w, ym, wA);
+            let effDays = calcEffDays(wA);
+            let basePagar = Math.round(bd.totalPagar), bonus = Math.round(bd.totalBonus);
+            return { ym, wA, bd, effDays, basePagar, bonus, total: basePagar + bonus };
+        }
+        function getWorkerUnapprovedMonths(w, uptoYm) {
+            let attMonths = [...new Set(attendance.filter(a => a && a.workerId === w.id && a.date && a.date.substring(0, 7) <= uptoYm).map(a => a.date.substring(0, 7)))].sort();
+            return attMonths.filter(m => !getWorkerApproval(w.id, m)).map(m => calcWorkerMonthDraftSalary(w, m)).filter(x => x.wA.length > 0);
+        }
+        function buildWorkerBankStatement(w, selM, mode = 'month') {
+            let txns = [];
+            Object.keys(salaryApprovals || {}).sort().forEach(ym => {
+                let ap = salaryApprovals[ym]?.[w.id];
+                if (!ap) return;
+                let dt = ap.approvedDate || `${ym}-${String(getDaysInMonth(ym)).padStart(2, '0')}`;
+                if (mode === 'month' && dt.substring(0, 7) > selM) return;
+                txns.push({
+                    id: `AP_${ym}_${w.id}`, date: dt, sortOrder: 1, type: 'SALARY', ym,
+                    particulars: `✅ ${getMonthName(ym)} Salary Approved (${ap.effDays || 0}d: Base ₹${Math.round(ap.basePagar || 0)} + Bonus ₹${Math.round(ap.bonus || 0)})`,
+                    mode: 'Approved', debit: 0, credit: Math.round(ap.total || 0), raw: ap
+                });
+            });
+            advanceData.filter(u => u && u.workerId === w.id && u.date).forEach(u => {
+                if (mode === 'month' && u.date.substring(0, 7) > selM) return;
+                let pm = getUpadPayMode(u);
+                let noteTxt = (u.note && u.note !== '-') ? u.note : (currentLang === 'gu' ? 'ઉપાડ / ચૂકવણી' : 'Advance / Paid');
+                txns.push({
+                    id: u.id, date: u.date, sortOrder: 2, type: 'UPAD', ym: u.forMonth || u.date.substring(0, 7),
+                    particulars: `${noteTxt}${u.forMonth ? ` [${u.forMonth}]` : ''}`,
+                    mode: pm, debit: Math.round(parseFloat(u.amount) || 0), credit: 0, raw: u
+                });
+            });
+            txns.sort((a, b) => a.date.localeCompare(b.date) || a.sortOrder - b.sortOrder || String(a.id).localeCompare(String(b.id)));
+
+            let opening = 0, visible = [];
+            txns.forEach(tx => {
+                if (mode === 'month' && tx.date.substring(0, 7) < selM) opening += (tx.credit - tx.debit);
+                else visible.push(tx);
+            });
+            let runBal = opening, totDebit = 0, totCredit = 0;
+            let rows = visible.map(tx => {
+                runBal += (tx.credit - tx.debit);
+                totDebit += tx.debit; totCredit += tx.credit;
+                return { ...tx, balance: runBal };
+            });
+            return { opening, rows, totDebit, totCredit, closing: runBal };
+        }
+
+        // Override Official Balance helpers so daily unapproved work NEVER inflates Khata
+        function getWorkerNetBalanceUpTo(w, selM) {
+            if (!w || !selM || activeRole === 'manager') return 0;
+            return buildWorkerBankStatement(w, selM, 'month').closing;
+        }
+        function isWorkerVisibleForMonth(w, selM) {
+            if (!w) return false;
+            if (isWorkerActive(w)) return true;
+            if (activeRole === 'manager') return false;
+            return Math.round(getWorkerNetBalanceUpTo(w, selM)) !== 0 || getWorkerUnapprovedMonths(w, selM).length > 0;
+        }
+
+        // 3. Approve / Bulk Approve / Unapprove / Pay Official Balance Actions
+        async function approveWorkerMonthSalary(wId, ym, presetDate = null) {
+            if (activeRole !== 'owner' || !requireLive()) return;
+            let w = workers.find(x => x && x.id === wId); if (!w) return;
+            let draft = calcWorkerMonthDraftSalary(w, ym);
+            if (!draft.wA.length) { alert(`No attendance found for ${w.name} in ${getMonthName(ym)}.`); return; }
+            let defDate = presetDate || getTodayYMD();
+            let apDate = prompt(
+                `✅ Approve ${getMonthName(ym)} Salary — ${w.name}\n` +
+                `Days: ${draft.effDays}d | Base: ₹${draft.basePagar} + Bonus: ₹${draft.bonus} = Total ₹${draft.total}\n\n` +
+                `Statement Credit Date (YYYY-MM-DD):`,
+                defDate
+            );
+            if (apDate === null) return;
+            apDate = apDate.trim();
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(apDate)) { alert('Valid date format YYYY-MM-DD required.'); return; }
+            if (!salaryApprovals[ym]) salaryApprovals[ym] = {};
+            salaryApprovals[ym][wId] = {
+                ym, workerId: wId, approvedDate: apDate,
+                effDays: draft.effDays, basePagar: draft.basePagar, bonus: draft.bonus, total: draft.total,
+                approvedAt: new Date().toISOString()
+            };
+            await saveMonthFinanceDoc(ym);
+            showToast(`✅ ${w.name}: ₹${draft.total} Credited`);
+            refreshCurrentView();
+            if (document.getElementById('workerAcModal')?.classList.contains('active') && currentAcWorkerId === wId) openWorkerAccountModal(wId);
+        }
+
+        async function unapproveWorkerMonthSalary(wId, ym) {
+            if (activeRole !== 'owner' || !requireLive() || !checkAdmin()) return;
+            let w = workers.find(x => x && x.id === wId);
+            if (!confirm(`🔓 Remove ${getMonthName(ym)} salary approval for ${w ? w.name : wId}? Amount will be removed from Bank Statement until re-approved.`)) return;
+            if (salaryApprovals[ym]) delete salaryApprovals[ym][wId];
+            await saveMonthFinanceDoc(ym);
+            showToast(`🔓 Unapproved ${ym}`);
+            refreshCurrentView();
+            if (document.getElementById('workerAcModal')?.classList.contains('active') && currentAcWorkerId === wId) openWorkerAccountModal(wId);
+        }
+
+        async function bulkApproveMonthSalaries(ym) {
+            if (activeRole !== 'owner' || !requireLive()) return;
+            let pending = getVisibleWorkersForMonth(getSelMonth()).filter(w => {
+                if (getWorkerApproval(w.id, ym)) return false;
+                return attendance.some(a => a && a.workerId === w.id && a.date && a.date.startsWith(ym));
+            });
+            if (!pending.length) { alert(`All workers are already approved for ${getMonthName(ym)}.`); return; }
+            let previewTot = pending.reduce((s, w) => s + calcWorkerMonthDraftSalary(w, ym).total, 0);
+            let apDate = prompt(
+                `✅ Bulk Approve ${getMonthName(ym)} Salary\n` +
+                `Pending Workers: ${pending.length}\nTotal Credit: ₹${previewTot.toLocaleString('en-IN')}\n\n` +
+                `Statement Credit Date (YYYY-MM-DD):`,
+                getTodayYMD()
+            );
+            if (apDate === null) return;
+            apDate = apDate.trim();
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(apDate)) { alert('Valid date format YYYY-MM-DD required.'); return; }
+            if (!salaryApprovals[ym]) salaryApprovals[ym] = {};
+            let nowIso = new Date().toISOString();
+            pending.forEach(w => {
+                let d = calcWorkerMonthDraftSalary(w, ym);
+                salaryApprovals[ym][w.id] = {
+                    ym, workerId: w.id, approvedDate: apDate,
+                    effDays: d.effDays, basePagar: d.basePagar, bonus: d.bonus, total: d.total,
+                    approvedAt: nowIso
+                };
+            });
+            await saveMonthFinanceDoc(ym);
+            showToast(`✅ Approved ${pending.length} workers (${ym})`);
+            refreshCurrentView();
+        }
+
+        async function payOfficialKhataBalance(wId) {
+            if (activeRole !== 'owner' || !requireLive() || !checkAdmin()) return;
+            let selM = getSelMonth(), w = workers.find(x => x && x.id === wId); if (!w) return;
+            let bal = Math.round(buildWorkerBankStatement(w, selM, 'month').closing);
+            if (bal <= 0) { alert('No approved balance payable.'); return; }
+            let choice = prompt(`${w.name} — Official Khata Payable: ₹${bal}\n\n1 = ${t('mode_cash')}\n2 = ${t('mode_upi')}`, '1');
+            if (choice === null) return;
+            let payMode = String(choice).trim() === '2' ? 'UPI' : 'Cash', td = getTodayYMD();
+            advanceData.push({ id: 'U_PAID_' + Date.now(), date: td, workerId: wId, amount: bal, payMode, forMonth: selM, note: `✅ Salary Paid (${getMonthName(selM)})` });
+            await saveMonthFinanceDoc(td.substring(0, 7));
+            showToast(`✅ ₹${bal} Paid (${payMode})`);
+            refreshCurrentView();
+            if (document.getElementById('workerAcModal')?.classList.contains('active')) openWorkerAccountModal(wId);
+        }
+
+        function setStmtViewMode(m) {
+            stmtViewMode = m === 'all' ? 'all' : 'month';
+            if (currentAcWorkerId) openWorkerAccountModal(currentAcWorkerId);
+        }
+
+        // 4. Override Salary & Advance Worker Box Grid (Official Khata Big + Pending Estimate Small + Bulk Approve Bar)
+        function renderPagarBalanceLists() {
+            if (activeRole !== 'owner') return;
+            let selM = getSelMonth(), prevM = getPrevMonthYM(selM), sentMap = waSentLog[selM] || {};
+            let visWorkers = getVisibleWorkersForMonth(selM), avgSt = getFactoryAvgStitchesPerDay(selM);
+            let items = visWorkers.map(w => {
+                let st = buildWorkerBankStatement(w, selM, 'month');
+                let curDraft = calcWorkerMonthDraftSalary(w, selM);
+                let curAp = getWorkerApproval(w.id, selM);
+                let prevAp = getWorkerApproval(w.id, prevM);
+                let prevDraft = !prevAp ? calcWorkerMonthDraftSalary(w, prevM) : null;
+                let hasPrevPending = !!(prevDraft && prevDraft.wA.length > 0);
+                return { w, st, curDraft, curAp, prevAp, prevDraft, hasPrevPending, met: getWorkerMonthMetrics(w, selM, avgSt) };
+            });
+
+            let cPay = items.filter(x => Math.round(x.st.closing) > 0).length;
+            let cAdv = items.filter(x => Math.round(x.st.closing) < 0).length;
+            let cClr = items.filter(x => Math.round(x.st.closing) === 0).length;
+            let prevPendCount = items.filter(x => x.hasPrevPending).length;
+            let curPendCount = items.filter(x => !x.curAp && x.curDraft.wA.length > 0).length;
+
+            let fBar = document.getElementById('pagar_grid_filters');
+            if (fBar) {
+                const mkBtn = (k, lbl, actCls) => `<button type="button" onclick="setPagarGridFilter('${k}')" class="px-2.5 py-1 rounded-lg border font-black text-[11px] transition ${pagarGridFilter === k ? actCls + ' shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">${lbl}</button>`;
+                let bulkBtns = `<div class="flex flex-wrap gap-1.5 items-center">`;
+                if (prevPendCount > 0) bulkBtns += `<button type="button" data-live-req="1" onclick="bulkApproveMonthSalaries('${prevM}')" class="bg-indigo-700 hover:bg-indigo-800 text-white px-3 py-1.5 rounded-xl text-[11px] font-black shadow">✅ Approve ${prevM} (${prevPendCount})</button>`;
+                if (curPendCount > 0) bulkBtns += `<button type="button" data-live-req="1" onclick="bulkApproveMonthSalaries('${selM}')" class="bg-teal-700 hover:bg-teal-800 text-white px-3 py-1.5 rounded-xl text-[11px] font-black shadow">✅ Approve ${selM} (${curPendCount})</button>`;
+                bulkBtns += `</div>`;
+                fBar.innerHTML = `<div class="flex flex-wrap gap-1.5">${mkBtn('ALL', `All (${items.length})`, 'bg-indigo-600 text-white border-indigo-700')}${mkBtn('PAY', `🟢 ${t('payable_lbl')} (${cPay})`, 'bg-emerald-600 text-white border-emerald-700')}${mkBtn('ADV', `🔴 ${t('advance_lbl')} (${cAdv})`, 'bg-red-600 text-white border-red-700')}${mkBtn('CLR', `${t('clear_lbl')} (${cClr})`, 'bg-slate-600 text-white border-slate-700')}</div>${bulkBtns}`;
+            }
+
+            let shown = items.filter(x => {
+                let n = Math.round(x.st.closing);
+                return pagarGridFilter === 'PAY' ? n > 0 : (pagarGridFilter === 'ADV' ? n < 0 : (pagarGridFilter === 'CLR' ? n === 0 : true));
+            }).sort((a, b) => (a.st.closing < 0 && b.st.closing >= 0) ? -1 : ((a.st.closing >= 0 && b.st.closing < 0) ? 1 : Math.abs(b.st.closing) - Math.abs(a.st.closing)));
+
+            let grid = document.getElementById('pagar_worker_grid'); if (!grid) return;
+            if (!shown.length) { grid.innerHTML = '<div class="col-span-full bg-white p-6 rounded-2xl text-center text-xs text-slate-400 border">--</div>'; return; }
+
+            grid.innerHTML = shown.map(({ w, st, curDraft, curAp, prevDraft, hasPrevPending, met }) => {
+                let showSal = isSalaryVisibleFor(w.id), sentAt = sentMap[w.id], bal = Math.round(st.closing);
+                let isRed = bal < 0, isGreen = bal > 0;
+                let boxCls = isRed ? 'bg-red-50/90 hover:bg-red-100/80 border-red-400' : (isGreen ? 'bg-emerald-50/90 hover:bg-emerald-100/80 border-emerald-400' : 'bg-white hover:bg-slate-50 border-slate-300');
+                let statusBadge = isRed ? `<span class="bg-red-600 text-white px-2 py-0.5 rounded-full text-[9px] font-black">${t('advance_lbl')}</span>` : (isGreen ? `<span class="bg-emerald-600 text-white px-2 py-0.5 rounded-full text-[9px] font-black">${t('payable_lbl')}</span>` : `<span class="bg-slate-500 text-white px-2 py-0.5 rounded-full text-[9px] font-black">${t('clear_lbl')}</span>`);
+                let fmtAmt = (v) => showSal ? `${v < 0 ? '-' : ''}₹${Math.abs(Math.round(v)).toLocaleString('en-IN')}` : `${v < 0 ? '-' : ''}₹••••`;
+
+                let runLine = curAp
+                    ? `<div class="mt-1 pt-1 border-t border-black/10 flex justify-between items-center text-[10px] font-bold text-emerald-700"><span>✅ ${selM} Approved (${curAp.approvedDate})</span><span>${fmtAmt(curAp.total)}</span></div>`
+                    : `<div class="mt-1 pt-1 border-t border-black/10 flex justify-between items-center text-[10px] font-bold text-slate-600"><span>⏳ ${selM} Running (${curDraft.effDays}d)</span><span class="text-indigo-800">${fmtAmt(curDraft.total)}</span></div>`;
+
+                let prevWarn = hasPrevPending
+                    ? `<div class="flex justify-between items-center gap-1 bg-amber-100/90 border border-amber-300 px-2 py-1 rounded-xl text-[10px] font-black text-amber-950"><span>⏳ ${prevM} Pending (${prevDraft.effDays}d: ${fmtAmt(prevDraft.total)})</span><button type="button" data-live-req="1" onclick="event.stopPropagation(); approveWorkerMonthSalary('${w.id}','${prevM}')" class="bg-indigo-700 text-white px-2 py-0.5 rounded-lg shrink-0">Approve</button></div>`
+                    : '';
+
+                return `<div onclick="openWorkerAccountModal('${w.id}')" class="pagar-w-card cursor-pointer border-2 ${boxCls} p-3 rounded-2xl shadow-sm transition active:scale-[0.98] flex flex-col justify-between gap-2" data-key="${getWorkerCode(w).toLowerCase()} ${w.name.toLowerCase()} ${(w.type || '').toLowerCase()}">
+                    <div class="flex justify-between items-start gap-1.5">
+                        <div class="min-w-0"><div class="font-black text-sm text-slate-900 truncate"><span class="text-indigo-700 text-xs mr-1">[${getWorkerCode(w)}]</span>${w.name}${!isWorkerActive(w) ? ' <span class="text-[9px] bg-red-200 text-red-900 px-1 rounded">Off</span>' : ''}</div><div class="text-[10px] font-semibold text-slate-600 flex flex-wrap items-center gap-1 mt-0.5"><span>${w.type || '-'}</span>${renderRatingBadge(met.rating)}</div></div>
+                        <div class="flex items-center gap-1 shrink-0">${statusBadge}<button type="button" onclick="toggleWorkerSalaryEye('${w.id}', event)" class="bg-white/90 hover:bg-amber-100 border border-slate-300 text-slate-700 px-1.5 py-1 rounded-lg text-[10px]"><i class="fa-solid ${showSal ? 'fa-eye' : 'fa-eye-slash'}"></i></button></div>
+                    </div>
+                    <div class="bg-white/85 rounded-xl p-2 border border-black/10">
+                        <div class="flex justify-between items-baseline gap-1"><span class="text-[10px] font-black uppercase text-slate-500">📒 Official Khata</span><span class="text-lg font-black ${bal < 0 ? 'text-red-700' : (bal > 0 ? 'text-emerald-800' : 'text-slate-600')}">${fmtAmt(bal)}</span></div>
+                        ${runLine}
+                    </div>
+                    ${prevWarn}
+                    <div class="flex justify-between items-center gap-1 pt-0.5 text-[10px] font-bold">
+                        <span class="text-indigo-800"><i class="fa-solid fa-book-open mr-1"></i>Passbook &amp; +${t('advance_lbl')}</span>
+                        <div class="flex items-center gap-1">${sentAt ? `<span class="bg-emerald-600 text-white px-1.5 py-0.5 rounded">WA ✓</span>` : ''}${bal > 0 ? `<button type="button" data-live-req="1" onclick="event.stopPropagation(); payOfficialKhataBalance('${w.id}')" class="bg-emerald-700 hover:bg-emerald-800 text-white px-2 py-0.5 rounded-lg font-black">Pay</button>` : ''}</div>
+                    </div>
+                </div>`;
+            }).join('');
+            filterPagarCards(document.getElementById('pagar_worker_search')?.value || '');
+        }
+
+        // 5. Override Worker Account Modal with Bank Statement Passbook + Owner Approval Panel
+        function openWorkerAccountModal(wId, editUpadId = '') {
+            if (activeRole !== 'owner') return;
+            let selM = getSelMonth(), prevM = getPrevMonthYM(selM), w = workers.find(x => x && x.id === wId); if (!w) return;
+            currentAcWorkerId = wId;
+            let vis = isSalaryVisibleFor(wId), mSal = getWorkerSalaryForMonth(w, selM);
+            let st = buildWorkerBankStatement(w, selM, stmtViewMode);
+            let curDraft = calcWorkerMonthDraftSalary(w, selM), curAp = getWorkerApproval(w.id, selM);
+            let unapprovedList = getWorkerUnapprovedMonths(w, selM);
+            let editU = editUpadId ? advanceData.find(x => x && x.id === editUpadId) : null;
+            let met = getWorkerMonthMetrics(w, selM, getFactoryAvgStitchesPerDay(selM));
+
+            document.getElementById('ac_modal_title').innerText = `📒 [${getWorkerCode(w)}] ${w.name} — Passbook`;
+            document.getElementById('ac_modal_sub').innerText = `${getMonthName(selM)} • ${w.type || '-'} • Rate: ${vis ? '₹' + mSal : '₹••••'}`;
+            let eyeBtn = document.getElementById('ac_modal_eye_btn');
+            if (eyeBtn) {
+                eyeBtn.innerHTML = `<i class="fa-solid ${vis ? 'fa-eye' : 'fa-eye-slash'} mr-1"></i> ${vis ? t('sal_visible') : t('sal_hidden')}`;
+                eyeBtn.className = vis ? 'bg-emerald-400 hover:bg-emerald-300 text-indigo-950 px-3 py-1.5 rounded-xl text-xs font-black shadow' : 'bg-amber-400 hover:bg-amber-300 text-indigo-950 px-3 py-1.5 rounded-xl text-xs font-black shadow';
+                eyeBtn.onclick = () => toggleWorkerSalaryEye(wId);
+            }
+            let fmtV = (v) => vis ? `${v < 0 ? '-' : ''}₹${Math.abs(Math.round(v)).toLocaleString('en-IN')}` : `${v < 0 ? '-' : ''}₹••••`;
+
+            let topCards = `<div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                <div class="p-3 rounded-2xl border-2 ${st.closing < 0 ? 'bg-red-50 border-red-400' : (st.closing > 0 ? 'bg-emerald-50 border-emerald-400' : 'bg-white border-slate-300')}">
+                    <div class="text-[10px] font-black uppercase text-slate-600">📒 Official Khata Balance</div>
+                    <div class="text-xl font-black ${st.closing < 0 ? 'text-red-700' : (st.closing > 0 ? 'text-emerald-800' : 'text-slate-700')}">${fmtV(st.closing)}</div>
+                    <div class="text-[10px] font-bold text-slate-500 mt-0.5">${st.closing < 0 ? '🔴 Advance / Udhar' : (st.closing > 0 ? '🟢 Payable to Worker' : '✓ Account Clear')}</div>
+                </div>
+                <div class="p-3 rounded-2xl border-2 ${curAp ? 'bg-emerald-50/70 border-emerald-300' : 'bg-indigo-50/70 border-indigo-300'} flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center gap-1"><span class="text-[10px] font-black uppercase text-indigo-900">${curAp ? `✅ ${selM} Approved` : `⏳ ${selM} Running (Unapproved)`}</span>${renderRatingBadge(met.rating)}</div>
+                        <div class="text-lg font-black text-indigo-950 mt-0.5">${fmtV(curAp ? curAp.total : curDraft.total)}</div>
+                        <div class="text-[10px] font-semibold text-slate-600">${curDraft.effDays}d • Base ${fmtV(curDraft.basePagar)} + Bonus ${fmtV(curDraft.bonus)}</div>
+                    </div>
+                    <div class="mt-1.5 flex gap-1.5">
+                        ${curAp
+                            ? `<span class="text-[10px] font-bold text-emerald-800">Credited: ${curAp.approvedDate}</span><button type="button" data-live-req="1" onclick="unapproveWorkerMonthSalary('${w.id}','${selM}')" class="ml-auto bg-white border border-rose-300 text-rose-700 px-2 py-0.5 rounded-lg text-[10px] font-black">🔓 Unapprove</button>`
+                            : (curDraft.wA.length ? `<button type="button" data-live-req="1" onclick="approveWorkerMonthSalary('${w.id}','${selM}')" class="bg-indigo-700 hover:bg-indigo-800 text-white px-2.5 py-1 rounded-lg text-[10px] font-black w-full">✅ Approve ${selM} Salary</button>` : `<span class="text-[10px] text-slate-400">No entries yet</span>`)}
+                    </div>
+                </div>
+                <div class="p-3 rounded-2xl border bg-white text-xs space-y-1">
+                    <div class="text-[10px] font-black uppercase text-slate-500">Statement Summary (${stmtViewMode === 'month' ? getMonthName(selM) : 'All Time'})</div>
+                    <div class="flex justify-between"><span>Opening:</span><b>${fmtV(st.opening)}</b></div>
+                    <div class="flex justify-between text-emerald-700"><span>Credit (+):</span><b>+${fmtV(st.totCredit)}</b></div>
+                    <div class="flex justify-between text-red-600"><span>Debit (-):</span><b>-${fmtV(st.totDebit)}</b></div>
+                </div>
+            </div>`;
+
+            let prevUnapp = unapprovedList.filter(x => x.ym < selM);
+            let pendingStrip = prevUnapp.length ? `<div class="bg-amber-50 border-2 border-amber-400 p-2.5 rounded-2xl space-y-1.5 text-xs">
+                <div class="font-black text-amber-950">⏳ Pending Previous Months (Not Added to Khata Until Approved):</div>
+                <div class="flex flex-wrap gap-2">${prevUnapp.map(p => `<div class="bg-white border border-amber-300 px-2.5 py-1.5 rounded-xl flex items-center gap-2"><span><b>${getMonthName(p.ym)}</b> (${p.effDays}d • ${fmtV(p.total)})</span><button type="button" data-live-req="1" onclick="approveWorkerMonthSalary('${w.id}','${p.ym}')" class="bg-indigo-700 hover:bg-indigo-800 text-white px-2.5 py-1 rounded-lg text-[11px] font-black">✅ Approve</button></div>`).join('')}</div>
+            </div>` : '';
+
+            let advFormHtml = `<form onsubmit="saveDirectWorkerAdvance(event,'${w.id}')" class="bg-amber-50/80 border-2 border-amber-300 p-3 rounded-2xl space-y-2 text-xs">
+                <input type="hidden" id="ac_u_edit_id" value="${editU ? editU.id : ''}">
+                <div class="flex justify-between items-center"><span class="font-black text-amber-950">💸 ${editU ? t('edit_here') : '+ Advance / Salary Payment Entry'} (${w.name})</span>${editU ? `<button type="button" onclick="openWorkerAccountModal('${w.id}')" class="text-[11px] font-bold text-slate-600 underline">${t('cancel')}</button>` : ''}</div>
+                <div class="grid grid-cols-2 md:grid-cols-6 gap-2 items-end">
+                    <div><label class="block text-[10px] font-bold text-slate-700 mb-0.5">${t('col_date')}</label><input type="date" id="ac_u_date" value="${editU ? editU.date : getTodayYMD()}" required class="w-full border p-1.5 rounded-lg bg-white font-bold"></div>
+                    <div><label class="block text-[10px] font-bold text-red-700 mb-0.5">${t('lbl_amount')}</label><input type="number" id="ac_u_amount" min="1" value="${editU ? editU.amount : ''}" required placeholder="0" class="w-full border-2 border-red-300 p-1.5 rounded-lg bg-white font-black text-red-700"></div>
+                    <div><label class="block text-[10px] font-bold text-amber-900 mb-0.5">${t('lbl_pay_type')}</label><select id="ac_u_paymode" class="w-full border border-amber-300 p-1.5 rounded-lg bg-white font-bold"><option value="Cash" ${!editU || getUpadPayMode(editU) === 'Cash' ? 'selected' : ''}>💵 ${t('mode_cash')}</option><option value="UPI" ${editU && getUpadPayMode(editU) === 'UPI' ? 'selected' : ''}>📱 ${t('mode_upi')}</option></select></div>
+                    <div><label class="block text-[10px] font-bold text-purple-900 mb-0.5">Ref Month</label><select id="ac_u_formonth" class="w-full border border-purple-200 p-1.5 rounded-lg bg-white font-bold"><option value="${selM}" ${!editU || (editU.forMonth || selM) === selM ? 'selected' : ''}>${selM}</option><option value="${prevM}" ${editU && editU.forMonth === prevM ? 'selected' : ''}>${prevM}</option></select></div>
+                    <div><label class="block text-[10px] font-bold text-slate-700 mb-0.5">${t('lbl_reason')}</label><input type="text" id="ac_u_note" value="${editU && editU.note !== '-' ? editU.note : ''}" placeholder="Upad / Salary Paid" class="w-full border p-1.5 rounded-lg bg-white"></div>
+                    <div><button type="submit" data-live-req="1" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-black py-2 rounded-lg shadow">+ ${t('btn_save')}</button></div>
+                </div>
+            </form>`;
+
+            let passbookRows = `<tr class="bg-slate-100 font-bold border-b"><td class="p-2 whitespace-nowrap">${stmtViewMode === 'month' ? selM + '-01' : 'Start'}</td><td class="p-2">Opening Balance</td><td class="p-2 text-center">—</td><td class="p-2 text-right">—</td><td class="p-2 text-right">—</td><td class="p-2 text-right font-black">${fmtV(st.opening)}</td><td class="p-2"></td></tr>`;
+            passbookRows += st.rows.map(r => {
+                let isSal = r.type === 'SALARY';
+                let modeBadge = isSal
+                    ? `<span class="bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-black text-[10px]">Approved</span>`
+                    : (r.mode === 'Cash' ? `<span class="bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-bold text-[10px]">💵 Cash</span>` : `<span class="bg-indigo-100 text-indigo-800 px-1.5 py-0.5 rounded font-bold text-[10px]">📱 UPI</span>`);
+                let acts = isSal
+                    ? `<button type="button" data-live-req="1" onclick="unapproveWorkerMonthSalary('${w.id}','${r.ym}')" class="text-rose-600 text-[11px]" title="Unapprove"><i class="fa-solid fa-lock-open"></i></button>`
+                    : `<button type="button" data-live-req="1" onclick="openWorkerAccountModal('${w.id}','${r.id}')" class="text-indigo-600 mr-2"><i class="fa-solid fa-pen"></i></button><button type="button" data-live-req="1" onclick="deleteAdvance('${r.id}')" class="text-red-500"><i class="fa-solid fa-trash"></i></button>`;
+                return `<tr class="border-b ${isSal ? 'bg-emerald-50/50' : ''}"><td class="p-2 whitespace-nowrap font-semibold">${r.date}</td><td class="p-2 ${isSal ? 'font-black text-emerald-950' : 'font-semibold'}">${r.particulars}</td><td class="p-2 text-center whitespace-nowrap">${modeBadge}</td><td class="p-2 text-right font-black text-red-600 whitespace-nowrap">${r.debit > 0 ? '-₹' + r.debit.toLocaleString('en-IN') : '—'}</td><td class="p-2 text-right font-black text-emerald-700 whitespace-nowrap">${r.credit > 0 ? '+' + fmtV(r.credit) : '—'}</td><td class="p-2 text-right font-black whitespace-nowrap ${r.balance < 0 ? 'text-red-700' : 'text-indigo-950'}">${fmtV(r.balance)}</td><td class="p-2 text-center whitespace-nowrap">${acts}</td></tr>`;
+            }).join('') || `<tr><td colspan="7" class="p-4 text-center text-slate-400">No statement entries in this period</td></tr>`;
+            passbookRows += `<tr class="bg-amber-100 font-black"><td colspan="3" class="p-2">CLOSING OFFICIAL BALANCE</td><td class="p-2 text-right text-red-700">-₹${st.totDebit.toLocaleString('en-IN')}</td><td class="p-2 text-right text-emerald-800">+${fmtV(st.totCredit)}</td><td class="p-2 text-right text-sm ${st.closing < 0 ? 'text-red-700' : 'text-emerald-900'}">${fmtV(st.closing)}</td><td></td></tr>`;
+
+            let passbookHtml = `<div class="bg-white rounded-2xl border-2 border-indigo-200 overflow-hidden">
+                <div class="bg-indigo-50 px-3 py-2 border-b flex flex-wrap justify-between items-center gap-2">
+                    <span class="font-black text-xs text-indigo-950">🏦 Bank-Style Worker Passbook Statement</span>
+                    <div class="flex gap-1 text-[11px] font-black">
+                        <button type="button" onclick="setStmtViewMode('month')" class="px-2.5 py-1 rounded-lg ${stmtViewMode === 'month' ? 'bg-indigo-600 text-white' : 'bg-white border text-slate-700'}">${getMonthName(selM)}</button>
+                        <button type="button" onclick="setStmtViewMode('all')" class="px-2.5 py-1 rounded-lg ${stmtViewMode === 'all' ? 'bg-indigo-600 text-white' : 'bg-white border text-slate-700'}">All History</button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto"><table class="w-full text-left text-xs border-collapse min-w-[650px]">
+                    <thead class="bg-slate-50 border-b text-[11px]"><tr><th class="p-2">Date</th><th class="p-2">Details (Particulars)</th><th class="p-2 text-center">Mode</th><th class="p-2 text-right text-red-700">Debit (-)</th><th class="p-2 text-right text-emerald-700">Credit (+)</th><th class="p-2 text-right">Balance</th><th class="p-2 text-center">Act</th></tr></thead>
+                    <tbody>${passbookRows}</tbody>
+                </table></div>
+            </div>`;
+
+            let dailyMatrixHtml = `<details class="bg-white rounded-2xl border border-slate-200 p-2.5"><summary class="cursor-pointer font-black text-xs text-teal-900">📅 ${getMonthName(selM)} Daily Work &amp; Machine Sheet (${curDraft.wA.length} entries — Click to view)</summary><div class="mt-2 space-y-2">${renderMachineBreakdownPillsHtml(curDraft.bd, false, wId)}${renderWorkerMachineMatrixTableHtml(curDraft.bd, wId)}</div></details>`;
+
+            document.getElementById('ac_modal_body').innerHTML = `${topCards}${pendingStrip}${advFormHtml}${passbookHtml}${dailyMatrixHtml}`;
+            document.getElementById('ac_modal_footer').innerHTML = `<div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="downloadWorkerPassbookPDF('${w.id}')" class="bg-indigo-100 text-indigo-900 px-3 py-2 rounded-xl text-xs font-black"><i class="fa-solid fa-file-pdf mr-1"></i> Statement PDF</button>
+                <button type="button" onclick="downloadWorkerPDF('${w.id}')" class="bg-emerald-100 text-emerald-900 px-3 py-2 rounded-xl text-xs font-bold"><i class="fa-solid fa-file-invoice mr-1"></i> Work Slip PDF</button>
+                <button type="button" onclick="shareWorkerWhatsApp('${w.id}', true)" class="bg-green-600 text-white px-3 py-2 rounded-xl text-xs font-bold"><i class="fa-brands fa-whatsapp mr-1"></i> WA Statement</button>
+            </div><div>${st.closing > 0 ? `<button type="button" data-live-req="1" onclick="payOfficialKhataBalance('${w.id}')" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3.5 py-2 rounded-xl text-xs font-black">💸 Pay Official Balance (${fmtV(st.closing)})</button>` : `<span class="text-xs font-bold ${st.closing < 0 ? 'text-red-600' : 'text-emerald-700'}">${st.closing < 0 ? 'Advance: ' + fmtV(st.closing) : '✓ Clear'}</span>`}</div>`;
+            document.getElementById('workerAcModal').classList.add('active');
+            updateLiveLockUI(isAppLive);
+        }
+
+        // 6. 1-Page Bank Statement PDF & WhatsApp Statement
+        function downloadWorkerPassbookPDF(wId) {
+            let selM = getSelMonth(), w = workers.find(x => x && x.id === wId); if (!w) return;
+            let st = buildWorkerBankStatement(w, selM, stmtViewMode), curDraft = calcWorkerMonthDraftSalary(w, selM), curAp = getWorkerApproval(w.id, selM);
+            let el = document.getElementById('worker-passbook-pdf');
+            if (!el) { el = document.createElement('div'); el.id = 'worker-passbook-pdf'; el.className = 'payslip-box'; document.body.appendChild(el); }
+            let fmt = v => `${v < 0 ? '-' : ''}₹${Math.abs(Math.round(v)).toLocaleString('en-IN')}`;
+            let logoHtml = unitProfile?.logoDataUrl ? `<img src="${unitProfile.logoDataUrl}" style="max-width:78px; max-height:46px; margin:0 auto 3px auto; display:block; object-fit:contain;">` : '';
+            let rows = `<tr style="background:#f1f5f9; font-weight:bold;"><td>${stmtViewMode === 'month' ? selM + '-01' : 'Start'}</td><td>Opening Balance</td><td>-</td><td style="text-align:right;">-</td><td style="text-align:right;">-</td><td style="text-align:right;">${fmt(st.opening)}</td></tr>` +
+                st.rows.map(r => `<tr style="${r.type === 'SALARY' ? 'background:#ecfdf5; font-weight:bold;' : ''}"><td>${r.date}</td><td>${r.particulars}</td><td>${r.mode}</td><td style="text-align:right; color:#dc2626;">${r.debit > 0 ? '-₹' + r.debit.toLocaleString('en-IN') : '-'}</td><td style="text-align:right; color:#15803d;">${r.credit > 0 ? '+₹' + r.credit.toLocaleString('en-IN') : '-'}</td><td style="text-align:right; font-weight:bold;">${fmt(r.balance)}</td></tr>`).join('') +
+                `<tr style="background:#fef08a; font-weight:bold;"><td colspan="3">CLOSING OFFICIAL BALANCE</td><td style="text-align:right; color:#dc2626;">-₹${st.totDebit.toLocaleString('en-IN')}</td><td style="text-align:right; color:#15803d;">+₹${st.totCredit.toLocaleString('en-IN')}</td><td style="text-align:right; font-size:12px;">${fmt(st.closing)}</td></tr>`;
+            el.innerHTML = `<div style="text-align:center; margin-bottom:6px;">${logoHtml}<h1 style="font-size:18px; font-weight:bold; margin:0; color:#1e1b4b;">${getUnitDisplayName()}</h1><p style="font-size:11px; margin:2px 0 0 0;">Worker Account Passbook Statement | Period: <b>${stmtViewMode === 'month' ? getMonthName(selM) : 'All History'}</b></p></div>
+                <div style="display:flex; justify-content:space-between; border:1.5px solid #1e1b4b; background:#f8fafc; padding:6px 8px; margin-bottom:6px; font-size:10.5px;">
+                    <div><b>Worker:</b> [${getWorkerCode(w)}] ${w.name} (${w.type || '-'})<br><b>Printed:</b> ${new Date().toLocaleDateString('en-IN')}</div>
+                    <div style="text-align:right;"><b>Official Khata Balance:</b> <span style="font-size:12px; color:${st.closing < 0 ? '#dc2626' : '#15803d'};">${fmt(st.closing)}</span><br>${!curAp && curDraft.wA.length ? `<i>${selM} Pending Approval: ${curDraft.effDays}d (~${fmt(curDraft.total)})</i>` : ''}</div>
+                </div>
+                <table><thead style="background:#e2e8f0;"><tr><th>Date</th><th>Particulars</th><th>Mode</th><th style="text-align:right;">Debit (-)</th><th style="text-align:right;">Credit (+)</th><th style="text-align:right;">Balance</th></tr></thead><tbody>${rows}</tbody></table>
+                <div style="display:flex; justify-content:space-between; margin-top:22px; font-size:11px;"><p style="border-top:1px solid #000; padding-top:3px; font-weight:bold;">Owner Signature</p><p style="border-top:1px solid #000; padding-top:3px; font-weight:bold;">Worker Signature</p></div>`;
+            generateOnePagePDF(el, `${getUnitFilePrefix()}_Statement_${getWorkerCode(w)}_${selM}.pdf`, 'portrait');
+        }
+
+        async function shareWorkerWhatsApp(wId, markSent = false) {
+            let selM = getSelMonth(), w = workers.find(x => x && x.id === wId); if (!w) return;
+            let st = buildWorkerBankStatement(w, selM, stmtViewMode), curDraft = calcWorkerMonthDraftSalary(w, selM), curAp = getWorkerApproval(w.id, selM);
+            let fmt = v => `${v < 0 ? '-' : ''}₹${Math.abs(Math.round(v)).toLocaleString('en-IN')}`;
+            let lines = st.rows.slice(-10).map(r => `• ${r.date}: ${r.credit > 0 ? `+₹${r.credit}` : `-₹${r.debit}`} (${r.mode}) → Bal ${fmt(r.balance)}`).join('\n');
+            let msg = `*${getUnitDisplayName()}*\n*Account Statement — ${stmtViewMode === 'month' ? getMonthName(selM) : 'All History'}*\nWorker: *${w.name}* (${getWorkerCode(w)})\n\nOpening Balance: ${fmt(st.opening)}\n${lines || '• No transactions'}\n------------------\n*Official Khata Balance: ${fmt(st.closing)}*${!curAp && curDraft.wA.length ? `\n_(${getMonthName(selM)} Running Estimate: ${curDraft.effDays}d ≈ ₹${curDraft.total} — Pending Approval)_` : ''}`;
+            let phone = (w.mobile || '').replace(/\D/g, ''); if (phone.length === 10) phone = '91' + phone;
+            if (markSent && isAppLive && activeRole === 'owner') {
+                if (!waSentLog[selM]) waSentLog[selM] = {};
+                waSentLog[selM][wId] = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+                await saveMonthFinanceDoc(selM);
+                if (currentView === 'v_pagar' && activeSubTabs.v_pagar === 'p_balance') renderPagarBalanceLists();
+            }
+            window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        if (typeof rebuildMergedArrays === 'function') { rebuildMergedArrays(); refreshCurrentView(); }
     </script>
 </body>
 </html>
