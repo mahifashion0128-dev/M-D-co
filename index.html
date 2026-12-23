@@ -653,39 +653,40 @@
                 </div>
             </div>
 
-            <!-- JW SUB 3: MONTHLY BULK DIARY ENTRY -->
+           <!-- JW SUB 3: FULL MONTH BULK DIARY ENTRY (1 TO 28/30/31) -->
             <div id="jw_bulk" class="sub-panel ss-card p-4 space-y-3 text-xs">
                 <div class="flex flex-wrap justify-between items-center gap-2 pb-2 border-b border-slate-100">
                     <div>
-                        <h3 class="font-bold text-sm text-slate-900">Monthly Bulk Diary Entry (Poori Diary Ek Saath)</h3>
-                        <p class="text-[11px] text-slate-500">Mahina khatam hone par aane wali diary ki saari lines yahan ek saath daalein ya paste karein.</p>
+                        <h3 class="font-bold text-sm text-slate-900">Monthly Bulk Diary Entry (Poora Mahina: 1 se 30/31)</h3>
+                        <p class="text-[11px] text-slate-500">Khata aur Mahina chunein — har tareekh ki entry ek saath bharein. Ek hi din mein 2 design hon toh <b>+</b> dabayein.</p>
                     </div>
                     <button type="button" onclick="document.getElementById('jbk_paste_box').classList.toggle('hidden')" class="ss-btn-ghost px-3 py-1.5 rounded-xl font-bold"><i class="fa-solid fa-paste mr-1"></i> Excel / WA Paste</button>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200 items-end">
-                    <div class="sm:col-span-2"><label class="block text-[10px] font-bold text-slate-600 mb-1">Bahar Khata *</label><select id="jbk_party" onchange="onJwBulkPartyChange()" class="w-full border border-slate-300 p-2 rounded-xl font-bold bg-white text-sm"></select></div>
-                    <div><label class="block text-[10px] font-bold text-slate-600 mb-1">Default Rate (₹)</label><div class="flex gap-1"><input type="number" step="0.01" id="jbk_def_rate" class="w-full border border-slate-300 p-2 rounded-xl font-bold bg-white text-sm"><button type="button" onclick="applyJwBulkDefRate()" class="ss-btn-ghost px-2.5 rounded-xl font-bold whitespace-nowrap">Apply</button></div></div>
-                    <div class="flex gap-1.5"><button type="button" onclick="addJwBulkRows(10)" class="flex-1 ss-btn-ghost py-2 rounded-xl font-bold">+ 10 Rows</button><button type="button" onclick="initJwBulkGrid(15)" class="ss-btn-ghost px-3 py-2 rounded-xl font-bold">Reset</button></div>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200 items-end">
+                    <div class="sm:col-span-5"><label class="block text-[10px] font-bold text-slate-600 mb-1">Bahar Khata *</label><select id="jbk_party" onchange="onJwBulkPartyChange(false)" class="w-full border border-slate-300 p-2 rounded-xl font-bold bg-white text-sm"></select></div>
+                    <div class="sm:col-span-3"><label class="block text-[10px] font-bold text-slate-600 mb-1">Mahina (Month) *</label><input type="month" id="jbk_month" onchange="onJwBulkMonthChange()" class="w-full border border-slate-300 p-2 rounded-xl font-bold bg-white text-sm"></div>
+                    <div class="sm:col-span-4"><label class="block text-[10px] font-bold text-slate-600 mb-1">Default Rate (₹)</label><div class="flex gap-1"><input type="number" step="0.01" id="jbk_def_rate" class="w-full border border-slate-300 p-2 rounded-xl font-bold bg-white text-sm"><button type="button" onclick="applyJwBulkDefRate()" class="ss-btn-ghost px-2.5 rounded-xl font-bold whitespace-nowrap">Apply All</button><button type="button" onclick="initJwBulkGrid()" class="ss-btn-ghost px-2.5 rounded-xl font-semibold">Reset</button></div></div>
                 </div>
+                <div id="jbk_month_summary"></div>
                 <div id="jbk_paste_box" class="hidden bg-slate-50 border border-slate-300 p-3 rounded-xl space-y-2">
-                    <div class="font-bold text-slate-700">Har line mein: <code>Date (05 ya YYYY-MM-DD), Design No, Ready Pcs, Rate (Optional)</code></div>
+                    <div class="font-bold text-slate-700">Har line mein: <code>Tarikh (05 ya YYYY-MM-DD), Design No, Ready Pcs, Rate (Optional), Note (Optional)</code></div>
                     <textarea id="jbk_paste_txt" rows="4" placeholder="05, 2385, 45, 35&#10;08, 1334, 60, 40&#10;12, 2385, 30" class="w-full border border-slate-300 p-2 rounded-xl font-mono text-xs bg-white"></textarea>
-                    <button type="button" onclick="parseJwBulkPaste()" class="ss-btn-dark px-4 py-2 rounded-xl font-bold">Table mein Bharo</button>
+                    <button type="button" onclick="parseJwBulkPaste()" class="ss-btn-dark px-4 py-2 rounded-xl font-bold">Mahine ki Sheet mein Bharo</button>
                 </div>
                 <div class="overflow-x-auto border rounded-xl border-slate-200">
-                    <table class="w-full text-left text-xs border-collapse min-w-[720px]">
-                        <thead class="bg-slate-50 text-slate-600"><tr><th class="p-2 w-10 text-center">#</th><th class="p-2 w-36">Date *</th><th class="p-2 w-36">Design/Lot *</th><th class="p-2 w-24 text-right">Out</th><th class="p-2 w-28 text-right">Ready (In) *</th><th class="p-2 w-24 text-right">Rate ₹</th><th class="p-2 w-28 text-right">Amount ₹</th><th class="p-2">Note</th><th class="p-2 w-8"></th></tr></thead>
+                    <table class="w-full text-left text-xs border-collapse min-w-[760px]">
+                        <thead class="bg-slate-50 text-slate-600"><tr><th class="p-2 w-36">Date (Day)</th><th class="p-2 w-36">Design / Lot *</th><th class="p-2 w-24 text-right">Diya (Out)</th><th class="p-2 w-28 text-right">Ready (In) *</th><th class="p-2 w-24 text-right">Rate ₹</th><th class="p-2 w-28 text-right">Amount ₹</th><th class="p-2">Note</th><th class="p-2 w-14 text-center">Act</th></tr></thead>
                         <tbody id="jbk_tbody" class="divide-y divide-slate-100"></tbody>
                     </table>
                 </div>
                 <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 text-white p-3.5 rounded-2xl">
                     <div class="flex flex-wrap gap-4 text-xs font-bold">
-                        <span>Rows: <b id="jbk_sum_rows">0</b></span>
+                        <span>New Rows: <b id="jbk_sum_rows">0</b></span>
                         <span>Out: <b id="jbk_sum_out">0</b></span>
                         <span>Ready: <b id="jbk_sum_in">0</b></span>
-                        <span>Total Bill: <b id="jbk_sum_amt" class="text-emerald-300 text-sm">₹0</b></span>
+                        <span>New Bill: <b id="jbk_sum_amt" class="text-emerald-300 text-sm">₹0</b></span>
                     </div>
-                    <button type="button" data-live-req="1" onclick="saveJwBulkEntries(this)" class="bg-white text-slate-900 hover:bg-slate-100 px-5 py-2 rounded-xl font-black text-xs shadow">Save All Diary Entries</button>
+                    <button type="button" data-live-req="1" onclick="saveJwBulkEntries(this)" class="bg-white text-slate-900 hover:bg-slate-100 px-5 py-2 rounded-xl font-black text-xs shadow">Save Full Month Diary</button>
                 </div>
             </div>
 
@@ -2103,7 +2104,7 @@
 
         // ====== MONTH-WISE + COSTING + BAHAR KHATA LISTENERS ======
         function rebuildMergedArrays() {
-            let aList = [], mList = [], iList = [], uList = [], cList = [], exMap = {}, waMap = {}, apMap = {};
+            let aList = [], mList = [], iList = [], uList = [], cList = [], jwEList = [], jwPList = [], exMap = {}, waMap = {}, apMap = {};
             Object.keys(monthsCache).sort().forEach(ym => {
                 let d = monthsCache[ym]; if (!d) return;
                 if (Array.isArray(d.attendance)) aList.push(...d.attendance.filter(Boolean));
@@ -2114,6 +2115,8 @@
                 let d = financeCache[ym]; if (!d) return;
                 if (Array.isArray(d.advanceData)) uList.push(...d.advanceData.filter(Boolean));
                 if (Array.isArray(d.cashBook)) cList.push(...d.cashBook.filter(Boolean));
+                if (Array.isArray(d.jwEntries)) jwEList.push(...d.jwEntries.filter(Boolean));
+                if (Array.isArray(d.jwPayments)) jwPList.push(...d.jwPayments.filter(Boolean));
                 if (d.attExtras && typeof d.attExtras === 'object') Object.assign(exMap, d.attExtras);
                 if (d.waSentLog && typeof d.waSentLog === 'object') waMap[ym] = d.waSentLog;
                 if (d.salaryApprovals && typeof d.salaryApprovals === 'object') apMap[ym] = d.salaryApprovals;
@@ -2121,6 +2124,7 @@
             attExtras = exMap; waSentLog = waMap; salaryApprovals = apMap;
             maintenanceLogs = mList.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
             machineIdleLogs = iList; advanceData = uList; cashBook = cList;
+            jobWorkData.entries = jwEList; jobWorkData.payments = jwPList;
             attendance = aList.map(a => {
                 let ex = attExtras[a.id];
                 if (ex && ex.finalBonus !== undefined) return { ...a, customBonus: ex.customBonus || 0, extraBonus: ex.extraBonus || 0, finalBonus: ex.finalBonus || 0 };
@@ -2136,7 +2140,7 @@
         function startUnitListeners() {
             clearAllListeners(); updateLiveLockUI(false, navigator.onLine ? '⏳' : 'Offline', 'text-amber-600');
             let uRef = db.collection('units').doc(activeUnitId);
-            unsubs.push(uRef.onSnapshot(doc => { if (doc.exists) applyUnitProfile(doc.data()); }));
+            unsubs.push(uRef.onSnapshot(doc => { if (doc.exists) applyUnitProfile(doc.data()); }, () => {}));
             let mDocRef = activeRole === 'owner' ? uRef.collection('data').doc('masters') : uRef.collection('data').doc('floorMasters');
             unsubs.push(mDocRef.onSnapshot(doc => {
                 if (doc.exists) {
@@ -2150,6 +2154,7 @@
                         workers = Array.isArray(d.workers) ? d.workers.filter(Boolean) : [];
                         designs = Array.isArray(d.designs) ? d.designs.filter(Boolean) : [];
                         machineRules = Array.isArray(d.machineRules) ? d.machineRules.filter(Boolean) : [];
+                        if (Array.isArray(d.jwParties)) jobWorkData.parties = d.jwParties.filter(Boolean);
                     } else {
                         workers = Array.isArray(d.workersPublic) ? d.workersPublic.filter(Boolean) : [];
                         designs = Array.isArray(d.designsPublic) ? d.designsPublic.filter(Boolean) : [];
@@ -2166,7 +2171,7 @@
                     rebuildMergedArrays(); refreshCurrentView();
                 }
                 if (!doc.metadata.fromCache && navigator.onLine) updateLiveLockUI(true, 'Live', 'text-emerald-600');
-            }));
+            }, () => {}));
             if (activeRole === 'owner') {
                 unsubs.push(uRef.collection('data').doc('costing').onSnapshot(doc => {
                     if (doc.exists) {
@@ -2178,16 +2183,7 @@
                         if (c.calc) costingData.calc = { ...costingData.calc, ...c.calc };
                         if (currentView === 'v_costing') renderCostingView();
                     }
-                }));
-                unsubs.push(uRef.collection('data').doc('jobwork').onSnapshot(doc => {
-                    if (doc.exists) {
-                        let j = doc.data();
-                        jobWorkData.parties = Array.isArray(j.parties) ? j.parties.filter(Boolean) : [];
-                        jobWorkData.entries = Array.isArray(j.entries) ? j.entries.filter(Boolean) : [];
-                        jobWorkData.payments = Array.isArray(j.payments) ? j.payments.filter(Boolean) : [];
-                        refreshCurrentView();
-                    }
-                }));
+                }, () => {}));
             }
             if (!historyLoaded) {
                 historyLoaded = true;
@@ -2205,17 +2201,17 @@
                     monthsCache[ym] = doc.exists ? doc.data() : { ym, attendance: [], maintenanceLogs: [], machineIdleLogs: [] };
                     rebuildMergedArrays(); refreshCurrentView();
                     if (!doc.metadata.fromCache && navigator.onLine) updateLiveLockUI(true, 'Live', 'text-emerald-600');
-                }));
+                }, () => {}));
                 if (activeRole === 'owner') {
                     monthUnsubs.push(uRef.collection('finance').doc(ym).onSnapshot(doc => {
-                        financeCache[ym] = doc.exists ? doc.data() : { ym, advanceData: [], cashBook: [], attExtras: {}, waSentLog: {}, salaryApprovals: {} };
+                        financeCache[ym] = doc.exists ? doc.data() : { ym, advanceData: [], cashBook: [], jwEntries: [], jwPayments: [], attExtras: {}, waSentLog: {}, salaryApprovals: {} };
                         rebuildMergedArrays(); refreshCurrentView();
                         if (!doc.metadata.fromCache && navigator.onLine) updateLiveLockUI(true, 'Live', 'text-emerald-600');
-                    }));
+                    }, () => {}));
                 }
             });
         }
-        function onMonthChanged() { let m = getSelMonth(); compareState.monthB = m; compareState.monthA = getPrevMonthYM(m); subscribeActiveMonths(); refreshCurrentView(); }
+        function onMonthChanged() { let m = getSelMonth(); compareState.monthB = m; compareState.monthA = getPrevMonthYM(m); if (document.getElementById('jbk_month')) document.getElementById('jbk_month').value = m; subscribeActiveMonths(); refreshCurrentView(); }
         function forceReconnectOrSync(silent = false) {
             if (!auth.currentUser || !activeUnitId) return;
             if (!navigator.onLine) { updateLiveLockUI(false, 'Offline', 'text-amber-600'); return; }
@@ -2230,7 +2226,7 @@
         window.addEventListener('online', () => forceReconnectOrSync(true));
         window.addEventListener('offline', () => updateLiveLockUI(false, 'Offline', 'text-amber-600'));
 
-        // ====== CLOUD SAVES & BACKUP ======
+        // ====== CLOUD SAVES (SAFE ERROR HANDLING — NO FALSE OFFLINE LOCK) ======
         function cleanForFirestore(obj) { return JSON.parse(JSON.stringify(obj)); }
         async function saveMastersDoc() {
             if (activeRole !== 'owner' || !activeUnitId) return false;
@@ -2241,33 +2237,37 @@
             let machineRulesPublic = machineRules.filter(Boolean).map(m => ({ id: m.id, name: m.name || '', unitType: m.unitType || 'stitch', lowAlert: m.lowAlert || 0 }));
             try {
                 const batch = db.batch();
-                batch.set(uRef.collection('data').doc('masters'), cleanForFirestore({ allMachineBonusOn, adminPassword: String(adminPassword), ownerWa, alterRule, paymentModes, machineNumbers, workerTypes, workers, designs, machineRules, updatedAt: nowIso }));
+                batch.set(uRef.collection('data').doc('masters'), cleanForFirestore({ allMachineBonusOn, adminPassword: String(adminPassword), ownerWa, alterRule, paymentModes, machineNumbers, workerTypes, workers, designs, machineRules, jwParties: jobWorkData.parties || [], updatedAt: nowIso }));
                 batch.set(uRef.collection('data').doc('floorMasters'), cleanForFirestore({ workersPublic, machineNumbers, workerTypes, designsPublic, machineRulesPublic, updatedAt: nowIso }));
                 batch.set(uRef, { stats: { machines: machineNumbers.length, workers: getActiveWorkers().length }, updatedAt: nowIso }, { merge: true });
-                await withTimeout(batch.commit(), 15000);
+                await withTimeout(batch.commit(), 20000);
                 updateLiveLockUI(true, 'Live', 'text-emerald-600'); return true;
-            } catch (err) { updateLiveLockUI(false, 'Err', 'text-red-600'); alert('Master save error: ' + (err.message || err)); return false; }
+            } catch (err) {
+                if (!navigator.onLine) updateLiveLockUI(false, 'Offline', 'text-amber-600'); else setSyncBadge('Err', 'text-red-600');
+                alert('Master save error: ' + (err.message || err)); return false;
+            }
         }
         async function saveCostingDoc() {
             if (activeRole !== 'owner' || !activeUnitId) return false;
             setSyncBadge('⏳', 'text-amber-600');
             try {
-                await withTimeout(db.collection('units').doc(activeUnitId).collection('data').doc('costing').set(cleanForFirestore({ ...costingData, updatedAt: new Date().toISOString() })), 15000);
+                await withTimeout(db.collection('units').doc(activeUnitId).collection('data').doc('costing').set(cleanForFirestore({ ...costingData, updatedAt: new Date().toISOString() })), 20000);
                 updateLiveLockUI(true, 'Live', 'text-emerald-600'); return true;
-            } catch (err) { updateLiveLockUI(false, 'Err', 'text-red-600'); alert('Costing save error: ' + (err.message || err)); return false; }
+            } catch (err) {
+                if (!navigator.onLine) updateLiveLockUI(false, 'Offline', 'text-amber-600'); else setSyncBadge('Err', 'text-red-600');
+                alert('Costing save error: ' + (err.message || err)); return false;
+            }
         }
-        async function saveJobWorkDoc() {
+        async function saveJobWorkDoc(targetYms = null) {
             if (activeRole !== 'owner' || !activeUnitId) return false;
-            setSyncBadge('⏳', 'text-amber-600');
-            try {
-                await withTimeout(db.collection('units').doc(activeUnitId).collection('data').doc('jobwork').set(cleanForFirestore({ ...jobWorkData, updatedAt: new Date().toISOString() })), 15000);
-                updateLiveLockUI(true, 'Live', 'text-emerald-600'); return true;
-            } catch (err) { updateLiveLockUI(false, 'Err', 'text-red-600'); alert('Bahar Khata save error: ' + (err.message || err)); return false; }
+            let yms = Array.isArray(targetYms) ? [...new Set(targetYms.filter(y => y && y.length === 7))] : (targetYms ? [targetYms] : [getSelMonth()]);
+            for (let ym of yms) { if (!(await saveMonthFinanceDoc(ym))) return false; }
+            return true;
         }
         async function saveMonthFloorDoc(ym) {
             if (!activeUnitId || !ym) return false;
             setSyncBadge('⏳', 'text-amber-600');
-            let nowIso = new Date().toISOString();
+            let nowIso = new Date().toISOString(), prevCache = monthsCache[ym];
             let mAtt = attendance.filter(a => a && String(a.date || '').startsWith(ym)).map(a => {
                 let c = { id: a.id, workerId: a.workerId, date: a.date, shift: a.shift || 'Day', status: a.status || 'Full', mode: a.mode || 'Normal', machine: a.machine || 'NONE' };
                 if (a.machineNo) c.machineNo = a.machineNo; if (a.runningHeads) c.runningHeads = a.runningHeads;
@@ -2278,10 +2278,40 @@
             });
             let payload = cleanForFirestore({ ym, attendance: mAtt, maintenanceLogs: maintenanceLogs.filter(m => m && String(m.date || '').startsWith(ym)), machineIdleLogs: machineIdleLogs.filter(x => x && String(x.startDate || x.date || '').startsWith(ym)), updatedAt: nowIso });
             monthsCache[ym] = payload;
-            try { await withTimeout(db.collection('units').doc(activeUnitId).collection('months').doc(ym).set(payload), 15000); updateLiveLockUI(true, 'Live', 'text-emerald-600'); return true; }
-            catch (err) { updateLiveLockUI(false, 'Err', 'text-red-600'); alert('Save error: ' + (err.message || err)); return false; }
+            try { await withTimeout(db.collection('units').doc(activeUnitId).collection('months').doc(ym).set(payload), 20000); updateLiveLockUI(true, 'Live', 'text-emerald-600'); return true; }
+            catch (err) {
+                monthsCache[ym] = prevCache;
+                if (!navigator.onLine) updateLiveLockUI(false, 'Offline', 'text-amber-600'); else setSyncBadge('Err', 'text-red-600');
+                alert('Save error: ' + (err.message || err)); return false;
+            }
         }
         async function saveMonthFinanceDoc(ym) {
+            if (activeRole !== 'owner' || !activeUnitId || !ym) return false;
+            setSyncBadge('⏳', 'text-amber-600');
+            let prevCache = financeCache[ym], mExtras = {};
+            attendance.filter(a => a && String(a.date || '').startsWith(ym)).forEach(a => {
+                if ((a.customBonus || 0) !== 0 || (a.extraBonus || 0) !== 0 || (a.finalBonus || 0) !== 0) mExtras[a.id] = { customBonus: a.customBonus || 0, extraBonus: a.extraBonus || 0, finalBonus: a.finalBonus || 0 };
+            });
+            let payload = cleanForFirestore({
+                ym,
+                advanceData: advanceData.filter(u => u && String(u.date || '').startsWith(ym)),
+                cashBook: cashBook.filter(c => c && String(c.date || '').startsWith(ym)),
+                jwEntries: (jobWorkData.entries || []).filter(e => e && String(e.date || '').startsWith(ym)),
+                jwPayments: (jobWorkData.payments || []).filter(p => p && String(p.date || '').startsWith(ym)),
+                attExtras: mExtras,
+                waSentLog: waSentLog[ym] || {},
+                salaryApprovals: salaryApprovals[ym] || {},
+                updatedAt: new Date().toISOString()
+            });
+            financeCache[ym] = payload;
+            try { await withTimeout(db.collection('units').doc(activeUnitId).collection('finance').doc(ym).set(payload), 20000); updateLiveLockUI(true, 'Live', 'text-emerald-600'); return true; }
+            catch (err) {
+                financeCache[ym] = prevCache;
+                if (!navigator.onLine) updateLiveLockUI(false, 'Offline', 'text-amber-600'); else setSyncBadge('Err', 'text-red-600');
+                alert('Finance save error: ' + (err.message || err)); return false;
+            }
+        }
+       async function saveMonthFinanceDoc(ym) {
             if (activeRole !== 'owner' || !activeUnitId || !ym) return false;
             setSyncBadge('⏳', 'text-amber-600');
             let mExtras = {};
@@ -4325,7 +4355,7 @@
             downloadCSV(rows, `${getUnitFilePrefix()}_OfficeCash_${selM}.csv`);
         }
 
-        // ====== BAHAR KHATA (JOB WORK DIARY — MERGED CLOUD MODULE) ======
+        // ====== BAHAR KHATA (JOB WORK — MONTH-WISE CLOUD, ZERO DUPLICATE, FULL MONTH BULK) ======
         function fmtJwRs(v) { let n = Math.round(Number(v) || 0); return (n < 0 ? '-₹' : '₹') + Math.abs(n).toLocaleString('en-IN'); }
         function getJwPartyById(id) { return (jobWorkData.parties || []).find(p => p && p.id === id) || null; }
         function getJwEntryBillPcs(ent, party = null) { let p = party || getJwPartyById(ent.partyId); return (p && p.billOn === 'out') ? (parseFloat(ent.pcsOut) || 0) : (parseFloat(ent.pcsIn) || 0); }
@@ -4354,6 +4384,7 @@
             ['jdf_party', 'jbk_party'].forEach(id => { let el = document.getElementById(id); if (el) { let pv = el.value; el.innerHTML = pOpts; if (pv && Array.from(el.options).some(o => o.value === pv)) el.value = pv; } });
             let fl = document.getElementById('jdf_filter_party');
             if (fl) { let pv = fl.value; fl.innerHTML = '<option value="ALL">All Khatas</option>' + parties.map(p => `<option value="${escHtml(p.id)}">${escHtml(p.name)}</option>`).join(''); if (pv) fl.value = pv; }
+            let mEl = document.getElementById('jbk_month'); if (mEl && !mEl.value) mEl.value = getSelMonth();
         }
         function renderJwKPIs() {
             let selM = getSelMonth(), totPcs = 0, totEnt = 0, totBill = 0, totPaid = 0, totCash = 0, totUpi = 0, totDue = 0, totPend = 0;
@@ -4382,6 +4413,8 @@
             if (sub === 'jw_bulk') onJwBulkPartyChange(true);
             if (sub === 'jw_parties') renderJwPartyList();
         }
+
+        // DAILY DIARY (WITH DUPLICATE CHECK + SAFE ROLLBACK)
         function onJwDailyPartyChange(keepIfTyped = false) {
             let p = getJwPartyById(document.getElementById('jdf_party')?.value), rEl = document.getElementById('jdf_rate');
             if (p && rEl && (!keepIfTyped || !rEl.value)) rEl.value = p.defaultRate ?? 0;
@@ -4398,14 +4431,26 @@
             let design = document.getElementById('jdf_design').value.trim(), pcsOut = parseFloat(document.getElementById('jdf_out').value) || 0, pcsIn = parseFloat(document.getElementById('jdf_in').value) || 0;
             let rate = parseFloat(document.getElementById('jdf_rate').value) || 0, note = document.getElementById('jdf_note').value.trim() || '-';
             if (!partyId || !design || (pcsOut <= 0 && pcsIn <= 0)) { alert('Khata, Design aur Diya/Ready Pieces daalein.'); return; }
+            if (!id) {
+                let dup = (jobWorkData.entries || []).find(x => x && x.partyId === partyId && x.date === date && normDes(x.design) === normDes(design) && (parseFloat(x.pcsOut) || 0) === pcsOut && (parseFloat(x.pcsIn) || 0) === pcsIn && (parseFloat(x.rate) || 0) === rate);
+                if (dup && !confirm(`Same entry (${date} • #${design} • ${pcsIn || pcsOut} pcs) pehle se saved hai. Phir bhi dobara add karni hai?`)) return;
+            }
             await runGuarded(document.getElementById('jdf_btn_save'), async () => {
-                let rec = { id: id || 'JE_' + Date.now(), date, partyId, design, pcsOut, pcsIn, rate, note };
-                if (id) jobWorkData.entries = jobWorkData.entries.map(x => x.id === id ? rec : x); else jobWorkData.entries.push(rec);
-                if (await saveJobWorkDoc()) { cancelEditJwDaily(); renderJobWorkView(); showToast('Diary Entry Saved'); }
+                let prevEntries = [...(jobWorkData.entries || [])];
+                let oldRec = id ? prevEntries.find(x => x && x.id === id) : null;
+                let oldYm = oldRec ? String(oldRec.date || '').substring(0, 7) : '', newYm = date.substring(0, 7);
+                let rec = { id: id || ('JE_' + Date.now() + '_' + Math.floor(Math.random() * 99)), date, partyId, design, pcsOut, pcsIn, rate, note };
+                if (id) jobWorkData.entries = prevEntries.map(x => x.id === id ? rec : x);
+                else jobWorkData.entries = [...prevEntries, rec];
+                let yms = oldYm && oldYm !== newYm ? [newYm, oldYm] : [newYm];
+                let ok = await saveJobWorkDoc(yms);
+                if (ok) { cancelEditJwDaily(); renderJobWorkView(); showToast('Diary Entry Saved'); }
+                else { jobWorkData.entries = prevEntries; }
             });
         }
         function editJwDailyEntry(id) {
             let e = (jobWorkData.entries || []).find(x => x.id === id); if (!e) return;
+            openSubTab('v_jobwork', 'jw_daily');
             document.getElementById('jdf_edit_id').value = e.id; document.getElementById('jdf_date').value = e.date;
             document.getElementById('jdf_party').value = e.partyId; document.getElementById('jdf_design').value = e.design;
             document.getElementById('jdf_out').value = e.pcsOut || 0; document.getElementById('jdf_in').value = e.pcsIn || 0;
@@ -4423,8 +4468,11 @@
         }
         async function deleteJwDailyEntry(id) {
             if (!requireLive() || !confirm('Delete diary entry?')) return;
-            jobWorkData.entries = (jobWorkData.entries || []).filter(x => x.id !== id);
-            await saveJobWorkDoc(); renderJobWorkView(); showToast('Deleted');
+            let prevEntries = [...(jobWorkData.entries || [])], rec = prevEntries.find(x => x && x.id === id);
+            let ym = rec ? String(rec.date || '').substring(0, 7) : getSelMonth();
+            jobWorkData.entries = prevEntries.filter(x => x.id !== id);
+            if (await saveJobWorkDoc([ym])) { renderJobWorkView(); showToast('Deleted'); }
+            else jobWorkData.entries = prevEntries;
         }
         function renderJwDailyList() {
             let selM = getSelMonth(), pf = document.getElementById('jdf_filter_party')?.value || 'ALL', q = (document.getElementById('jdf_search')?.value || '').trim().toLowerCase();
@@ -4437,41 +4485,111 @@
                 return `<tr class="hover:bg-slate-50"><td class="p-2.5 whitespace-nowrap">${escHtml(e.date)}</td><td class="p-2.5 font-bold text-slate-900 cursor-pointer hover:underline" onclick="openJwKhataModal('${escAttr(e.partyId)}')">${escHtml(p ? p.name : 'Unknown')}</td><td class="p-2.5 font-semibold">${escHtml(e.design)}</td><td class="p-2.5 text-right text-slate-600">${e.pcsOut || '-'}</td><td class="p-2.5 text-right font-bold text-emerald-700">${e.pcsIn || '-'}</td><td class="p-2.5 text-right">₹${e.rate}</td><td class="p-2.5 text-right font-bold text-slate-900">${fmtJwRs(amt)}</td><td class="p-2.5 text-slate-500">${escHtml(e.note)}</td><td class="p-2.5 text-center whitespace-nowrap"><button type="button" onclick="editJwDailyEntry('${escAttr(e.id)}')" class="text-slate-600 mr-2"><i class="fa-solid fa-pen"></i></button><button type="button" onclick="deleteJwDailyEntry('${escAttr(e.id)}')" class="text-slate-400 hover:text-red-600"><i class="fa-solid fa-trash"></i></button></td></tr>`;
             }).join('');
         }
-        function onJwBulkPartyChange(skipReset = false) {
-            let p = getJwPartyById(document.getElementById('jbk_party')?.value), rEl = document.getElementById('jbk_def_rate');
-            if (p && rEl && (!skipReset || !rEl.value)) rEl.value = p.defaultRate ?? 0;
-            if (!document.querySelector('#jbk_tbody tr')) initJwBulkGrid(15);
-            else if (!skipReset) applyJwBulkDefRate();
+
+        // FULL-MONTH BULK DIARY (1 TO 28/30/31 WITH SAVED ROWS + "+" EXTRA ROW PER DATE)
+        function onJwBulkMonthChange() {
+            let ym = document.getElementById('jbk_month')?.value || getSelMonth();
+            if (ym && activeUnitId && !financeCache[ym]) {
+                db.collection('units').doc(activeUnitId).collection('finance').doc(ym).get().then(d => {
+                    financeCache[ym] = d.exists ? d.data() : { ym, advanceData: [], cashBook: [], jwEntries: [], jwPayments: [], attExtras: {}, waSentLog: {}, salaryApprovals: {} };
+                    rebuildMergedArrays(); initJwBulkGrid();
+                }).catch(() => initJwBulkGrid());
+                return;
+            }
+            initJwBulkGrid();
         }
-        function makeJwBulkRowHtml(idx, dStr, rateVal, pre = {}) {
-            return `<tr class="jbk-row"><td class="p-1.5 text-center text-slate-400 font-semibold">${idx}</td><td class="p-1"><input type="date" value="${escHtml(pre.date || dStr)}" class="jbk-date w-full border border-slate-200 p-1.5 rounded-lg font-semibold"></td><td class="p-1"><input type="text" value="${escHtml(pre.design || '')}" placeholder="Design / Lot" oninput="recalcJwBulkTotals()" class="jbk-des w-full border border-slate-200 p-1.5 rounded-lg font-bold"></td><td class="p-1"><input type="number" step="any" min="0" value="${pre.out ?? ''}" placeholder="0" oninput="recalcJwBulkTotals()" class="jbk-out w-full border border-slate-200 p-1.5 rounded-lg text-right"></td><td class="p-1"><input type="number" step="any" min="0" value="${pre.in ?? ''}" placeholder="0" oninput="recalcJwBulkTotals()" class="jbk-in w-full border border-slate-400 p-1.5 rounded-lg text-right font-bold"></td><td class="p-1"><input type="number" step="0.01" min="0" value="${pre.rate ?? rateVal}" oninput="recalcJwBulkTotals()" class="jbk-rate w-full border border-slate-200 p-1.5 rounded-lg text-right"></td><td class="p-1.5 text-right font-bold text-slate-900 jbk-amt">₹0</td><td class="p-1"><input type="text" value="${escHtml(pre.note || '')}" placeholder="Note" class="jbk-note w-full border border-slate-200 p-1.5 rounded-lg"></td><td class="p-1 text-center"><button type="button" onclick="this.closest('tr').remove(); recalcJwBulkTotals();" class="text-slate-400 hover:text-red-500 font-bold">&times;</button></td></tr>`;
+        function onJwBulkPartyChange(preserveIfSame = false) {
+            let pId = document.getElementById('jbk_party')?.value || '', ym = document.getElementById('jbk_month')?.value || getSelMonth();
+            let p = getJwPartyById(pId), rEl = document.getElementById('jbk_def_rate');
+            if (p && rEl && (!preserveIfSame || !rEl.value)) rEl.value = p.defaultRate ?? 0;
+            let tbody = document.getElementById('jbk_tbody');
+            if (!preserveIfSame || !tbody || !tbody.children.length || tbody.dataset.key !== `${pId}|${ym}`) initJwBulkGrid();
+            else recalcJwBulkTotals();
         }
-        function initJwBulkGrid(count = 15) {
-            let tbody = document.getElementById('jbk_tbody'); if (!tbody) return;
-            let selM = getSelMonth(), defR = document.getElementById('jbk_def_rate')?.value || (getJwPartyById(document.getElementById('jbk_party')?.value)?.defaultRate ?? 0), html = '';
-            for (let i = 1; i <= count; i++) html += makeJwBulkRowHtml(i, `${selM}-${String(Math.min(i, 28)).padStart(2, '0')}`, defR);
-            tbody.innerHTML = html; recalcJwBulkTotals();
+        function makeJwBulkInputRowHtml(dStr, dayName, isSun, rateVal, pre = {}, isExtra = false) {
+            let sunTag = isSun ? `<span class="bg-slate-200 text-slate-700 px-1 rounded text-[9px] font-bold ml-1">Sun</span>` : '';
+            let actBtn = isExtra
+                ? `<button type="button" onclick="this.closest('tr').remove(); recalcJwBulkTotals();" class="text-slate-400 hover:text-red-500 font-bold px-1.5">&times;</button>`
+                : `<button type="button" onclick="addJwBulkDateRow(this,'${dStr}','${escAttr(dayName)}',${isSun})" class="ss-btn-ghost px-1.5 py-0.5 rounded text-[11px] font-black" title="Isi date par aur design add karein">+</button>`;
+            return `<tr class="jbk-row ${isSun ? 'bg-slate-50/70' : ''}" data-date="${dStr}">
+                <td class="p-1.5 font-semibold whitespace-nowrap text-slate-700">${isExtra ? `<span class="text-slate-400 pl-3">↳ ${dStr}</span>` : `${dStr} <span class="text-slate-400">(${dayName})</span>${sunTag}`}</td>
+                <td class="p-1"><input type="text" value="${escHtml(pre.design || '')}" placeholder="Design / Lot" oninput="recalcJwBulkTotals()" class="jbk-des w-full border border-slate-200 p-1.5 rounded-lg font-bold bg-white"></td>
+                <td class="p-1"><input type="number" step="any" min="0" value="${pre.out ?? ''}" placeholder="0" oninput="recalcJwBulkTotals()" class="jbk-out w-full border border-slate-200 p-1.5 rounded-lg text-right bg-white"></td>
+                <td class="p-1"><input type="number" step="any" min="0" value="${pre.in ?? ''}" placeholder="0" oninput="recalcJwBulkTotals()" class="jbk-in w-full border border-slate-400 p-1.5 rounded-lg text-right font-bold bg-white"></td>
+                <td class="p-1"><input type="number" step="0.01" min="0" value="${pre.rate ?? rateVal}" oninput="recalcJwBulkTotals()" class="jbk-rate w-full border border-slate-200 p-1.5 rounded-lg text-right bg-white"></td>
+                <td class="p-1.5 text-right font-bold text-slate-900 jbk-amt">₹0</td>
+                <td class="p-1"><input type="text" value="${escHtml(pre.note || '')}" placeholder="Note" class="jbk-note w-full border border-slate-200 p-1.5 rounded-lg bg-white"></td>
+                <td class="p-1 text-center">${actBtn}</td>
+            </tr>`;
         }
-        function addJwBulkRows(cnt = 10) {
-            let tbody = document.getElementById('jbk_tbody'), cur = tbody.querySelectorAll('.jbk-row').length;
-            let selM = getSelMonth(), defR = document.getElementById('jbk_def_rate')?.value || 0;
-            let lastDate = tbody.querySelector('.jbk-row:last-child .jbk-date')?.value || `${selM}-01`;
-            for (let i = 1; i <= cnt; i++) tbody.insertAdjacentHTML('beforeend', makeJwBulkRowHtml(cur + i, lastDate, defR));
+        function addJwBulkDateRow(btnEl, dStr, dayName, isSun) {
+            let defR = document.getElementById('jbk_def_rate')?.value || 0;
+            btnEl.closest('tr').insertAdjacentHTML('afterend', makeJwBulkInputRowHtml(dStr, dayName, isSun, defR, {}, true));
             recalcJwBulkTotals();
+        }
+        function initJwBulkGrid() {
+            let tbody = document.getElementById('jbk_tbody'), sumEl = document.getElementById('jbk_month_summary'); if (!tbody) return;
+            let partyId = document.getElementById('jbk_party')?.value || '', ym = document.getElementById('jbk_month')?.value || getSelMonth();
+            if (document.getElementById('jbk_month')) document.getElementById('jbk_month').value = ym;
+            let p = getJwPartyById(partyId), defR = document.getElementById('jbk_def_rate')?.value || (p?.defaultRate ?? 0);
+            tbody.dataset.key = `${partyId}|${ym}`;
+            let savedList = (jobWorkData.entries || []).filter(e => e && e.partyId === partyId && e.date && e.date.startsWith(ym));
+            let savedByDate = {};
+            savedList.forEach(e => { if (!savedByDate[e.date]) savedByDate[e.date] = []; savedByDate[e.date].push(e); });
+
+            if (sumEl) {
+                let sPcs = savedList.reduce((s, e) => s + getJwEntryBillPcs(e, p), 0), sAmt = savedList.reduce((s, e) => s + getJwEntryAmount(e, p), 0);
+                sumEl.innerHTML = `<div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex flex-wrap justify-between items-center gap-2 text-xs"><span class="font-bold text-slate-800">${escHtml(p ? p.name : 'Select Khata')} — ${getMonthName(ym)}</span><span class="font-semibold text-slate-600">Already Saved: <b>${savedList.length}</b> entries • <b>${Math.round(sPcs)} Pcs</b> • <b>${fmtJwRs(sAmt)}</b></span></div>`;
+            }
+
+            let totalDays = getDaysInMonth(ym), html = '';
+            for (let d = 1; d <= totalDays; d++) {
+                let dStr = `${ym}-${String(d).padStart(2, '0')}`, dt = new Date(dStr + 'T00:00:00');
+                let dayName = dt.toLocaleString('en-IN', { weekday: 'short' }), isSun = dt.getDay() === 0;
+                let daySaved = savedByDate[dStr] || [];
+                daySaved.forEach((se, idx) => {
+                    let amt = getJwEntryAmount(se, p);
+                    html += `<tr class="bg-slate-100/70 text-slate-600" data-saved="true">
+                        <td class="p-1.5 font-semibold whitespace-nowrap"><span class="dot bg-emerald-500 mr-1.5"></span>${idx === 0 ? `${dStr} (${dayName})` : `↳ ${dStr}`}</td>
+                        <td class="p-1.5 font-bold text-slate-900">${escHtml(se.design)}</td>
+                        <td class="p-1.5 text-right">${se.pcsOut || '-'}</td>
+                        <td class="p-1.5 text-right font-bold text-emerald-700">${se.pcsIn || '-'}</td>
+                        <td class="p-1.5 text-right">₹${se.rate}</td>
+                        <td class="p-1.5 text-right font-bold text-slate-900">${fmtJwRs(amt)}</td>
+                        <td class="p-1.5 text-slate-500">${escHtml(se.note)}</td>
+                        <td class="p-1 text-center whitespace-nowrap"><button type="button" onclick="editJwDailyEntry('${escAttr(se.id)}')" class="text-slate-600 mr-1.5"><i class="fa-solid fa-pen"></i></button><button type="button" onclick="deleteJwDailyEntry('${escAttr(se.id)}')" class="text-slate-400 hover:text-red-600"><i class="fa-solid fa-trash"></i></button></td>
+                    </tr>`;
+                });
+                html += makeJwBulkInputRowHtml(dStr, dayName, isSun, defR, {}, daySaved.length > 0);
+            }
+            tbody.innerHTML = html; recalcJwBulkTotals();
         }
         function applyJwBulkDefRate() { let r = document.getElementById('jbk_def_rate').value; document.querySelectorAll('#jbk_tbody .jbk-rate').forEach(inp => inp.value = r); recalcJwBulkTotals(); }
         function parseJwBulkPaste() {
             let raw = (document.getElementById('jbk_paste_txt').value || '').trim(); if (!raw) return;
-            let selM = getSelMonth(), defR = parseFloat(document.getElementById('jbk_def_rate').value) || 0, tbody = document.getElementById('jbk_tbody');
-            let lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean), html = '';
-            lines.forEach((line, idx) => {
+            let ym = document.getElementById('jbk_month')?.value || getSelMonth(), defR = parseFloat(document.getElementById('jbk_def_rate').value) || 0;
+            let lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean), filled = 0;
+            lines.forEach(line => {
                 let parts = line.split(/[\t,]+/).map(s => s.trim()), rawD = parts[0] || '01';
-                let dStr = /^\d{4}-\d{2}-\d{2}$/.test(rawD) ? rawD : `${selM}-${String(Math.min(31, Math.max(1, parseInt(rawD, 10) || 1))).padStart(2, '0')}`;
+                let dStr = /^\d{4}-\d{2}-\d{2}$/.test(rawD) ? rawD : `${ym}-${String(Math.min(getDaysInMonth(ym), Math.max(1, parseInt(rawD, 10) || 1))).padStart(2, '0')}`;
                 let design = parts[1] || '', pcsIn = parseFloat(parts[2]) || 0, rate = (parts[3] !== undefined && parts[3] !== '') ? (parseFloat(parts[3]) || defR) : defR, note = parts[4] || '';
-                html += makeJwBulkRowHtml(idx + 1, dStr, defR, { date: dStr, design, in: pcsIn, rate, note });
+                let rows = Array.from(document.querySelectorAll(`#jbk_tbody .jbk-row[data-date="${dStr}"]`));
+                let target = rows.find(r => !r.querySelector('.jbk-des').value.trim() && !(parseFloat(r.querySelector('.jbk-in').value) > 0));
+                if (!target && rows.length) {
+                    let last = rows[rows.length - 1], dt = new Date(dStr + 'T00:00:00');
+                    last.insertAdjacentHTML('afterend', makeJwBulkInputRowHtml(dStr, dt.toLocaleString('en-IN', { weekday: 'short' }), dt.getDay() === 0, defR, {}, true));
+                    target = last.nextElementSibling;
+                }
+                if (target) {
+                    target.querySelector('.jbk-des').value = design;
+                    target.querySelector('.jbk-in').value = pcsIn || '';
+                    target.querySelector('.jbk-rate').value = rate;
+                    target.querySelector('.jbk-note').value = note;
+                    filled++;
+                }
             });
-            tbody.innerHTML = html; document.getElementById('jbk_paste_txt').value = ''; document.getElementById('jbk_paste_box').classList.add('hidden');
-            recalcJwBulkTotals(); showToast(`${lines.length} Rows Ready`);
+            document.getElementById('jbk_paste_txt').value = ''; document.getElementById('jbk_paste_box').classList.add('hidden');
+            recalcJwBulkTotals(); showToast(`${filled} Rows Filled`);
         }
         function recalcJwBulkTotals() {
             let p = getJwPartyById(document.getElementById('jbk_party')?.value), rowsCnt = 0, totO = 0, totI = 0, totAmt = 0;
@@ -4479,7 +4597,7 @@
                 let des = tr.querySelector('.jbk-des').value.trim(), o = parseFloat(tr.querySelector('.jbk-out').value) || 0, i = parseFloat(tr.querySelector('.jbk-in').value) || 0, r = parseFloat(tr.querySelector('.jbk-rate').value) || 0;
                 let amt = ((p && p.billOn === 'out') ? o : i) * r;
                 tr.querySelector('.jbk-amt').innerText = amt > 0 ? fmtJwRs(amt) : '₹0';
-                if (des || o > 0 || i > 0) { rowsCnt++; totO += o; totI += i; totAmt += amt; }
+                if (o > 0 || i > 0) { rowsCnt++; totO += o; totI += i; totAmt += amt; }
             });
             if (document.getElementById('jbk_sum_rows')) document.getElementById('jbk_sum_rows').innerText = rowsCnt;
             if (document.getElementById('jbk_sum_out')) document.getElementById('jbk_sum_out').innerText = Math.round(totO).toLocaleString('en-IN');
@@ -4490,19 +4608,26 @@
             if (activeRole !== 'owner' || !requireLive()) return;
             let partyId = document.getElementById('jbk_party').value;
             if (!partyId) { alert('Pehle Khata Master mein Bahar Khata add karein.'); return; }
-            let toAdd = [], ts = Date.now();
+            let toAdd = [], ts = Date.now(), yms = new Set();
             document.querySelectorAll('#jbk_tbody .jbk-row').forEach((tr, idx) => {
-                let date = tr.querySelector('.jbk-date').value, design = tr.querySelector('.jbk-des').value.trim();
+                let date = tr.dataset.date, design = tr.querySelector('.jbk-des').value.trim();
                 let pcsOut = parseFloat(tr.querySelector('.jbk-out').value) || 0, pcsIn = parseFloat(tr.querySelector('.jbk-in').value) || 0;
                 let rate = parseFloat(tr.querySelector('.jbk-rate').value) || 0, note = tr.querySelector('.jbk-note').value.trim() || '-';
-                if (date && (pcsOut > 0 || pcsIn > 0)) toAdd.push({ id: `JE_BK_${ts}_${idx}`, date, partyId, design: design || 'Lot', pcsOut, pcsIn, rate, note });
+                if (date && (pcsOut > 0 || pcsIn > 0)) {
+                    toAdd.push({ id: `JE_BK_${ts}_${idx}`, date, partyId, design: design || 'Lot', pcsOut, pcsIn, rate, note });
+                    yms.add(date.substring(0, 7));
+                }
             });
-            if (!toAdd.length) { alert('Kam se kam 1 row mein pieces daalein.'); return; }
+            if (!toAdd.length) { alert('Kam se kam 1 tareekh mein pieces daalein.'); return; }
             await runGuarded(btnEl, async () => {
-                jobWorkData.entries.push(...toAdd);
-                if (await saveJobWorkDoc()) { initJwBulkGrid(15); renderJobWorkView(); showToast(`${toAdd.length} Entries Saved`); openSubTab('v_jobwork', 'jw_hisab'); openJwKhataModal(partyId); }
+                let prevEntries = [...(jobWorkData.entries || [])];
+                jobWorkData.entries = [...prevEntries, ...toAdd];
+                if (await saveJobWorkDoc([...yms])) { initJwBulkGrid(); renderJwKPIs(); showToast(`${toAdd.length} Diary Entries Saved`); }
+                else jobWorkData.entries = prevEntries;
             });
         }
+
+        // MONTHLY HISAB, PASSBOOK, PAYMENT, 1-PAGE BILL PDF & KHATA MASTER
         function renderJwHisabGrid() {
             let selM = getSelMonth(), q = (document.getElementById('jw_hisab_search')?.value || '').trim().toLowerCase();
             let list = (jobWorkData.parties || []).filter(p => !q || (p.name || '').toLowerCase().includes(q) || (p.work || '').toLowerCase().includes(q));
@@ -4563,16 +4688,22 @@
             let date = document.getElementById('jkp_date').value, amount = parseFloat(document.getElementById('jkp_amt').value) || 0, mode = document.getElementById('jkp_mode').value, note = document.getElementById('jkp_note').value.trim() || 'Hisab Payment';
             if (amount <= 0) return;
             await runGuarded(e.submitter, async () => {
-                jobWorkData.payments.push({ id: 'JP_' + Date.now(), date, partyId, amount, mode, note });
-                if (await saveJobWorkDoc()) { refreshCurrentView(); openJwKhataModal(partyId); showToast(`${fmtJwRs(amount)} Paid (${mode})`); }
+                let prevPays = [...(jobWorkData.payments || [])];
+                jobWorkData.payments = [...prevPays, { id: 'JP_' + Date.now(), date, partyId, amount, mode, note }];
+                if (await saveJobWorkDoc([date.substring(0, 7)])) { refreshCurrentView(); openJwKhataModal(partyId); showToast(`${fmtJwRs(amount)} Paid (${mode})`); }
+                else jobWorkData.payments = prevPays;
             });
         }
         async function deleteJwPayment(id) {
             if (activeRole !== 'owner' || !requireLive() || !checkAdmin() || !confirm('Delete this payment?')) return;
-            jobWorkData.payments = (jobWorkData.payments || []).filter(x => x.id !== id);
-            await saveJobWorkDoc(); refreshCurrentView();
-            if (activeJwModalPartyId && document.getElementById('jwKhataModal')?.classList.contains('active')) openJwKhataModal(activeJwModalPartyId);
-            showToast('Deleted');
+            let prevPays = [...(jobWorkData.payments || [])], rec = prevPays.find(x => x && x.id === id);
+            let ym = rec ? String(rec.date || '').substring(0, 7) : getSelMonth();
+            jobWorkData.payments = prevPays.filter(x => x.id !== id);
+            if (await saveJobWorkDoc([ym])) {
+                refreshCurrentView();
+                if (activeJwModalPartyId && document.getElementById('jwKhataModal')?.classList.contains('active')) openJwKhataModal(activeJwModalPartyId);
+                showToast('Deleted');
+            } else jobWorkData.payments = prevPays;
         }
         function downloadJwBillPDF(partyId) {
             let selM = getSelMonth(), l = calcJwPartyLedger(partyId, selM); if (!l.party) return;
@@ -4597,9 +4728,11 @@
             let id = document.getElementById('jpf_id').value, name = document.getElementById('jpf_name').value.trim(), work = document.getElementById('jpf_work').value, mobile = document.getElementById('jpf_mobile').value.trim(), defaultRate = parseFloat(document.getElementById('jpf_rate').value) || 0, billOn = document.getElementById('jpf_billon').value;
             if (!name) return;
             await runGuarded(document.getElementById('jpf_btn_save'), async () => {
+                let prevParties = [...(jobWorkData.parties || [])];
                 let rec = { id: id || 'JW_' + Date.now(), name, work, mobile, defaultRate, billOn };
-                if (id) jobWorkData.parties = jobWorkData.parties.map(p => p.id === id ? rec : p); else jobWorkData.parties.push(rec);
-                if (await saveJobWorkDoc()) { cancelEditJwParty(); renderJobWorkView(); showToast('Khata Saved'); }
+                if (id) jobWorkData.parties = prevParties.map(p => p.id === id ? rec : p); else jobWorkData.parties = [...prevParties, rec];
+                if (await saveMastersDoc()) { cancelEditJwParty(); renderJobWorkView(); showToast('Khata Saved'); }
+                else jobWorkData.parties = prevParties;
             });
         }
         function editJwParty(id) {
@@ -4613,8 +4746,10 @@
         }
         async function deleteJwParty(id) {
             if (activeRole !== 'owner' || !requireLive() || !checkAdmin() || !confirm('Delete this Bahar Khata?')) return;
-            jobWorkData.parties = (jobWorkData.parties || []).filter(p => p.id !== id);
-            await saveJobWorkDoc(); renderJobWorkView(); showToast('Deleted');
+            let prevParties = [...(jobWorkData.parties || [])];
+            jobWorkData.parties = prevParties.filter(p => p.id !== id);
+            if (await saveMastersDoc()) { renderJobWorkView(); showToast('Deleted'); }
+            else jobWorkData.parties = prevParties;
         }
         function renderJwPartyList() {
             let parties = jobWorkData.parties || [];
