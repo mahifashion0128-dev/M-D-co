@@ -45,7 +45,7 @@
         #wm_att_table .wm-base, #wm_att_table .wm-ex1-des, #wm_att_table .wm-ex2-des { min-width: 76px; }
         #wm_att_table .wm-design { min-width: 136px; }
         #wm_att_table .wm-qty, #wm_att_table .wm-ex1-qty, #wm_att_table .wm-ex2-qty { min-width: 84px; }
-        #wm_att_table .wm-frame, #wm_att_table .wm-ex1-fr, #wm_att_table .wm-ex2-fr, #wm_att_table .wm-custom { min-width: 58px; }
+        #wm_att_table .wm-frame, #wm_att_table .wm-ex1-fr, #wm_att_table .wm-ex2-fr { min-width: 58px; }
         #wm_att_table .wm-note { min-width: 110px; }
 
         /* 1-PAGE PDF CONTAINERS */
@@ -265,7 +265,7 @@
                 <div class="owner-only space-y-2">
                     <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-1">Design &amp; Admin</div>
                     <button type="button" onclick="openView('v_costing')" class="w-full ss-card p-3.5 hover:border-slate-400 transition text-left flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3 min-w-0"><div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0"><i class="fa-solid fa-calculator"></i></div><div class="min-w-0"><div class="font-bold text-sm text-slate-900 truncate" data-i18n="tile_costing">Design Costing Card</div><div class="text-[11px] text-slate-500 truncate" data-i18n="tile_costing_sub">OCR scan, sell rate &amp; photo PNG</div></div></div>
+                        <div class="flex items-center gap-3 min-w-0"><div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0"><i class="fa-solid fa-calculator"></i></div><div class="min-w-0"><div class="font-bold text-sm text-slate-900 truncate" data-i18n="tile_costing">Design Costing Card</div><div class="text-[11px] text-slate-500 truncate" data-i18n="tile_costing_sub">2-layer rates, extra work &amp; re-scan</div></div></div>
                         <i class="fa-solid fa-chevron-right text-[11px] text-slate-300"></i>
                     </button>
                     <button type="button" onclick="openView('v_reports')" class="w-full ss-card p-3.5 hover:border-slate-400 transition text-left flex items-center justify-between gap-3">
@@ -423,6 +423,22 @@
                 <div class="overflow-x-auto border rounded-xl border-slate-200">
                     <table class="w-full text-left text-xs border-collapse" id="wm_att_table"><thead class="bg-slate-50 text-slate-700" id="wm_att_head"></thead><tbody id="wm_att_body" class="divide-y divide-slate-100"></tbody></table>
                 </div>
+
+                <!-- MONTHLY CUSTOM BONUS (1 BOX PER WORKER PER MONTH) -->
+                <div class="owner-only bg-slate-50 border border-slate-200 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-12 gap-2 items-end text-xs">
+                    <div class="sm:col-span-3">
+                        <label class="block font-bold text-slate-700 mb-1">Monthly Custom Bonus / Cut (₹)</label>
+                        <input type="number" id="wm_month_custom_bonus" placeholder="0 (e.g. 500 ya -200)" class="w-full border border-slate-300 p-2 rounded-xl bg-white font-black text-sm">
+                    </div>
+                    <div class="sm:col-span-6">
+                        <label class="block font-bold text-slate-600 mb-1">Bonus / Cut Reason (Optional)</label>
+                        <input type="text" id="wm_month_custom_note" placeholder="e.g. Extra work, Diwali bonus, Damage cut..." class="w-full border border-slate-200 p-2 rounded-xl bg-white font-semibold">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <button type="button" id="wm_save_mcustom_btn" data-live-req="1" onclick="saveWmMonthlyCustomBonus()" class="w-full ss-btn-ghost font-bold py-2.5 rounded-xl">💾 Save Monthly Bonus</button>
+                    </div>
+                </div>
+
                 <button type="button" id="wm_save_btn" data-live-req="1" onclick="saveWorkerMonthBulkAttendance()" class="w-full ss-btn-dark font-bold py-3 rounded-xl shadow text-sm"><i class="fa-solid fa-floppy-disk mr-1"></i> <span data-i18n="save_month_bulk">Save &amp; Update Full Month</span></button>
             </div>
         </section>
@@ -672,32 +688,48 @@
                 </div>
             </div>
         </section>
-        <!-- VIEW 3C: DESIGN COSTING (SIMPLE STEP-BY-STEP + AUTO-SCAN + COMPACT PHOTO CARD) -->
+        <!-- VIEW 3C: DESIGN COSTING (LINKED FOLDER RE-SCAN + 2 RATE LAYERS + EXTRA WORK + SELL BREAKDOWN) -->
         <section id="v_costing" class="view-sec owner-only space-y-4">
             <div class="ss-card p-3 flex flex-wrap justify-between items-center gap-2">
                 <div class="flex items-center gap-2">
                     <button type="button" onclick="openView('v_home')" class="ss-btn-ghost px-3 py-1.5 rounded-xl text-xs font-bold"><i class="fa-solid fa-arrow-left mr-1"></i> <span data-i18n="nav_home">Home</span></button>
                     <div>
                         <h2 class="font-black text-sm md:text-base text-slate-900 leading-tight">Design Costing</h2>
-                        <div class="text-[11px] text-slate-500">1. Scan/Search Design → 2. Tick Parts → 3. Rate Check &amp; Photo Card</div>
+                        <div class="text-[11px] text-slate-500">1. Link Folder &amp; 1-Click Re-Scan → 2. Tick Parts → 3. 2-Layer Rates &amp; Sell Check</div>
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                    <label class="cursor-pointer ss-btn-dark px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i> Scan Options Folder
-                        <input type="file" webkitdirectory directory multiple accept="image/*" onchange="handleCostOcrFiles(event)" class="hidden">
-                    </label>
+                    <button type="button" onclick="linkCostOptionsFolder()" class="ss-btn-dark px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-folder-plus"></i> <span id="cost_opt_folder_lbl">Link Options Folder</span>
+                    </button>
+                    <button type="button" id="cost_rescan_btn" onclick="rescanLinkedOptionsFolder(false)" class="hidden bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate"></i> Re-Scan New
+                    </button>
+                    <input type="file" id="cost_ocr_fallback_inp" webkitdirectory directory multiple accept="image/*" onchange="handleCostOcrFiles(event)" class="hidden">
                     <label class="cursor-pointer ss-btn-ghost px-2.5 py-1.5 rounded-xl font-bold flex items-center gap-1">
                         <i class="fa-solid fa-images"></i> Photos
                         <input type="file" multiple accept="image/*" onchange="handleCostOcrFiles(event)" class="hidden">
                     </label>
-                    <label class="cursor-pointer ss-btn-ghost px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5">
-                        <i class="fa-solid fa-folder-open"></i> Design Photo Folder
-                        <input type="file" webkitdirectory directory multiple accept="image/*" onchange="handleCostPhotoFolder(event)" class="hidden">
-                    </label>
+                    <button type="button" onclick="linkCostPhotoFolder()" class="ss-btn-ghost px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-folder-open"></i> <span id="cost_photo_btn_lbl">Link Design Photos</span>
+                    </button>
+                    <input type="file" id="cost_photo_fallback_inp" webkitdirectory directory multiple accept="image/*" onchange="handleCostPhotoFolder(event)" class="hidden">
                     <button type="button" onclick="openCostMaterialModal()" class="ss-btn-ghost px-3 py-1.5 rounded-xl font-bold"><i class="fa-solid fa-gem mr-1"></i> Material Rates</button>
                     <button type="button" onclick="openCostPartModal()" class="ss-btn-ghost px-3 py-1.5 rounded-xl font-bold">+ Add Part</button>
                     <button type="button" onclick="loadCostDemo2385()" class="ss-btn-ghost px-2.5 py-1.5 rounded-xl font-semibold">Demo #2385</button>
+                </div>
+            </div>
+
+            <!-- LINKED FOLDER STATUS STRIP -->
+            <div id="cost_linked_bar" class="hidden ss-card px-3.5 py-2 bg-slate-50 border-slate-200 flex flex-wrap justify-between items-center gap-2 text-xs">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="dot bg-emerald-500"></span>
+                    <span>Linked Options Folder: <b id="cost_linked_name">-</b></span>
+                    <span id="cost_scanned_count_lbl" class="text-slate-500"></span>
+                </div>
+                <div class="flex gap-1.5">
+                    <button type="button" onclick="rescanLinkedOptionsFolder(false)" class="ss-btn-dark px-2.5 py-1 rounded-lg font-bold text-[11px]"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Scan Only New</button>
+                    <button type="button" onclick="rescanLinkedOptionsFolder(true)" class="ss-btn-ghost px-2.5 py-1 rounded-lg font-semibold text-[11px]">Full Re-Scan</button>
                 </div>
             </div>
 
@@ -723,7 +755,7 @@
             <div id="cost_workspace_empty" class="ss-card p-8 border-dashed text-center space-y-1.5">
                 <div class="text-2xl text-slate-300"><i class="fa-solid fa-calculator"></i></div>
                 <div class="font-bold text-slate-700 text-sm">Koi Costing Design Selected Nahi Hai</div>
-                <div class="text-xs text-slate-500">Upar se <b>Scan Options Folder</b> karein, <b>Add Part</b> dabayein ya <b>Demo #2385</b> se shuru karein.</div>
+                <div class="text-xs text-slate-500">Upar se <b>Link Options Folder</b> karein, <b>Add Part</b> dabayein ya <b>Demo #2385</b> se shuru karein.</div>
             </div>
 
             <div id="cost_workspace_active" class="hidden space-y-4">
@@ -741,20 +773,25 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 text-xs items-stretch">
-                        <div class="lg:col-span-5 grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-                            <div><label class="block text-[10px] font-bold text-slate-600 mb-0.5">+ Extra Add (₹)</label><input type="number" step="any" id="cost_extra_rs" oninput="onCostGlobalChange()" class="w-full border border-slate-300 p-1.5 rounded-lg font-bold bg-white text-sm"></div>
-                            <div><label class="block text-[10px] font-bold text-slate-600 mb-0.5">+ Margin (%)</label><input type="number" step="any" id="cost_margin_pct" oninput="onCostGlobalChange()" class="w-full border border-slate-300 p-1.5 rounded-lg font-bold bg-white text-sm"></div>
-                            <div class="flex items-end"><label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 pb-1.5 cursor-pointer"><input type="checkbox" id="cost_mult_mat_chk" checked onchange="onCostGlobalChange()" class="w-4 h-4 accent-slate-900"><span class="text-[11px]">Mat × Qty</span></label></div>
-                        </div>
+                    <!-- EXTRA ADD + DISCOUNT/MARGIN + EXTRA WORK -->
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs items-end">
+                        <div><label class="block text-[10px] font-bold text-slate-600 mb-0.5">+ Extra Add (₹)</label><input type="number" step="any" id="cost_extra_rs" oninput="onCostGlobalChange()" placeholder="25" class="w-full border border-slate-300 p-1.5 rounded-lg font-bold bg-white text-sm"></div>
+                        <div><label class="block text-[10px] font-bold text-slate-600 mb-0.5">Discount / Margin (%)</label><input type="number" step="any" id="cost_margin_pct" oninput="onCostGlobalChange()" placeholder="+8 ya -5" class="w-full border border-slate-300 p-1.5 rounded-lg font-bold bg-white text-sm"></div>
+                        <div><label class="block text-[10px] font-bold text-slate-700 mb-0.5">+ Extra Work (₹)</label><input type="number" step="any" id="cost_extra_work_rs" oninput="onCostGlobalChange()" placeholder="0" class="w-full border border-slate-400 p-1.5 rounded-lg font-black bg-white text-sm"></div>
+                        <div class="col-span-2 sm:col-span-1 lg:col-span-2"><label class="block text-[10px] font-bold text-slate-600 mb-0.5">Extra Work Detail</label><input type="text" id="cost_extra_work_lbl" oninput="onCostGlobalChange()" placeholder="Cutting / Jarkan / Handwork" class="w-full border border-slate-200 p-1.5 rounded-lg font-semibold bg-white text-sm"></div>
+                        <div class="flex items-center pb-1.5"><label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer"><input type="checkbox" id="cost_mult_mat_chk" checked onchange="onCostGlobalChange()" class="w-4 h-4 accent-slate-900"><span class="text-[11px]">Mat × Qty</span></label></div>
+                    </div>
 
-                        <div class="lg:col-span-7 bg-slate-50 border border-slate-300 p-2.5 rounded-xl flex flex-wrap items-center justify-between gap-2">
+                    <!-- DETAILED SELL RATE DEFINITION & BREAKDOWN BOX -->
+                    <div class="bg-slate-50 border border-slate-300 p-3 rounded-xl space-y-2.5 text-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-2">
                                 <span class="bg-slate-900 text-white px-2.5 py-1 rounded-lg font-bold text-[11px]">₹ Sell Rate Check</span>
-                                <input type="number" step="any" id="cost_sell_price" placeholder="550" oninput="renderCostSellCalc()" class="w-24 border border-slate-400 px-2 py-1 rounded-lg font-black text-sm bg-white">
+                                <input type="number" step="any" id="cost_sell_price" placeholder="Party Rate (e.g. 550)" oninput="renderCostSellCalc()" class="w-36 border border-slate-400 px-2.5 py-1 rounded-lg font-black text-sm bg-white">
                             </div>
-                            <div id="cost_sell_result" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
+                            <span class="text-[11px] text-slate-500">Party ko jis rate mein bechna hai woh daalein → exact Taka Rate aur poora hisab dikhega</span>
                         </div>
+                        <div id="cost_sell_result"></div>
                     </div>
 
                     <div id="cost_parts_list" class="space-y-2.5"></div>
@@ -767,16 +804,27 @@
                     <div class="ss-card p-3.5 border-slate-900 bg-slate-900 text-white"><div class="text-[10px] font-bold text-slate-300 uppercase">Selected Rate (<span id="cost_kpi_rate_lbl">1.5</span>)</div><div id="cost_kpi_final" class="text-2xl font-black text-white mt-0.5">₹0</div><div id="cost_kpi_break" class="text-[10px] text-slate-300">Extra ₹0 • 0%</div></div>
                 </div>
 
-                <div class="ss-card p-4 space-y-2.5">
+                <!-- 2-LAYER COSTING RATE TABLES -->
+                <div class="ss-card p-4 space-y-3">
                     <div class="flex flex-wrap justify-between items-center gap-2 pb-2 border-b border-slate-100">
-                        <h3 class="font-bold text-sm text-slate-900">10-Rate Costing Table (Tap Rate to Highlight)</h3>
+                        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                            <h3 class="font-bold text-sm text-slate-900 mr-2">2-Layer Costing Rate Table</h3>
+                            <button type="button" id="btn_cost_l1" onclick="setCostActiveLayer('L1')" class="px-2.5 py-1 rounded-lg font-bold ss-btn-ghost">Layer 1 (0.50 – 0.90)</button>
+                            <button type="button" id="btn_cost_l2" onclick="setCostActiveLayer('L2')" class="px-2.5 py-1 rounded-lg font-bold ss-btn-dark">Layer 2 (0.80 – 2.10)</button>
+                            <button type="button" id="btn_cost_both" onclick="setCostActiveLayer('BOTH')" class="px-2.5 py-1 rounded-lg font-bold ss-btn-ghost">Dono Layers</button>
+                        </div>
                         <div class="flex flex-wrap gap-1.5 text-xs">
-                            <button type="button" onclick="resetCostDefaultRates()" class="ss-btn-ghost px-2.5 py-1.5 rounded-xl font-semibold">Reset Rates</button>
+                            <button type="button" onclick="resetCostDefaultRates()" class="ss-btn-ghost px-2.5 py-1.5 rounded-xl font-semibold">Reset Both Layers</button>
                             <button type="button" onclick="copyCostWhatsAppQuote()" class="ss-btn-dark px-3 py-1.5 rounded-xl font-bold"><i class="fa-brands fa-whatsapp mr-1"></i> Copy Quote</button>
                         </div>
                     </div>
-                    <div class="overflow-x-auto border rounded-xl border-slate-200">
-                        <table class="w-full text-center text-xs border-collapse min-w-[760px]" id="cost_rate_table"></table>
+                    <div id="cost_layer1_wrap" class="space-y-1">
+                        <div class="text-[11px] font-bold text-slate-600">Layer 1 — Economy Range (0.50 se 0.90)</div>
+                        <div class="overflow-x-auto border rounded-xl border-slate-200"><table class="w-full text-center text-xs border-collapse min-w-[740px]" id="cost_rate_table_l1"></table></div>
+                    </div>
+                    <div id="cost_layer2_wrap" class="space-y-1">
+                        <div class="text-[11px] font-bold text-slate-600">Layer 2 — Standard / High Range (0.80 se 2.10)</div>
+                        <div class="overflow-x-auto border rounded-xl border-slate-200"><table class="w-full text-center text-xs border-collapse min-w-[760px]" id="cost_rate_table_l2"></table></div>
                     </div>
                 </div>
 
@@ -785,9 +833,15 @@
                     <div class="flex flex-wrap justify-between items-center gap-2 pb-2 border-b border-slate-100">
                         <div>
                             <h3 class="font-bold text-sm text-slate-900">Shareable Rate Card Photo (Compact Layout)</h3>
-                            <p class="text-[11px] text-slate-500">Left mein Total Taka, Material &amp; Rate Ladder — Right mein # Design No., Logo aur Photo.</p>
+                            <p class="text-[11px] text-slate-500">Chuni hui Layer (<b id="cpc_layer_lbl">Layer 2: 0.80–2.10</b>) ka Rate Ladder left mein print hoga.</p>
                         </div>
-                        <button type="button" onclick="downloadCostPhotoCardPNG()" class="ss-btn-dark px-4 py-2 rounded-xl text-xs font-bold shadow"><i class="fa-solid fa-download mr-1"></i> Download Card PNG</button>
+                        <div class="flex items-center gap-1.5 text-xs">
+                            <select id="cpc_layer_sel" onchange="onCostCardLayerChange(this.value)" class="border border-slate-300 bg-slate-50 px-2.5 py-1.5 rounded-xl font-bold">
+                                <option value="L1">Card: Layer 1 (0.50–0.90)</option>
+                                <option value="L2" selected>Card: Layer 2 (0.80–2.10)</option>
+                            </select>
+                            <button type="button" onclick="downloadCostPhotoCardPNG()" class="ss-btn-dark px-4 py-2 rounded-xl text-xs font-bold shadow"><i class="fa-solid fa-download mr-1"></i> Download Card PNG</button>
+                        </div>
                     </div>
                     <div id="cost_photo_card_capture" class="overflow-hidden">
                         <div class="flex flex-col sm:flex-row">
@@ -796,7 +850,7 @@
                                 <div id="cpc_top_mat" class="bg-black text-white font-bold text-xs text-center py-1.5 border-b border-slate-700">0</div>
                                 <div class="bg-black text-white font-bold text-xs text-center py-1.5 border-b border-slate-700">TOTAL</div>
                                 <div id="cpc_grad_rows" class="flex-1 flex flex-col"></div>
-                                <div id="cpc_extra_note" class="bg-slate-100 text-slate-700 text-[10px] font-bold text-center py-1.5 px-1 border-t border-slate-300">Extra ₹0 • Margin 0%</div>
+                                <div id="cpc_extra_note" class="bg-slate-100 text-slate-700 text-[10px] font-bold text-center py-1.5 px-1 border-t border-slate-300">Extra ₹0 • 0%</div>
                             </div>
                             <div class="flex-1 bg-white p-3 flex flex-col">
                                 <div class="flex items-center justify-between gap-2 pb-2 px-1">
@@ -1195,7 +1249,7 @@
 
     <!-- ====== MODALS ====== -->
 
-    <!-- 1. MACHINE ENTRY / UPDATE MODAL -->
+    <!-- 1. MACHINE ENTRY / UPDATE MODAL (DAILY CUSTOM BONUS REMOVED — USE MONTHLY BULK BOX) -->
     <div id="attPopupModal" class="modal fixed inset-0 bg-black/60 z-[130] items-center justify-center p-2 md:p-4">
         <div class="bg-white rounded-3xl shadow-2xl w-full max-w-4xl overflow-hidden flex flex-col max-h-[94vh] border border-slate-200">
             <div class="bg-slate-900 text-white px-4 py-3 flex justify-between items-center gap-2 shrink-0">
@@ -1234,10 +1288,9 @@
                                 <label class="flex items-center gap-2 cursor-pointer font-bold text-slate-900"><input type="checkbox" id="h_use_alter_bonus" onchange="onOptExtraToggle()" class="w-4 h-4 accent-slate-900"><span data-i18n="chk_alter_bonus">Add Alter Bonus Work</span></label>
                                 <label class="flex items-center gap-1.5 cursor-pointer font-semibold text-slate-600 text-[11px]"><input type="checkbox" id="h_use_opt_extra" onchange="onOptExtraToggle()" class="w-3.5 h-3.5 accent-slate-900"><span data-i18n="chk_run_mc">Also Ran Machine</span></label>
                             </div>
-                            <div id="h_alter_inputs_box" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-200 items-end">
+                            <div id="h_alter_inputs_box" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-200 items-end">
                                 <div><label class="block font-bold mb-1" id="h_alter_qty_lbl">Alter Hours *</label><input type="number" step="any" id="h_alter_qty" placeholder="0" oninput="updateLiveBonusPreview()" class="w-full border border-slate-400 p-2 rounded-xl bg-white font-black text-base"></div>
-                                <div class="owner-only"><label class="block font-bold mb-1" data-i18n="lbl_custom">Custom Bonus (₹)</label><input type="number" id="h_alter_custom" value="0" oninput="updateLiveBonusPreview()" class="w-full border border-slate-200 p-2 rounded-xl bg-white font-bold text-sm"></div>
-                                <div id="h_alter_rate_badge" class="owner-only bg-white border border-slate-200 p-2 rounded-xl text-[11px] font-semibold text-slate-700"></div>
+                                <div id="h_alter_rate_badge" class="owner-only bg-white border border-slate-200 p-2.5 rounded-xl text-[11px] font-semibold text-slate-700"></div>
                             </div>
                         </div>
 
@@ -1253,9 +1306,9 @@
                                 <div class="flex flex-col sm:flex-row gap-2"><input type="text" id="search_w2" onkeyup="filterWorkerSelect(this.value, 'h_worker2')" placeholder="🔍" class="sm:w-1/3 border border-slate-200 p-1.5 rounded-lg bg-slate-50"><select id="h_worker2" class="sm:w-2/3 border border-slate-300 p-1.5 rounded-lg bg-white text-sm font-bold"></select></div>
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end bg-white p-2.5 rounded-xl border border-slate-300">
-                                <div class="sm:col-span-2"><label class="block font-bold text-slate-900 mb-1" data-i18n="lbl_tot_prod">Total Production (Stitches) *</label><input type="number" step="any" id="h_total_qty" placeholder="250000" oninput="updateAttDesignTotals()" class="w-full border-2 border-slate-900 p-2 rounded-xl bg-white font-black text-lg outline-none"></div>
-                                <div class="owner-only"><label class="block font-bold text-slate-600 mb-1" data-i18n="lbl_custom">Custom Bonus (₹)</label><input type="number" id="h_custom" value="0" oninput="updateLiveBonusPreview()" class="w-full border border-slate-200 p-2.5 rounded-xl bg-slate-50 font-bold text-base text-right"></div>
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-300">
+                                <label class="block font-bold text-slate-900 mb-1" data-i18n="lbl_tot_prod">Total Production (Stitches) *</label>
+                                <input type="number" step="any" id="h_total_qty" placeholder="250000" oninput="updateAttDesignTotals()" class="w-full border-2 border-slate-900 p-2 rounded-xl bg-white font-black text-lg outline-none">
                             </div>
 
                             <div class="pt-1 space-y-2">
@@ -1365,8 +1418,8 @@
     </div>
 
     <div id="quickSellRateModal" class="modal fixed inset-0 bg-black/60 z-[148] items-center justify-center p-3">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200">
-            <div class="bg-slate-900 text-white px-4 py-3 flex justify-between items-center"><h3 class="font-bold text-sm">Sell Rate → Taka Rate Check</h3><button type="button" onclick="document.getElementById('quickSellRateModal').classList.remove('active')" class="text-xl font-bold px-2">&times;</button></div>
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl overflow-hidden border border-slate-200">
+            <div class="bg-slate-900 text-white px-4 py-3 flex justify-between items-center"><h3 class="font-bold text-sm">Sell Rate → Taka Rate Check (Full Breakdown)</h3><button type="button" onclick="document.getElementById('quickSellRateModal').classList.remove('active')" class="text-xl font-bold px-2">&times;</button></div>
             <div class="p-4 space-y-3 text-xs">
                 <div class="grid grid-cols-2 gap-2">
                     <div><label class="block font-bold text-slate-600 mb-1">Design No.</label><select id="qsr_design" onchange="renderQuickSellRateModal()" class="w-full border border-slate-300 p-2 rounded-xl font-bold text-sm"></select></div>
@@ -1507,7 +1560,7 @@
         <table style="margin-bottom:6px;">
             <tr><td style="font-weight:bold;">Total Base Salary Earned</td><td style="text-align:right; font-weight:bold;" id="slip_base">₹0</td></tr>
             <tr id="slip_extrapagar_row" style="display:none;"><td style="font-weight:bold;">Extra Machine Fixed Salary</td><td style="text-align:right; font-weight:bold;" id="slip_extrapagar">₹0</td></tr>
-            <tr><td style="font-weight:bold; color:#15803d;">Total Bonus (Machine / Frame / Alter)</td><td style="text-align:right; font-weight:bold; color:#15803d;" id="slip_bonus">₹0</td></tr>
+            <tr><td style="font-weight:bold; color:#15803d;">Total Bonus (Machine / Frame / Alter / Monthly)</td><td style="text-align:right; font-weight:bold; color:#15803d;" id="slip_bonus">₹0</td></tr>
             <tr><td style="font-weight:bold;">Opening Khata Balance</td><td style="text-align:right; font-weight:bold;" id="slip_prev">₹0</td></tr>
             <tr><td style="font-weight:bold; color:#dc2626;">Total Advance / Paid</td><td style="text-align:right; font-weight:bold; color:#dc2626;" id="slip_upad">-₹0</td></tr>
             <tr style="background-color:#fef08a;"><th style="text-align:left; font-size:13px;" id="slip_net_lbl">Net Payable Balance</th><th style="text-align:right; font-size:15px;" id="slip_net">₹0</th></tr>
@@ -1605,7 +1658,7 @@
                 tile_wmonth: "Monthly Bulk Entry", tile_wmonth_sub: "1 worker full month sheet",
                 tile_pagar: "Staff Passbook & Salary", tile_pagar_sub: "Statement, approval & advance",
                 tile_cash: "Office Cash Book", tile_cash_sub: "Staff + Bahar cash auto-synced",
-                tile_costing: "Design Costing Card", tile_costing_sub: "OCR scan, sell rate & photo PNG",
+                tile_costing: "Design Costing Card", tile_costing_sub: "2-layer rates, extra work & re-scan",
                 tile_reports: "Reports, Rating & PDFs", tile_reports_sub: "Compare, muster & salary register",
                 today_work_title: "Today's Production", live_mc_status: "Live Machine Status", full_grid: "Open Grid →",
                 all_shifts: "Both Shifts", day_shift: "Day", night_shift: "Night", all_cats: "All Categories", wa_report: "WA Report",
@@ -1680,7 +1733,7 @@
                 tile_wmonth: "માસિક બલ્ક એન્ટ્રી", tile_wmonth_sub: "1 વર્કર આખો મહિનો",
                 tile_pagar: "સ્ટાફ પાસબુક અને પગાર", tile_pagar_sub: "સ્ટેટમેન્ટ, અપ્રુવલ અને ઉપાડ",
                 tile_cash: "ઓફિસ રોકડા બુક", tile_cash_sub: "સ્ટાફ + બહાર ખાતા રોકડા ઓટો-સિંક",
-                tile_costing: "ડિઝાઇન કોસ્ટિંગ કાર્ડ", tile_costing_sub: "OCR સ્કેન, સેલ રેટ અને ફોટો PNG",
+                tile_costing: "ડિઝાઇન કોસ્ટિંગ કાર્ડ", tile_costing_sub: "2-લેયર ભાવ, એક્સ્ટ્રા કામ અને રી-સ્કેન",
                 tile_reports: "રિપોર્ટ્સ, રેટિંગ અને PDF", tile_reports_sub: "સરખામણી, મસ્ટર અને પગાર રજિસ્ટર",
                 today_work_title: "આજનું ઉત્પાદન", live_mc_status: "લાઇવ મશીન સ્થિતિ", full_grid: "ગ્રીડ ખોલો →",
                 all_shifts: "બંને શિફ્ટ", day_shift: "દિવસ", night_shift: "રાત", all_cats: "બધી કેટેગરી", wa_report: "WA રિપોર્ટ",
@@ -1821,7 +1874,9 @@
             { id: 'ExtraShared50', name: 'Extra Machine 50-50', dayMult: 0, salBasis: 'default', bonusType: 'stitch', bonusMult: 0.5, flatBonus: 0, isShared: true }
         ];
         const COST_SLOTS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
-        const DEFAULT_COST_RATES = [2.5, 2.25, 2, 1.75, 1.5, 1.25, 1, 0.8, 0.7, 0.6];
+        const DEFAULT_COST_RATES_L1 = [0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90];
+        const DEFAULT_COST_RATES_L2 = [0.80, 0.90, 1.00, 1.15, 1.30, 1.50, 1.70, 1.90, 2.10];
+        const DEFAULT_COST_RATES = [...DEFAULT_COST_RATES_L2];
         const DEFAULT_COST_MATERIALS = {
             sequin: [{ id: 'sq_3mm', name: '3 mm Sequin', rate: 0.0012 }, { id: 'sq_5mm', name: '5 mm Sequin', rate: 0.0041 }, { id: 'sq_fancy', name: 'Fancy Sequin', rate: 0.20 }],
             bead: [{ id: 'bd_a25', name: 'A-2.5 mm Bead', rate: 0.0175 }, { id: 'bd_b4', name: 'B-4 mm Bead', rate: 0.0351 }, { id: 'bd_c25', name: 'C-2.5MM Bead', rate: 0.0199 }, { id: 'bd_d2', name: 'D-2mm Bead', rate: 0.015 }, { id: 'bd_moti', name: 'Moti / Cut Dana', rate: 0.25 }]
@@ -1835,12 +1890,23 @@
         let paymentModes = JSON.parse(JSON.stringify(DEFAULT_PAYMENT_MODES));
         let machineNumbers = [], workerTypes = [], workers = [], designs = [], machineRules = [];
         let monthsCache = {}, financeCache = {};
-        let attendance = [], advanceData = [], cashBook = [], maintenanceLogs = [], machineIdleLogs = [], attExtras = {}, waSentLog = {}, salaryApprovals = {};
+        let attendance = [], advanceData = [], cashBook = [], maintenanceLogs = [], machineIdleLogs = [], attExtras = {}, waSentLog = {}, salaryApprovals = {}, monthlyCustomBonuses = {};
 
-        // CLOUD-SYNCED COSTING & BAHAR KHATA (JOB WORK)
-        let costingData = { parts: [], materials: JSON.parse(JSON.stringify(DEFAULT_COST_MATERIALS)), rates: [...DEFAULT_COST_RATES], activeRateIdx: 4, calc: { extraRs: 25, marginPct: 8, multMatByQty: true } };
+        // CLOUD-SYNCED COSTING (2 RATE LAYERS + EXTRA WORK + LINKED FOLDER INDEX) & BAHAR KHATA
+        let costingData = {
+            parts: [],
+            materials: JSON.parse(JSON.stringify(DEFAULT_COST_MATERIALS)),
+            ratesL1: [...DEFAULT_COST_RATES_L1],
+            ratesL2: [...DEFAULT_COST_RATES_L2],
+            activeLayer: 'L2',
+            cardLayer: 'L2',
+            activeRateIdx: 5,
+            calc: { extraRs: 25, marginPct: 8, extraWorkRs: 0, extraWorkLabel: '', multMatByQty: true },
+            scannedFiles: {}
+        };
         let jobWorkData = { parties: [], entries: [], payments: [] };
         let activeCostDesign = '', costPhotoFolderMap = {}, costSinglePhotoMap = {}, activeJwModalPartyId = '';
+        let linkedOptDirHandle = null, linkedPhotoDirHandle = null;
 
         let wmEditModeUnlocked = false, attPopupCtx = { machNo: '', dateStr: '', shift: '' }, currentAcWorkerId = null, stmtViewMode = 'month';
         let homeMcFilter = 'ALL', pagarGridFilter = 'ALL';
@@ -2046,9 +2112,9 @@
         async function saveAdminPassword(e) { e.preventDefault(); if (activeRole !== 'owner' || !requireLive()) return; adminPassword = String(document.getElementById('admin_pass').value || '').trim(); document.getElementById('admin_pass').value = ''; await saveMastersDoc(); showToast('✅ PIN Saved'); }
         function checkAdmin(promptMsg = null) { let p = prompt(promptMsg || t('pin_prompt')); if (p === null) return false; if (String(p).trim() !== String(adminPassword || '1234').trim()) { alert(t('wrong_pin')); return false; } return true; }
 
-        // ====== MONTH-WISE + COSTING + BAHAR KHATA CLOUD SYNC (BUG 4 & BUG 5 FIXED) ======
+        // ====== MONTH-WISE + COSTING + BAHAR KHATA CLOUD SYNC ======
         function rebuildMergedArrays() {
-            let aList = [], mList = [], iList = [], uList = [], cList = [], jwEList = [], jwPList = [], exMap = {}, waMap = {}, apMap = {};
+            let aList = [], mList = [], iList = [], uList = [], cList = [], jwEList = [], jwPList = [], exMap = {}, waMap = {}, apMap = {}, mcbMap = {};
             Object.keys(monthsCache).sort().forEach(ym => {
                 let d = monthsCache[ym]; if (!d) return;
                 if (Array.isArray(d.attendance)) aList.push(...d.attendance.filter(Boolean));
@@ -2064,13 +2130,13 @@
                 if (d.attExtras && typeof d.attExtras === 'object') Object.assign(exMap, d.attExtras);
                 if (d.waSentLog && typeof d.waSentLog === 'object') waMap[ym] = d.waSentLog;
                 if (d.salaryApprovals && typeof d.salaryApprovals === 'object') apMap[ym] = d.salaryApprovals;
+                if (d.monthlyCustomBonuses && typeof d.monthlyCustomBonuses === 'object') mcbMap[ym] = d.monthlyCustomBonuses;
             });
-            attExtras = exMap; waSentLog = waMap; salaryApprovals = apMap;
+            attExtras = exMap; waSentLog = waMap; salaryApprovals = apMap; monthlyCustomBonuses = mcbMap;
             maintenanceLogs = mList.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
             machineIdleLogs = iList; advanceData = uList; cashBook = cList;
             jobWorkData.entries = jwEList; jobWorkData.payments = jwPList;
 
-            // BUG 4 FIX: Always live-recalculate machine/frame/design bonus from latest attendance + customBonus from attExtras
             attendance = aList.map(a => {
                 let ex = attExtras[a.id];
                 let customB = (ex && ex.customBonus !== undefined) ? (parseFloat(ex.customBonus) || 0) : (parseFloat(a.customBonus) || 0);
@@ -2096,7 +2162,7 @@
             }
             if (needFinance && activeRole === 'owner' && !financeCache[ym]) {
                 tasks.push(withTimeout(uRef.collection('finance').doc(ym).get(), 12000).then(d => {
-                    financeCache[ym] = d.exists ? d.data() : { ym, advanceData: [], cashBook: [], jwEntries: [], jwPayments: [], attExtras: {}, waSentLog: {}, salaryApprovals: {} };
+                    financeCache[ym] = d.exists ? d.data() : { ym, advanceData: [], cashBook: [], jwEntries: [], jwPayments: [], attExtras: {}, waSentLog: {}, salaryApprovals: {}, monthlyCustomBonuses: {} };
                 }).catch(() => {}));
             }
             if (tasks.length) { await Promise.all(tasks); rebuildMergedArrays(); }
@@ -2144,9 +2210,13 @@
                         let c = doc.data();
                         if (Array.isArray(c.parts)) costingData.parts = c.parts.filter(Boolean);
                         if (c.materials?.sequin && c.materials?.bead) costingData.materials = c.materials;
-                        if (Array.isArray(c.rates) && c.rates.length === 10) costingData.rates = c.rates;
+                        if (Array.isArray(c.ratesL1) && c.ratesL1.length) costingData.ratesL1 = c.ratesL1;
+                        if (Array.isArray(c.ratesL2) && c.ratesL2.length) costingData.ratesL2 = c.ratesL2;
+                        if (c.activeLayer) costingData.activeLayer = c.activeLayer;
+                        if (c.cardLayer) costingData.cardLayer = c.cardLayer;
                         if (typeof c.activeRateIdx === 'number') costingData.activeRateIdx = c.activeRateIdx;
-                        if (c.calc) costingData.calc = { ...costingData.calc, ...c.calc };
+                        if (c.calc) costingData.calc = { extraRs: 0, marginPct: 0, extraWorkRs: 0, extraWorkLabel: '', multMatByQty: true, ...c.calc };
+                        if (c.scannedFiles && typeof c.scannedFiles === 'object') costingData.scannedFiles = c.scannedFiles;
                         if (currentView === 'v_costing') renderCostingView();
                     }
                 }, () => {}));
@@ -2173,7 +2243,7 @@
                 }, () => {}));
                 if (activeRole === 'owner') {
                     monthUnsubs.push(uRef.collection('finance').doc(ym).onSnapshot(doc => {
-                        financeCache[ym] = doc.exists ? doc.data() : { ym, advanceData: [], cashBook: [], jwEntries: [], jwPayments: [], attExtras: {}, waSentLog: {}, salaryApprovals: {} };
+                        financeCache[ym] = doc.exists ? doc.data() : { ym, advanceData: [], cashBook: [], jwEntries: [], jwPayments: [], attExtras: {}, waSentLog: {}, salaryApprovals: {}, monthlyCustomBonuses: {} };
                         rebuildMergedArrays(); refreshCurrentView();
                         if (!doc.metadata.fromCache && navigator.onLine) updateLiveLockUI(true, 'Live', 'text-emerald-600');
                     }, () => {}));
@@ -2272,6 +2342,7 @@
                 attExtras: mExtras,
                 waSentLog: waSentLog[ym] || {},
                 salaryApprovals: salaryApprovals[ym] || {},
+                monthlyCustomBonuses: monthlyCustomBonuses[ym] || {},
                 updatedAt: new Date().toISOString()
             });
             financeCache[ym] = payload;
@@ -2284,7 +2355,7 @@
         }
         async function clearCurrentMonthEntries() {
             let ym = getSelMonth();
-            if (activeRole !== 'owner' || !requireLive() || !checkAdmin() || !confirm(`Clear all Attendance, Advance, Cash, Bahar Khata, Approvals & Stop logs for ${getMonthName(ym)} only?`)) return;
+            if (activeRole !== 'owner' || !requireLive() || !checkAdmin() || !confirm(`Clear all Attendance, Advance, Cash, Bahar Khata, Approvals, Monthly Bonuses & Stop logs for ${getMonthName(ym)} only?`)) return;
             attendance = attendance.filter(a => !(a && String(a.date || '').startsWith(ym)));
             advanceData = advanceData.filter(u => !(u && String(u.date || '').startsWith(ym)));
             cashBook = cashBook.filter(c => !(c && String(c.date || '').startsWith(ym)));
@@ -2292,12 +2363,12 @@
             jobWorkData.payments = (jobWorkData.payments || []).filter(p => !(p && String(p.date || '').startsWith(ym)));
             maintenanceLogs = maintenanceLogs.filter(m => !(m && String(m.date || '').startsWith(ym)));
             machineIdleLogs = machineIdleLogs.filter(x => !(x && String(x.startDate || x.date || '').startsWith(ym)));
-            delete waSentLog[ym]; delete salaryApprovals[ym];
+            delete waSentLog[ym]; delete salaryApprovals[ym]; delete monthlyCustomBonuses[ym];
             await Promise.all([saveMonthFloorDoc(ym), saveMonthFinanceDoc(ym)]);
             refreshCurrentView(); showToast(`${ym} Cleared`);
         }
         function downloadBackupJSON() {
-            let payload = { appName: 'Stitch Studio', unitId: activeUnitId, unitProfile, backupDate: new Date().toISOString(), allMachineBonusOn, adminPassword, ownerWa, alterRule, paymentModes, machineNumbers, workerTypes, workers, designs, machineRules, attendance, advanceData, cashBook, maintenanceLogs, machineIdleLogs, waSentLog, salaryApprovals, costingData, jobWorkData };
+            let payload = { appName: 'Stitch Studio', unitId: activeUnitId, unitProfile, backupDate: new Date().toISOString(), allMachineBonusOn, adminPassword, ownerWa, alterRule, paymentModes, machineNumbers, workerTypes, workers, designs, machineRules, attendance, advanceData, cashBook, maintenanceLogs, machineIdleLogs, waSentLog, salaryApprovals, monthlyCustomBonuses, costingData, jobWorkData };
             let a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })); a.download = `${getUnitFilePrefix()}_Backup_${getTodayYMD()}.json`; a.click();
             showToast('Backup Downloaded');
         }
@@ -2325,7 +2396,8 @@
                     if (Array.isArray(d.machineIdleLogs)) machineIdleLogs = d.machineIdleLogs;
                     if (d.waSentLog && typeof d.waSentLog === 'object') waSentLog = d.waSentLog;
                     if (d.salaryApprovals && typeof d.salaryApprovals === 'object') salaryApprovals = d.salaryApprovals;
-                    if (d.costingData && typeof d.costingData === 'object') costingData = { ...costingData, ...d.costingData };
+                    if (d.monthlyCustomBonuses && typeof d.monthlyCustomBonuses === 'object') monthlyCustomBonuses = d.monthlyCustomBonuses;
+                    if (d.costingData && typeof d.costingData === 'object') costingData = { ...costingData, ...d.costingData, calc: { ...costingData.calc, ...(d.costingData.calc || {}) } };
                     if (d.jobWorkData && typeof d.jobWorkData === 'object') jobWorkData = { parties: d.jobWorkData.parties || [], entries: d.jobWorkData.entries || [], payments: d.jobWorkData.payments || [] };
                     migrateWorkersData(); updateBonusToggleUI(); fillAlterBonusForm();
                     await Promise.all([saveMastersDoc(), saveCostingDoc()]);
@@ -2337,7 +2409,8 @@
                         ...(jobWorkData.payments || []).map(x => String(x?.date || '').substring(0, 7)),
                         ...maintenanceLogs.map(m => String(m?.date || '').substring(0, 7)),
                         ...machineIdleLogs.map(x => String(x?.startDate || x?.date || '').substring(0, 7)),
-                        ...Object.keys(salaryApprovals || {})
+                        ...Object.keys(salaryApprovals || {}),
+                        ...Object.keys(monthlyCustomBonuses || {})
                     ].filter(y => y && y.length === 7));
                     for (let ym of allYms) { await saveMonthFloorDoc(ym); await saveMonthFinanceDoc(ym); }
                     refreshDropdowns(); resetAttDesignRows(); refreshCurrentView();
@@ -2490,16 +2563,7 @@
             if (!box) return;
             if (!dNo) { box.innerHTML = '<div class="text-slate-500">Pehle Costing mein design scan ya add karein.</div>'; return; }
             activeCostDesign = dNo;
-            let { totTaka, totMat } = calcCostActiveTotals();
-            if (totTaka <= 0) { box.innerHTML = '<div class="text-slate-500">Is design ke parts ka Taka 0 hai.</div>'; return; }
-            let afterMat = sell - totMat, takaRate = afterMat / totTaka;
-            let ex = parseFloat(costingData.calc?.extraRs) || 0, pct = parseFloat(costingData.calc?.marginPct) || 0;
-            let netTaka = ((sell / (1 + pct / 100)) - totMat - ex) / totTaka;
-            box.innerHTML = `<div class="flex justify-between"><span>Total Taka:</span><b>${Math.round(totTaka)}</b></div>
-                <div class="flex justify-between"><span>Material Cost (−):</span><b class="text-red-600">−₹${Math.round(totMat)}</b></div>
-                <div class="flex justify-between"><span>Bacha (Stitch Revenue):</span><b>₹${Math.round(afterMat)}</b></div>
-                <div class="pt-2 border-t border-slate-200 flex justify-between items-center text-sm"><span class="font-bold">Taka Rate:</span><span class="font-black text-base ${takaRate < 0.8 ? 'text-red-600' : 'text-emerald-700'}">₹${takaRate.toFixed(2)} / Taka</span></div>
-                ${(ex > 0 || pct > 0) ? `<div class="flex justify-between text-[11px] text-slate-500"><span>Extra (₹${ex}) + Margin (${pct}%) Hatake:</span><b>₹${netTaka.toFixed(2)} / Taka</b></div>` : ''}`;
+            box.innerHTML = buildSellRateBreakdownHtml(sell);
         }
         // ====== SHIFT LOCK & MACHINE SLOT LOCK ======
         function getMonthDiff(ymFrom, ymTo) {
@@ -2788,16 +2852,16 @@
             let status = document.getElementById('h_status')?.value || 'Full';
             if (status === 'Absent') { valEl.innerHTML = '₹0'; checkAttDupWarning(); return; }
             if (isPopupUsingAlterStandalone()) {
-                let aq = parseFloat(document.getElementById('h_alter_qty')?.value) || 0, ac = parseFloat(document.getElementById('h_alter_custom')?.value) || 0;
-                valEl.innerHTML = `₹${Math.round(calcAlterStandaloneBonus(aq, status) + ac)}<div class="text-[10px] font-semibold text-slate-500">Alter (${aq} ${alterRule.unit || 'Hour'})</div>`;
+                let aq = parseFloat(document.getElementById('h_alter_qty')?.value) || 0;
+                valEl.innerHTML = `₹${Math.round(calcAlterStandaloneBonus(aq, status))}<div class="text-[10px] font-semibold text-slate-500">Alter (${aq} ${alterRule.unit || 'Hour'})</div>`;
                 checkAttDupWarning(); return;
             }
             if (!isPopupUsingMachine()) { valEl.innerHTML = '₹0'; checkAttDupWarning(); return; }
             let date = document.getElementById('h_date')?.value || getTodayYMD(), pmObj = getPaymentMode(document.getElementById('h_mode')?.value), machine = document.getElementById('h_machine')?.value || '', mainNo = document.getElementById('h_machine_no')?.value || machine || 'M/C';
             let designItems = readAttDesignRows(), qty = parseFloat(document.getElementById('h_total_qty')?.value) || 0, frame = designItems.reduce((s, i) => s + i.frame, 0);
-            let designCode = designItems.map(i => i.design).filter(d => d && d !== '-').join(', ') || '-', customBonus = parseFloat(document.getElementById('h_custom')?.value) || 0;
+            let designCode = designItems.map(i => i.design).filter(d => d && d !== '-').join(', ') || '-';
             let pSplit = calcProductionSplit(pmObj, machine, designCode, qty, frame, date, status, designItems);
-            let tot = pSplit.total + customBonus, parts = [`${mainNo}:${pSplit.fixPagar > 0 ? 'S₹' + Math.round(pSplit.fixPagar) + '+' : ''}B₹${Math.round(pSplit.bonus + customBonus)}`];
+            let tot = pSplit.total, parts = [`${mainNo}:${pSplit.fixPagar > 0 ? 'S₹' + Math.round(pSplit.fixPagar) + '+' : ''}B₹${Math.round(pSplit.bonus)}`];
             if (document.getElementById('h_has_extra')?.checked) {
                 let e1 = calcProductionSplit(getPaymentMode(document.getElementById('h_extra_mode')?.value), document.getElementById('h_extra_machine')?.value, document.getElementById('h_extra_design')?.value || '-', parseFloat(document.getElementById('h_extra_qty')?.value) || 0, parseFloat(document.getElementById('h_extra_frame')?.value) || 0, date, status);
                 tot += e1.total; parts.push(`${document.getElementById('h_extra_machine_no')?.value || 'Ex1'}:₹${Math.round(e1.total)}`);
@@ -3318,7 +3382,7 @@
             window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
         }
 
-        // ====== PRODUCTION BONUS + SAVE ATTENDANCE (OVERWRITE-SAFE & GUARDED) ======
+        // ====== PRODUCTION BONUS + SAVE ATTENDANCE (DAILY CUSTOM BONUS REMOVED, OVERWRITE-SAFE) ======
         function toggleWorker2() { let m = document.getElementById('h_mode'), w2 = document.getElementById('worker2_div'); if (m && w2) w2.classList.toggle('hidden', !getPaymentMode(m.value).isShared); }
         function toggleExtraMachineBox() { let cb = document.getElementById('h_has_extra'), box = document.getElementById('extra_machine_box'); if (cb && box) { box.classList.toggle('hidden', !cb.checked); if (cb.checked) autoSelectMachineType('h_extra_machine_no', 'h_extra_machine', 'h_ex_run_heads'); } toggleExtraWorker2(); }
         function toggleExtraWorker2() { let cb = document.getElementById('h_has_extra'), em = document.getElementById('h_extra_mode'), ew2 = document.getElementById('extra_worker2_div'); if (em && ew2) ew2.classList.toggle('hidden', !(cb?.checked && getPaymentMode(em.value).isShared)); }
@@ -3414,7 +3478,8 @@
             let shiftCheck = validateWorkerShiftForDate(w1, date, shift, editId); if (!shiftCheck.ok) { alert(shiftCheck.msg); return; }
             if (!editId && attendance.some(a => a && a.workerId === w1 && a.date === date && (a.shift || 'Day') === shift && !String(a.id || '').includes('_EX2_') && !String(a.id || '').includes('_EX1P_') && !String(a.id || '').includes('_EX2P_')) && !confirm(`${date} (${shift}) already saved. Save again?`)) return;
 
-            let customBonus = activeRole === 'owner' ? (useAltStandalone ? (parseFloat(document.getElementById('h_alter_custom')?.value) || 0) : (parseFloat(document.getElementById('h_custom')?.value) || 0)) : 0;
+            let oldRecPre = editId ? attendance.find(a => a && a.id === editId) : null;
+            let customBonus = oldRecPre ? (parseFloat(oldRecPre.customBonus) || 0) : 0;
             let mode = 'Normal', machineNo = '', runningHeads = 0, machine = 'NONE', designCode = '-', qty = 0, frame = 0, designItems = [];
             let hasExtraMachine = false, extraMode = '', extraMachineNo = '', extraRunningHeads = 0, extraMachine = '', extraDesign = '-', extraQty = 0, extraFrame = 0, extraBonus = 0, extraPmObj = null, extraW2 = '';
             let hasExtra2 = false, extra2Mode = '', extra2MachineNo = '', extra2RunningHeads = 0, extra2Machine = '', extra2Design = '-', extra2Qty = 0, extra2Frame = 0, extra2Bonus = 0, extra2PmObj = null, extra2W2 = '';
@@ -3422,7 +3487,7 @@
 
             if (useAltStandalone && status !== 'Absent') {
                 qty = parseFloat(document.getElementById('h_alter_qty')?.value) || 0;
-                if (qty <= 0 && customBonus === 0) { alert('Enter Alter Hours / Pieces.'); return; }
+                if (qty <= 0) { alert('Enter Alter Hours / Pieces.'); return; }
                 machine = 'ALTER_BONUS'; machineNo = 'ALTER'; designCode = `Alter (${alterRule.unit || 'Hour'})`;
                 primaryBonus = calcAlterStandaloneBonus(qty, status);
             } else if (useMachine) {
@@ -3489,8 +3554,8 @@
                     attendance.push({ ...baseEntry, workerId: w1, finalBonus: primaryBonus + extraBonus + customBonus });
                     if (oldYm && oldYm !== ym) { touchedFloor.add(oldYm); touchedFin.add(oldYm); }
                 } else if (pmObj.isShared && useMachine) {
-                    let sc = customBonus / 2, se = (extraPmObj?.isShared ? extraBonus : extraBonus / 2), st = primaryBonus + se + sc;
-                    attendance.push({ ...baseEntry, workerId: w1, customBonus: sc, extraBonus: se, finalBonus: st }, { ...baseEntry, id: "A_" + (ts + 1), workerId: w2, customBonus: sc, extraBonus: se, finalBonus: st });
+                    let se = (extraPmObj?.isShared ? extraBonus : extraBonus / 2), st = primaryBonus + se;
+                    attendance.push({ ...baseEntry, workerId: w1, customBonus: 0, extraBonus: se, finalBonus: st }, { ...baseEntry, id: "A_" + (ts + 1), workerId: w2, customBonus: 0, extraBonus: se, finalBonus: st });
                 } else {
                     attendance.push({ ...baseEntry, workerId: w1, finalBonus: primaryBonus + extraBonus + customBonus });
                     if (hasExtraMachine && extraPmObj?.isShared && extraW2 && extraW2 !== w1) {
@@ -3538,13 +3603,13 @@
                 let isAltOnly = a.machine === 'ALTER_BONUS';
                 document.getElementById('h_use_alter_bonus').checked = isAltOnly;
                 document.getElementById('h_use_opt_extra').checked = !isAltOnly && !!(a.machine && a.machine !== 'NONE');
-                if (isAltOnly) { document.getElementById('h_alter_qty').value = a.qty || ''; document.getElementById('h_alter_custom').value = a.customBonus || 0; }
+                if (isAltOnly && document.getElementById('h_alter_qty')) document.getElementById('h_alter_qty').value = a.qty || '';
             }
             setSelSafe(document.getElementById('h_mode'), a.mode || 'Normal');
             if (a.machineNo && a.machineNo !== 'ALTER') setSelSafe(document.getElementById('h_machine_no'), a.machineNo);
             if (document.getElementById('h_run_heads')) document.getElementById('h_run_heads').value = a.runningHeads || getMachineHeads(a.machineNo) || '';
             if (a.machine && a.machine !== 'NONE' && a.machine !== 'ALTER_BONUS') setSelSafe(document.getElementById('h_machine'), a.machine);
-            document.getElementById('h_total_qty').value = a.qty || ''; document.getElementById('h_custom').value = a.customBonus || 0; document.getElementById('h_note').value = a.note === '-' ? '' : a.note;
+            document.getElementById('h_total_qty').value = a.qty || ''; document.getElementById('h_note').value = a.note === '-' ? '' : a.note;
             resetAttDesignRows((Array.isArray(a.designItems) && a.designItems.length) ? a.designItems : [{ design: a.design || '-', frame: a.frame || '' }]);
             document.getElementById('h_has_extra').checked = !!a.hasExtraMachine; document.getElementById('h_has_extra2').checked = false;
             if (a.hasExtraMachine) {
@@ -3585,13 +3650,45 @@
             document.getElementById('h_btn_save').innerHTML = `<i class="fa-solid fa-check mr-1"></i> <span>${t('save_entry')}</span>`;
             checkAttDupWarning(); toggleMachineFields(); toggleExtraMachineBox(); toggleExtraMachine2Box(); updateLiveBonusPreview();
         }
-        // ====== AUTO-DRAFT STORAGE & MONTHLY BULK ATTENDANCE ======
+        // ====== MONTHLY CUSTOM BONUS + AUTO-DRAFT & MONTHLY BULK ATTENDANCE ======
+        function getWorkerMonthlyCustomBonus(wId, ym) {
+            let rec = (monthlyCustomBonuses && monthlyCustomBonuses[ym] && monthlyCustomBonuses[ym][wId]) ? monthlyCustomBonuses[ym][wId] : null;
+            if (!rec) return { amount: 0, note: '' };
+            if (typeof rec === 'number') return { amount: rec, note: '' };
+            return { amount: parseFloat(rec.amount) || 0, note: String(rec.note || '') };
+        }
+        async function saveWmMonthlyCustomBonus(silent = false) {
+            if (activeRole !== 'owner' || !requireLive()) return false;
+            let wId = document.getElementById('wm_worker')?.value, ym = document.getElementById('wm_month')?.value || getSelMonth();
+            if (!wId || !ym) return false;
+            let amt = parseFloat(document.getElementById('wm_month_custom_bonus')?.value) || 0;
+            let note = (document.getElementById('wm_month_custom_note')?.value || '').trim();
+            const doSave = async () => {
+                await ensureMonthLoaded(ym, true);
+                let prev = monthlyCustomBonuses[ym]?.[wId];
+                if (!monthlyCustomBonuses[ym]) monthlyCustomBonuses[ym] = {};
+                if (amt === 0 && !note) delete monthlyCustomBonuses[ym][wId];
+                else monthlyCustomBonuses[ym][wId] = { amount: amt, note, updatedAt: new Date().toISOString() };
+                let ok = await saveMonthFinanceDoc(ym);
+                if (!ok) {
+                    if (prev) monthlyCustomBonuses[ym][wId] = prev; else delete monthlyCustomBonuses[ym][wId];
+                    return false;
+                }
+                if (!silent) { renderWorkerMonthBulkTable(true); showToast(amt === 0 ? 'Monthly Bonus Cleared' : `✅ Monthly Bonus ₹${amt} Saved`); }
+                return true;
+            };
+            if (silent) return await doSave();
+            let res = false;
+            await runGuarded(document.getElementById('wm_save_mcustom_btn'), async () => { res = await doSave(); });
+            return res;
+        }
+
         function getWmDraftStorageKey() { return `eup_draft_wm_${activeUnitId || 'def'}`; }
         function getWmDraftKey() { return `${document.getElementById('wm_worker')?.value || ''}|${document.getElementById('wm_month')?.value || getSelMonth()}|${document.getElementById('wm_shift')?.value || 'Day'}`; }
         function saveWmDraft() {
             try {
                 let key = getWmDraftKey(), rows = snapshotWmRows(), hasAny = false;
-                Object.values(rows).forEach(r => { if (r.chk || r.qty || r.frame || r.base || r.note || r.ex1Chk || r.ex1Qty || r.ex2Chk || r.ex2Qty || (r.custom && r.custom !== '0')) hasAny = true; });
+                Object.values(rows).forEach(r => { if (r.chk || r.qty || r.frame || r.base || r.note || r.ex1Chk || r.ex1Qty || r.ex2Chk || r.ex2Qty) hasAny = true; });
                 let top = {
                     mainNo: document.getElementById('wm_top_machno')?.value || '', mainRule: document.getElementById('wm_top_machine')?.value || '',
                     mainMode: document.getElementById('wm_top_mode')?.value || 'Normal', topW2: document.getElementById('wm_top_worker2')?.value || '',
@@ -3648,7 +3745,7 @@
             let prevAtt = [...attendance];
             attendance = attendance.filter(a => a && a.id !== mainId && (!ex2Id || a.id !== ex2Id));
             if (!(await saveMonthFloorDoc(ym))) { attendance = prevAtt; return; }
-            if (activeRole === 'owner') await saveMonthFinanceDoc(ym);
+            if (activeRole === 'owner' && orig && (orig.customBonus || 0) !== 0) await saveMonthFinanceDoc(ym);
             showToast('Deleted'); refreshCurrentView();
         }
         function applyWmExpectedShift() {
@@ -3759,7 +3856,7 @@
                     qty: tr.querySelector('.wm-qty')?.value || '', frame: tr.querySelector('.wm-frame')?.value || '',
                     ex1Chk: !!tr.querySelector('.wm-ex1-chk')?.checked, ex1MachNo: tr.querySelector('.wm-ex1-machno')?.value || '', ex1Des: tr.querySelector('.wm-ex1-des')?.value || '', ex1Qty: tr.querySelector('.wm-ex1-qty')?.value || '', ex1Fr: tr.querySelector('.wm-ex1-fr')?.value || '',
                     ex2Chk: !!tr.querySelector('.wm-ex2-chk')?.checked, ex2MachNo: tr.querySelector('.wm-ex2-machno')?.value || '', ex2Des: tr.querySelector('.wm-ex2-des')?.value || '', ex2Qty: tr.querySelector('.wm-ex2-qty')?.value || '', ex2Fr: tr.querySelector('.wm-ex2-fr')?.value || '',
-                    custom: tr.querySelector('.wm-custom')?.value || '0', note: tr.querySelector('.wm-note')?.value || ''
+                    note: tr.querySelector('.wm-note')?.value || ''
                 };
             });
             return snap;
@@ -3798,11 +3895,11 @@
             if (!isM && !isOpt) {
                 head.innerHTML = `<tr><th class="p-2 border-b text-center w-10">✓</th><th class="p-2 border-b w-52">${t('col_date')}</th><th class="p-2 border-b w-32">${t('lbl_status').replace(' *','')}</th><th class="p-2 border-b">${t('lbl_note')}</th></tr>`;
             } else if (isOpt) {
-                head.innerHTML = `<tr><th class="p-2 border-b text-center w-10">✓</th><th class="p-2 border-b w-52">${t('col_date')}</th><th class="p-2 border-b w-32">${t('lbl_status').replace(' *','')}</th><th class="p-2 border-b w-32">Alter ${alterRule.unit || 'Hour'}s</th>${isOwner ? `<th class="p-2 border-b w-24">${t('lbl_custom')}</th>` : ''}<th class="p-2 border-b">${t('lbl_note')}</th>${isOwner ? '<th class="p-2 border-b text-right w-24">Bonus</th>' : ''}</tr>`;
+                head.innerHTML = `<tr><th class="p-2 border-b text-center w-10">✓</th><th class="p-2 border-b w-52">${t('col_date')}</th><th class="p-2 border-b w-32">${t('lbl_status').replace(' *','')}</th><th class="p-2 border-b w-32">Alter ${alterRule.unit || 'Hour'}s</th><th class="p-2 border-b">${t('lbl_note')}</th>${isOwner ? '<th class="p-2 border-b text-right w-24">Bonus</th>' : ''}</tr>`;
             } else {
                 let ex1Th = useEx1 ? `<th class="p-2 border-b text-center w-10">Ex1</th><th class="p-2 border-b">Ex1 M/C</th><th class="p-2 border-b">Ex1 Des</th><th class="p-2 border-b">Ex1 St</th><th class="p-2 border-b">Ex1 Fr</th>` : '';
                 let ex2Th = useEx2 ? `<th class="p-2 border-b text-center w-10">Ex2</th><th class="p-2 border-b">Ex2 M/C</th><th class="p-2 border-b">Ex2 Des</th><th class="p-2 border-b">Ex2 St</th><th class="p-2 border-b">Ex2 Fr</th>` : '';
-                head.innerHTML = `<tr><th class="p-2 border-b text-center w-10">✓</th><th class="p-2 border-b min-w-[175px]">${t('col_date')}</th><th class="p-2 border-b">${t('lbl_status').replace(' *','')}</th><th class="p-2 border-b">Mode</th><th class="p-2 border-b">M/C No</th><th class="p-2 border-b">Rule</th><th class="p-2 border-b">Design</th><th class="p-2 border-b">Part (St)</th><th class="p-2 border-b">Total St</th><th class="p-2 border-b">Fr</th>${ex1Th}${ex2Th}${isOwner ? '<th class="p-2 border-b">Cust ₹</th>' : ''}<th class="p-2 border-b">Note</th>${isOwner ? '<th class="p-2 border-b text-right min-w-[95px]">Bonus</th>' : ''}</tr>`;
+                head.innerHTML = `<tr><th class="p-2 border-b text-center w-10">✓</th><th class="p-2 border-b min-w-[175px]">${t('col_date')}</th><th class="p-2 border-b">${t('lbl_status').replace(' *','')}</th><th class="p-2 border-b">Mode</th><th class="p-2 border-b">M/C No</th><th class="p-2 border-b">Rule</th><th class="p-2 border-b">Design</th><th class="p-2 border-b">Part (St)</th><th class="p-2 border-b">Total St</th><th class="p-2 border-b">Fr</th>${ex1Th}${ex2Th}<th class="p-2 border-b">Note</th>${isOwner ? '<th class="p-2 border-b text-right min-w-[95px]">Bonus</th>' : ''}</tr>`;
             }
 
             let pmOpts = paymentModes.filter(Boolean).map(pm => `<option value="${escHtml(pm.id)}">${escHtml(pm.name)}</option>`).join('');
@@ -3847,19 +3944,24 @@
                 if (!isM && !isOpt) {
                     rowsHtml += `<tr class="wm-att-row ${rowCls}" data-date="${dateStr}" data-issun="${isSun}" data-ismach="false" data-prodmode="false" data-exists="${exists}" data-dirty="false" data-otherhit="${otherHit}" ${dataIds}><td class="p-2 text-center">${chkCell}</td><td class="p-2 font-semibold whitespace-nowrap">${dateStr} (${dayName})${sunTag}${otherTag}${savedActions}</td><td class="p-1.5"><select class="wm-status w-full border border-slate-200 p-1.5 rounded bg-white font-semibold" ${disAttr} onchange="onWmRowChange(this, true)"><option value="Full">${t('st_full')}</option><option value="Half">${t('st_half')}</option><option value="Absent">${t('st_absent')}</option></select></td><td class="p-1.5"><input type="text" class="wm-note w-full border border-slate-200 p-1.5 rounded bg-white" ${disAttr} oninput="onWmNoteEdit(this)"></td></tr>`;
                 } else if (isOpt) {
-                    rowsHtml += `<tr class="wm-att-row ${rowCls}" data-date="${dateStr}" data-issun="${isSun}" data-ismach="false" data-prodmode="optional" data-exists="${exists}" data-dirty="false" data-otherhit="${otherHit}" ${dataIds}><td class="p-2 text-center">${chkCell}</td><td class="p-2 font-semibold whitespace-nowrap">${dateStr} (${dayName})${sunTag}${otherTag}${savedActions}</td><td class="p-1.5"><select class="wm-status w-full border border-slate-200 p-1.5 rounded bg-white font-semibold" ${disAttr} onchange="onWmRowChange(this, true)"><option value="Full">${t('st_full')}</option><option value="Half">${t('st_half')}</option><option value="Absent">${t('st_absent')}</option></select></td><td class="p-1.5"><input type="number" step="any" class="wm-qty w-full border border-slate-300 p-1.5 rounded bg-white font-bold" ${disAttr} placeholder="0" oninput="onWmRowChange(this, true)"></td>${isOwner ? `<td class="p-1.5"><input type="number" class="wm-custom w-full border border-slate-200 p-1.5 rounded bg-white" ${disAttr} value="0" oninput="onWmRowChange(this, true)"></td>` : ''}<td class="p-1.5"><input type="text" class="wm-note w-full border border-slate-200 p-1.5 rounded bg-white" ${disAttr} oninput="onWmNoteEdit(this)"></td>${isOwner ? `<td class="p-1.5 text-right font-bold text-slate-900 wm-est">${vis ? '₹0' : '₹••••'}</td>` : ''}</tr>`;
+                    rowsHtml += `<tr class="wm-att-row ${rowCls}" data-date="${dateStr}" data-issun="${isSun}" data-ismach="false" data-prodmode="optional" data-exists="${exists}" data-dirty="false" data-otherhit="${otherHit}" ${dataIds}><td class="p-2 text-center">${chkCell}</td><td class="p-2 font-semibold whitespace-nowrap">${dateStr} (${dayName})${sunTag}${otherTag}${savedActions}</td><td class="p-1.5"><select class="wm-status w-full border border-slate-200 p-1.5 rounded bg-white font-semibold" ${disAttr} onchange="onWmRowChange(this, true)"><option value="Full">${t('st_full')}</option><option value="Half">${t('st_half')}</option><option value="Absent">${t('st_absent')}</option></select></td><td class="p-1.5"><input type="number" step="any" class="wm-qty w-full border border-slate-300 p-1.5 rounded bg-white font-bold" ${disAttr} placeholder="0" oninput="onWmRowChange(this, true)"></td><td class="p-1.5"><input type="text" class="wm-note w-full border border-slate-200 p-1.5 rounded bg-white" ${disAttr} oninput="onWmNoteEdit(this)"></td>${isOwner ? `<td class="p-1.5 text-right font-bold text-slate-900 wm-est">${vis ? '₹0' : '₹••••'}</td>` : ''}</tr>`;
                 } else {
                     let ex1Td = useEx1 ? `<td class="p-1 text-center bg-slate-50"><input type="checkbox" class="wm-ex1-chk w-4 h-4 accent-slate-900" ${disAttr} onchange="onWmExDayCheck(this, 1)"></td><td class="p-1 bg-slate-50"><select class="wm-ex1-machno w-full border border-slate-200 p-1.5 rounded bg-white font-bold" ${disAttr} onchange="onWmRowChange(this, true)">${mnOpts}</select></td><td class="p-1 bg-slate-50"><input type="text" list="att_base_designs_list" class="wm-ex1-des w-full border border-slate-200 p-1.5 rounded bg-white font-bold" ${disAttr} placeholder="Des" oninput="onWmExInput(this, 1)"></td><td class="p-1 bg-slate-50"><input type="number" step="any" class="wm-ex1-qty w-full border border-slate-300 p-1.5 rounded bg-white font-bold" ${disAttr} placeholder="0" oninput="onWmExInput(this, 1)"></td><td class="p-1 bg-slate-50"><input type="number" class="wm-ex1-fr w-full border border-slate-200 p-1.5 rounded bg-white" ${disAttr} placeholder="0" oninput="onWmExInput(this, 1)"></td>` : '';
                     let ex2Td = useEx2 ? `<td class="p-1 text-center bg-slate-50"><input type="checkbox" class="wm-ex2-chk w-4 h-4 accent-slate-900" ${disAttr} onchange="onWmExDayCheck(this, 2)"></td><td class="p-1 bg-slate-50"><select class="wm-ex2-machno w-full border border-slate-200 p-1.5 rounded bg-white font-bold" ${disAttr} onchange="onWmRowChange(this, true)">${mnOpts}</select></td><td class="p-1 bg-slate-50"><input type="text" list="att_base_designs_list" class="wm-ex2-des w-full border border-slate-200 p-1.5 rounded bg-white font-bold" ${disAttr} placeholder="Des" oninput="onWmExInput(this, 2)"></td><td class="p-1 bg-slate-50"><input type="number" step="any" class="wm-ex2-qty w-full border border-slate-300 p-1.5 rounded bg-white font-bold" ${disAttr} placeholder="0" oninput="onWmExInput(this, 2)"></td><td class="p-1 bg-slate-50"><input type="number" class="wm-ex2-fr w-full border border-slate-200 p-1.5 rounded bg-white" ${disAttr} placeholder="0" oninput="onWmExInput(this, 2)"></td>` : '';
-                    rowsHtml += `<tr class="wm-att-row ${rowCls}" data-date="${dateStr}" data-issun="${isSun}" data-ismach="true" data-prodmode="true" data-exists="${exists}" data-dirty="false" data-otherhit="${otherHit}" ${dataIds}><td class="p-1.5 text-center">${chkCell}</td><td class="p-1.5 font-semibold whitespace-nowrap">${dateStr} (${dayName})${sunTag}${otherTag}${savedActions}${extraPills}</td><td class="p-1"><select class="wm-status w-full border border-slate-200 p-1.5 rounded bg-white font-semibold" ${disAttr} onchange="onWmRowChange(this, true)"><option value="Full">${t('st_full')}</option><option value="Half">${t('st_half')}</option><option value="Absent">${t('st_absent')}</option></select></td><td class="p-1"><select class="wm-mode w-full border border-slate-200 p-1.5 rounded bg-white" ${disAttr} onchange="onWmRowModeChange(this)">${pmOpts}</select></td><td class="p-1"><select class="wm-machno w-full border border-slate-200 p-1.5 rounded bg-white font-bold" ${disAttr} onchange="onWmMachNoChange(this)">${mnOpts}</select></td><td class="p-1"><select class="wm-machine w-full border border-slate-200 p-1.5 rounded bg-white" ${disAttr} onchange="onWmRowChange(this, true)">${machOpts}</select></td><td class="p-1"><input type="text" list="att_base_designs_list" class="wm-base w-full border border-slate-200 p-1.5 rounded bg-white font-bold" ${disAttr} placeholder="1320" oninput="onWmBaseInput(this)"></td><td class="p-1"><select class="wm-design w-full border border-slate-200 p-1.5 rounded bg-white font-bold" ${disAttr} onchange="onWmRowChange(this, true)"><option value="">Manual</option></select></td><td class="p-1"><input type="number" step="any" class="wm-qty w-full border border-slate-300 p-1.5 rounded bg-white font-bold" ${disAttr} placeholder="0" oninput="onWmRowChange(this, true)"></td><td class="p-1"><input type="number" class="wm-frame w-full border border-slate-200 p-1.5 rounded bg-white font-bold" ${disAttr} placeholder="0" oninput="onWmRowChange(this, true)"></td>${ex1Td}${ex2Td}${isOwner ? `<td class="p-1"><input type="number" class="wm-custom w-full border border-slate-200 p-1.5 rounded bg-white" ${disAttr} value="0" oninput="onWmRowChange(this, true)"></td>` : ''}<td class="p-1"><input type="text" class="wm-note w-full border border-slate-200 p-1.5 rounded bg-white" ${disAttr} oninput="onWmNoteEdit(this)"></td>${isOwner ? `<td class="p-1.5 text-right font-bold text-slate-900 wm-est">${vis ? '₹0' : '₹••••'}</td>` : ''}</tr>`;
+                    rowsHtml += `<tr class="wm-att-row ${rowCls}" data-date="${dateStr}" data-issun="${isSun}" data-ismach="true" data-prodmode="true" data-exists="${exists}" data-dirty="false" data-otherhit="${otherHit}" ${dataIds}><td class="p-1.5 text-center">${chkCell}</td><td class="p-1.5 font-semibold whitespace-nowrap">${dateStr} (${dayName})${sunTag}${otherTag}${savedActions}${extraPills}</td><td class="p-1"><select class="wm-status w-full border border-slate-200 p-1.5 rounded bg-white font-semibold" ${disAttr} onchange="onWmRowChange(this, true)"><option value="Full">${t('st_full')}</option><option value="Half">${t('st_half')}</option><option value="Absent">${t('st_absent')}</option></select></td><td class="p-1"><select class="wm-mode w-full border border-slate-200 p-1.5 rounded bg-white" ${disAttr} onchange="onWmRowModeChange(this)">${pmOpts}</select></td><td class="p-1"><select class="wm-machno w-full border border-slate-200 p-1.5 rounded bg-white font-bold" ${disAttr} onchange="onWmMachNoChange(this)">${mnOpts}</select></td><td class="p-1"><select class="wm-machine w-full border border-slate-200 p-1.5 rounded bg-white" ${disAttr} onchange="onWmRowChange(this, true)">${machOpts}</select></td><td class="p-1"><input type="text" list="att_base_designs_list" class="wm-base w-full border border-slate-200 p-1.5 rounded bg-white font-bold" ${disAttr} placeholder="1320" oninput="onWmBaseInput(this)"></td><td class="p-1"><select class="wm-design w-full border border-slate-200 p-1.5 rounded bg-white font-bold" ${disAttr} onchange="onWmRowChange(this, true)"><option value="">Manual</option></select></td><td class="p-1"><input type="number" step="any" class="wm-qty w-full border border-slate-300 p-1.5 rounded bg-white font-bold" ${disAttr} placeholder="0" oninput="onWmRowChange(this, true)"></td><td class="p-1"><input type="number" class="wm-frame w-full border border-slate-200 p-1.5 rounded bg-white font-bold" ${disAttr} placeholder="0" oninput="onWmRowChange(this, true)"></td>${ex1Td}${ex2Td}<td class="p-1"><input type="text" class="wm-note w-full border border-slate-200 p-1.5 rounded bg-white" ${disAttr} oninput="onWmNoteEdit(this)"></td>${isOwner ? `<td class="p-1.5 text-right font-bold text-slate-900 wm-est">${vis ? '₹0' : '₹••••'}</td>` : ''}</tr>`;
                 }
             }
             tbody.innerHTML = rowsHtml;
+
+            let mcb = getWorkerMonthlyCustomBonus(w.id, ym);
+            if (document.getElementById('wm_month_custom_bonus')) document.getElementById('wm_month_custom_bonus').value = mcb.amount || '';
+            if (document.getElementById('wm_month_custom_note')) document.getElementById('wm_month_custom_note').value = mcb.note || '';
 
             if (sumBar) {
                 let wMonthAtt = attendance.filter(a => a && a.workerId === w.id && a.date && a.date.startsWith(ym));
                 let mcPills = isOwner ? renderMachineBreakdownPillsHtml(buildWorkerMachineBreakdown(w, ym, wMonthAtt), true, w.id) : '';
                 let shiftWarn = (expShift.lockedThisMonth && expShift.shift !== shift) ? `<div class="bg-red-50 border border-red-200 text-red-700 px-2.5 py-1 rounded-lg font-bold">${escHtml(w.name)}: ${ym} (${expShift.shift} locked)</div>` : '';
+                let totDispBon = mBon + (mcb.amount || 0);
                 sumBar.innerHTML = `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5 text-xs">
                     ${shiftWarn}
                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -3869,7 +3971,7 @@
                             <span class="bg-white border border-slate-200 px-2 py-0.5 rounded">H:${mHalf}</span>
                             <span class="bg-white border border-slate-200 px-2 py-0.5 rounded text-red-600">A:${mAbs}</span>
                             ${(isM || isOpt) ? `<span class="bg-white border border-slate-200 px-2 py-0.5 rounded">${isM ? mSt.toLocaleString('en-IN') + ' st' : mAlt + ' ' + (alterRule.unit || 'Hr')}</span>` : ''}
-                            ${isOwner && (isM || isOpt) ? `<span class="bg-slate-900 text-white px-2 py-0.5 rounded font-bold">${vis ? '₹' + Math.round(mBon) : '₹••••'}</span><button type="button" onclick="toggleWorkerSalaryEye('${escAttr(w.id)}', event)" class="ss-btn-ghost px-2 py-0.5 rounded"><i class="fa-solid ${vis ? 'fa-eye' : 'fa-eye-slash'}"></i></button>` : ''}
+                            ${isOwner && (isM || isOpt || mcb.amount !== 0) ? `<span class="bg-slate-900 text-white px-2 py-0.5 rounded font-bold">${vis ? '₹' + Math.round(totDispBon) : '₹••••'}</span><button type="button" onclick="toggleWorkerSalaryEye('${escAttr(w.id)}', event)" class="ss-btn-ghost px-2 py-0.5 rounded"><i class="fa-solid ${vis ? 'fa-eye' : 'fa-eye-slash'}"></i></button>` : ''}
                         </div>
                     </div>
                     ${mcPills ? `<div class="pt-1 border-t border-slate-200">${mcPills}</div>` : ''}
@@ -3886,7 +3988,6 @@
                     if (tr.querySelector('.wm-note')) tr.querySelector('.wm-note').value = sDirty ? sDirty.note : ((a.note && a.note !== '-') ? a.note : '');
                     if (isOpt) {
                         if (tr.querySelector('.wm-qty')) tr.querySelector('.wm-qty').value = sDirty ? sDirty.qty : (a.qty || 0);
-                        if (tr.querySelector('.wm-custom')) tr.querySelector('.wm-custom').value = sDirty ? sDirty.custom : (a.customBonus || 0);
                         let estEl = tr.querySelector('.wm-est'); if (estEl && !sDirty) estEl.innerText = vis ? ('₹' + Math.round(a.finalBonus || 0)) : '₹••••';
                     } else if (isM) {
                         setWmSelVal(tr.querySelector('.wm-mode'), sDirty ? sDirty.mode : (a.mode || 'Normal'));
@@ -3897,7 +3998,6 @@
                         setWmSelVal(tr.querySelector('.wm-design'), desStr);
                         if (tr.querySelector('.wm-qty')) tr.querySelector('.wm-qty').value = sDirty ? sDirty.qty : (a.qty || 0);
                         if (tr.querySelector('.wm-frame')) tr.querySelector('.wm-frame').value = sDirty ? sDirty.frame : (a.frame || 0);
-                        if (tr.querySelector('.wm-custom')) tr.querySelector('.wm-custom').value = sDirty ? sDirty.custom : (a.customBonus || 0);
                         if (useEx1) {
                             if (tr.querySelector('.wm-ex1-chk')) tr.querySelector('.wm-ex1-chk').checked = sDirty ? !!sDirty.ex1Chk : !!a.hasExtraMachine;
                             setWmSelVal(tr.querySelector('.wm-ex1-machno'), sDirty ? sDirty.ex1MachNo : (a.hasExtraMachine ? (a.extraMachineNo || topEx1No) : topEx1No));
@@ -3916,13 +4016,13 @@
                         if (estEl && !sDirty) {
                             if (!vis) estEl.innerText = '₹••••';
                             else {
-                                let mBon = (a.finalBonus || 0) - (a.extraBonus || 0), e1Bon = a.hasExtraMachine ? (a.extraBonus || 0) : 0, e2Bon = ex2 ? (ex2.finalBonus || 0) : 0;
+                                let mBonR = (a.finalBonus || 0) - (a.extraBonus || 0), e1Bon = a.hasExtraMachine ? (a.extraBonus || 0) : 0, e2Bon = ex2 ? (ex2.finalBonus || 0) : 0;
                                 if (a.hasExtraMachine || ex2) {
-                                    let lines = [`<div class="text-[10px]">${escHtml(a.machineNo || 'M')}:₹${Math.round(mBon)}</div>`];
+                                    let lines = [`<div class="text-[10px]">${escHtml(a.machineNo || 'M')}:₹${Math.round(mBonR)}</div>`];
                                     if (a.hasExtraMachine) lines.push(`<div class="text-[10px] text-slate-500">${escHtml(a.extraMachineNo || 'Ex1')}:₹${Math.round(e1Bon)}</div>`);
                                     if (ex2) lines.push(`<div class="text-[10px] text-slate-500">${escHtml(ex2.machineNo || 'Ex2')}:₹${Math.round(e2Bon)}</div>`);
                                     estEl.innerHTML = lines.join('');
-                                } else estEl.innerText = '₹' + Math.round(mBon);
+                                } else estEl.innerText = '₹' + Math.round(mBonR);
                             }
                         }
                     }
@@ -3935,7 +4035,6 @@
                         if (tr.querySelector('.wm-chk')) tr.querySelector('.wm-chk').checked = !!s.chk;
                         if (tr.querySelector('.wm-status') && s.status) tr.querySelector('.wm-status').value = s.status;
                         if (tr.querySelector('.wm-qty') && s.qty !== undefined) tr.querySelector('.wm-qty').value = s.qty;
-                        if (tr.querySelector('.wm-custom') && s.custom !== undefined) tr.querySelector('.wm-custom').value = s.custom;
                         if (tr.querySelector('.wm-note')) tr.querySelector('.wm-note').value = s.note || '';
                         if (isOpt) onWmRowChange(tr.querySelector('.wm-status'), false, true);
                     }
@@ -3964,7 +4063,6 @@
                     if (tr.querySelector('.wm-ex2-des')) tr.querySelector('.wm-ex2-des').value = s.ex2Des;
                     if (tr.querySelector('.wm-ex2-qty')) tr.querySelector('.wm-ex2-qty').value = s.ex2Qty;
                     if (tr.querySelector('.wm-ex2-fr')) tr.querySelector('.wm-ex2-fr').value = s.ex2Fr;
-                    if (tr.querySelector('.wm-custom')) tr.querySelector('.wm-custom').value = s.custom;
                     if (tr.querySelector('.wm-note')) tr.querySelector('.wm-note').value = s.note;
                     onWmRowChange(tr.querySelector('.wm-status'), false, true);
                 }
@@ -4015,11 +4113,10 @@
             if (estEl && (isM || isOpt)) {
                 if (!isSalaryVisibleFor(wId)) estEl.innerText = '₹••••';
                 else if (isOpt) {
-                    let cust = parseFloat(tr.querySelector('.wm-custom')?.value) || 0;
-                    estEl.innerText = '₹' + Math.round(calcAlterStandaloneBonus(mainQty, st) + cust);
+                    estEl.innerText = '₹' + Math.round(calcAlterStandaloneBonus(mainQty, st));
                 } else {
-                    let cust = parseFloat(tr.querySelector('.wm-custom')?.value) || 0, mainNo = tr.querySelector('.wm-machno')?.value || 'M';
-                    let mainBon = calcProductionBonus(getPaymentMode(tr.querySelector('.wm-mode').value), tr.querySelector('.wm-machine').value, tr.querySelector('.wm-design').value || '-', mainQty, parseFloat(tr.querySelector('.wm-frame').value) || 0, tr.dataset.date, st) + cust;
+                    let mainNo = tr.querySelector('.wm-machno')?.value || 'M';
+                    let mainBon = calcProductionBonus(getPaymentMode(tr.querySelector('.wm-mode').value), tr.querySelector('.wm-machine').value, tr.querySelector('.wm-design').value || '-', mainQty, parseFloat(tr.querySelector('.wm-frame').value) || 0, tr.dataset.date, st);
                     let ex1Bon = 0, ex2Bon = 0, hasEx1 = document.getElementById('wm_use_ex1')?.checked && ex1Active && st !== 'Absent', hasEx2 = document.getElementById('wm_use_ex2')?.checked && ex2Active && st !== 'Absent';
                     if (hasEx1) ex1Bon = calcProductionBonus(getPaymentMode(document.getElementById('wm_ex1_mode')?.value || 'ExtraStitch'), document.getElementById('wm_ex1_machine')?.value || tr.querySelector('.wm-machine').value, (tr.querySelector('.wm-ex1-des')?.value || '').trim() || '-', parseFloat(tr.querySelector('.wm-ex1-qty')?.value) || 0, parseFloat(tr.querySelector('.wm-ex1-fr')?.value) || 0, tr.dataset.date, st);
                     if (hasEx2) ex2Bon = calcProductionBonus(getPaymentMode(document.getElementById('wm_ex2_mode')?.value || 'ExtraStitch'), document.getElementById('wm_ex2_machine')?.value || tr.querySelector('.wm-machine').value, (tr.querySelector('.wm-ex2-des')?.value || '').trim() || '-', parseFloat(tr.querySelector('.wm-ex2-qty')?.value) || 0, parseFloat(tr.querySelector('.wm-ex2-fr')?.value) || 0, tr.dataset.date, st);
@@ -4085,14 +4182,23 @@
             if ((getPaymentMode(ex2ModeId).dayMult ?? 0) !== 0) ex2ModeId = 'ExtraStitch';
             let topW2 = document.getElementById('wm_top_worker2')?.value || '', ex1W2 = document.getElementById('wm_ex1_worker2')?.value || '', ex2W2 = document.getElementById('wm_ex2_worker2')?.value || '';
             let selectedRows = Array.from(document.querySelectorAll('#wm_att_body .wm-att-row')).filter(tr => tr.querySelector('.wm-chk')?.checked && !tr.querySelector('.wm-chk')?.disabled);
-            if (!selectedRows.length) return;
+
+            let curMcb = getWorkerMonthlyCustomBonus(wId, ym);
+            let typedMcbAmt = activeRole === 'owner' ? (parseFloat(document.getElementById('wm_month_custom_bonus')?.value) || 0) : curMcb.amount;
+            let typedMcbNote = activeRole === 'owner' ? (document.getElementById('wm_month_custom_note')?.value || '').trim() : curMcb.note;
+            let mcbChanged = activeRole === 'owner' && (typedMcbAmt !== curMcb.amount || typedMcbNote !== curMcb.note);
+
+            if (!selectedRows.length) {
+                if (mcbChanged) { await saveWmMonthlyCustomBonus(false); return; }
+                return;
+            }
 
             let newRowsOnly = selectedRows.filter(tr => tr.dataset.exists !== 'true');
             if (newRowsOnly.some(tr => tr.dataset.ismach === 'true' && getPaymentMode(tr.querySelector('.wm-mode')?.value).isShared) && (!topW2 || topW2 === wId)) { alert("Select different 2nd Partner for Main 50-50."); return; }
             if (useEx1 && getPaymentMode(ex1ModeId).isShared && newRowsOnly.some(tr => tr.querySelector('.wm-ex1-chk')?.checked && tr.querySelector('.wm-status')?.value !== 'Absent') && (!ex1W2 || ex1W2 === wId)) { alert("Select different 2nd Partner for Ex-1 50-50."); return; }
             if (useEx2 && getPaymentMode(ex2ModeId).isShared && newRowsOnly.some(tr => tr.querySelector('.wm-ex2-chk')?.checked && tr.querySelector('.wm-status')?.value !== 'Absent') && (!ex2W2 || ex2W2 === wId)) { alert("Select different 2nd Partner for Ex-2 50-50."); return; }
 
-            let topW2Obj = workers.find(x => x && x.id === topW2), toAdd = [], toReplaceIds = new Set(), errs = [], ts = Date.now(), updatedCount = 0, addedCount = 0, anyCustomChanged = false;
+            let topW2Obj = workers.find(x => x && x.id === topW2), toAdd = [], toReplaceIds = new Set(), errs = [], ts = Date.now(), updatedCount = 0, addedCount = 0;
             selectedRows.forEach((tr, i) => {
                 let date = tr.dataset.date, isExisting = tr.dataset.exists === 'true', mainId = tr.dataset.mainid || '', ex2Id = tr.dataset.ex2id || '';
                 let sChk = validateWorkerShiftForDate(wId, date, shift, mainId); if (!sChk.ok) { errs.push(`${date}: ${sChk.msg}`); return; }
@@ -4101,6 +4207,8 @@
                 let isM = tr.dataset.ismach === 'true', isOpt = tr.dataset.prodmode === 'optional', status = tr.querySelector('.wm-status').value, note = (tr.querySelector('.wm-note').value || '').trim();
                 if ((status === 'Half' || status === 'Absent') && (!note || note === '-')) { errs.push(`${date}: Remarks required.`); return; }
                 if (!note) note = '-';
+                let origAtt = isExisting ? attendance.find(a => a && a.id === mainId) : null;
+                let keepCust = origAtt ? (parseFloat(origAtt.customBonus) || 0) : 0;
 
                 if (!isM && !isOpt) {
                     if (isExisting && mainId) { toReplaceIds.add(mainId); updatedCount++; } else addedCount++;
@@ -4108,22 +4216,19 @@
                     return;
                 }
                 if (isOpt) {
-                    let aq = parseFloat(tr.querySelector('.wm-qty')?.value) || 0, ac = activeRole === 'owner' ? (parseFloat(tr.querySelector('.wm-custom')?.value) || 0) : 0;
-                    if (ac !== 0 || isExisting) anyCustomChanged = true;
-                    let hasAlt = status !== 'Absent' && (aq > 0 || ac !== 0), fBon = hasAlt ? (calcAlterStandaloneBonus(aq, status) + ac) : 0;
+                    let aq = parseFloat(tr.querySelector('.wm-qty')?.value) || 0;
+                    let hasAlt = status !== 'Absent' && (aq > 0 || keepCust !== 0), fBon = hasAlt ? (calcAlterStandaloneBonus(aq, status) + keepCust) : 0;
                     if (isExisting && mainId) { toReplaceIds.add(mainId); updatedCount++; } else addedCount++;
-                    toAdd.push({ id: isExisting && mainId ? mainId : `A_WM_${ts}_${i}`, workerId: wId, date, shift, status, lotNo: '', mode: 'Normal', machineNo: hasAlt ? 'ALTER' : '', runningHeads: 0, machine: hasAlt ? 'ALTER_BONUS' : 'NONE', design: hasAlt ? `Alter (${alterRule.unit || 'Hour'})` : '-', designItems: [], frame: 0, qty: hasAlt ? aq : 0, customBonus: hasAlt ? ac : 0, note, finalBonus: fBon, hasExtraMachine: false });
+                    toAdd.push({ id: isExisting && mainId ? mainId : `A_WM_${ts}_${i}`, workerId: wId, date, shift, status, lotNo: '', mode: 'Normal', machineNo: hasAlt ? 'ALTER' : '', runningHeads: 0, machine: hasAlt ? 'ALTER_BONUS' : 'NONE', design: hasAlt ? `Alter (${alterRule.unit || 'Hour'})` : '-', designItems: [], frame: 0, qty: hasAlt ? aq : 0, customBonus: hasAlt ? keepCust : 0, note, finalBonus: fBon, hasExtraMachine: false });
                     return;
                 }
-                let mode = tr.querySelector('.wm-mode').value, pmObj = getPaymentMode(mode), machine = tr.querySelector('.wm-machine').value, baseVal = (tr.querySelector('.wm-base')?.value || '').trim(), design = tr.querySelector('.wm-design').value || baseVal || '-', qty = parseFloat(tr.querySelector('.wm-qty').value) || 0, frame = parseFloat(tr.querySelector('.wm-frame').value) || 0, customBonus = activeRole === 'owner' ? (parseFloat(tr.querySelector('.wm-custom')?.value) || 0) : 0;
-                if (customBonus !== 0 || isExisting) anyCustomChanged = true;
+                let mode = tr.querySelector('.wm-mode').value, pmObj = getPaymentMode(mode), machine = tr.querySelector('.wm-machine').value, baseVal = (tr.querySelector('.wm-base')?.value || '').trim(), design = tr.querySelector('.wm-design').value || baseVal || '-', qty = parseFloat(tr.querySelector('.wm-qty').value) || 0, frame = parseFloat(tr.querySelector('.wm-frame').value) || 0;
                 let ex1Checked = useEx1 && status !== 'Absent' && !!tr.querySelector('.wm-ex1-chk')?.checked, ex2Checked = useEx2 && status !== 'Absent' && !!tr.querySelector('.wm-ex2-chk')?.checked;
                 let isMainAlt = isAlterMachine(machine, mode), machineNo = isMainAlt ? 'ALTER' : (tr.querySelector('.wm-machno').value || '');
                 if (!isMainAlt) { let slotChk = validateMachineShiftSlot(machineNo, date, shift, !!pmObj.isShared, status, mainId); if (!slotChk.ok) { errs.push(`${date}: ${slotChk.msg}`); return; } }
                 if (pmObj.bonusType !== 'fixPagar' && pmObj.bonusType !== 'fixPagarPlusBonus' && (pmObj.bonusType === 'stitch' || pmObj.bonusType === 'alter' || isMainAlt) && !qty && status !== 'Absent') { errs.push(`${date}: Enter Total Production.`); return; }
                 let mainBon = calcProductionBonus(pmObj, machine, design, qty, frame, date, status);
 
-                let origAtt = isExisting ? attendance.find(a => a && a.id === mainId) : null;
                 let hasExtraMachine = false, extraMode = '', extraMachineNo = '', extraRunningHeads = 0, extraMachine = '', extraDesign = '-', extraQty = 0, extraFrame = 0, extraBonus = 0;
                 if (useEx1) {
                     if (ex1Checked) {
@@ -4144,17 +4249,17 @@
 
                 if (isExisting && mainId) {
                     toReplaceIds.add(mainId); updatedCount++;
-                    toAdd.push({ id: mainId, workerId: wId, date, shift, status, lotNo: '', mode, machineNo, runningHeads: isMainAlt ? 0 : getMachineHeads(machineNo), machine, design, designItems: [{ design, frame }], frame, qty, customBonus, note, hasExtraMachine, extraMode, extraMachineNo, extraRunningHeads, extraMachine, extraDesign, extraQty, extraFrame, extraBonus, finalBonus: mainBon + extraBonus + customBonus });
+                    toAdd.push({ id: mainId, workerId: wId, date, shift, status, lotNo: '', mode, machineNo, runningHeads: isMainAlt ? 0 : getMachineHeads(machineNo), machine, design, designItems: [{ design, frame }], frame, qty, customBonus: keepCust, note, hasExtraMachine, extraMode, extraMachineNo, extraRunningHeads, extraMachine, extraDesign, extraQty, extraFrame, extraBonus, finalBonus: mainBon + extraBonus + keepCust });
                 } else if (pmObj.isShared && topW2 && topW2 !== wId) {
                     let pChk = validateWorkerShiftForDate(topW2, date, shift); if (!pChk.ok) { errs.push(`${date}: ${pChk.msg}`); return; }
-                    let sc = customBonus / 2; addedCount += 2;
+                    addedCount += 2;
                     toAdd.push(
-                        { id: `A_WM_${ts}_${i}`, workerId: wId, date, shift, status, lotNo: '', mode, machineNo, runningHeads: isMainAlt ? 0 : getMachineHeads(machineNo), machine, design, designItems: [{ design, frame }], frame, qty, customBonus: sc, note: note !== '-' ? `${note} (50-50: ${topW2Obj?.name || topW2})` : `50-50: ${topW2Obj?.name || topW2}`, hasExtraMachine, extraMode, extraMachineNo, extraRunningHeads, extraMachine, extraDesign, extraQty, extraFrame, extraBonus, finalBonus: mainBon + extraBonus + sc },
-                        { id: `A_WM_P_${ts}_${i}`, workerId: topW2, date, shift, status, lotNo: '', mode, machineNo, runningHeads: isMainAlt ? 0 : getMachineHeads(machineNo), machine, design, designItems: [{ design, frame }], frame, qty, customBonus: sc, note: note !== '-' ? `${note} (50-50: ${w.name})` : `50-50: ${w.name}`, hasExtraMachine: false, finalBonus: mainBon + sc }
+                        { id: `A_WM_${ts}_${i}`, workerId: wId, date, shift, status, lotNo: '', mode, machineNo, runningHeads: isMainAlt ? 0 : getMachineHeads(machineNo), machine, design, designItems: [{ design, frame }], frame, qty, customBonus: 0, note: note !== '-' ? `${note} (50-50: ${topW2Obj?.name || topW2})` : `50-50: ${topW2Obj?.name || topW2}`, hasExtraMachine, extraMode, extraMachineNo, extraRunningHeads, extraMachine, extraDesign, extraQty, extraFrame, extraBonus, finalBonus: mainBon + extraBonus },
+                        { id: `A_WM_P_${ts}_${i}`, workerId: topW2, date, shift, status, lotNo: '', mode, machineNo, runningHeads: isMainAlt ? 0 : getMachineHeads(machineNo), machine, design, designItems: [{ design, frame }], frame, qty, customBonus: 0, note: note !== '-' ? `${note} (50-50: ${w.name})` : `50-50: ${w.name}`, hasExtraMachine: false, finalBonus: mainBon }
                     );
                 } else {
                     addedCount++;
-                    toAdd.push({ id: `A_WM_${ts}_${i}`, workerId: wId, date, shift, status, lotNo: '', mode, machineNo, runningHeads: isMainAlt ? 0 : getMachineHeads(machineNo), machine, design, designItems: [{ design, frame }], frame, qty, customBonus, note, hasExtraMachine, extraMode, extraMachineNo, extraRunningHeads, extraMachine, extraDesign, extraQty, extraFrame, extraBonus, finalBonus: mainBon + extraBonus + customBonus });
+                    toAdd.push({ id: `A_WM_${ts}_${i}`, workerId: wId, date, shift, status, lotNo: '', mode, machineNo, runningHeads: isMainAlt ? 0 : getMachineHeads(machineNo), machine, design, designItems: [{ design, frame }], frame, qty, customBonus: 0, note, hasExtraMachine, extraMode, extraMachineNo, extraRunningHeads, extraMachine, extraDesign, extraQty, extraFrame, extraBonus, finalBonus: mainBon + extraBonus });
                 }
 
                 if (useEx2) {
@@ -4173,7 +4278,7 @@
                 }
             });
             if (errs.length) { alert(errs.slice(0, 5).join('\n')); return; }
-            if (!toAdd.length && !toReplaceIds.size) return;
+            if (!toAdd.length && !toReplaceIds.size && !mcbChanged) return;
 
             await runGuarded(document.getElementById('wm_save_btn'), async () => {
                 await ensureMonthLoaded(ym, activeRole === 'owner');
@@ -4184,10 +4289,10 @@
                 toAdd.forEach(a => { [a.machineNo, a.hasExtraMachine ? a.extraMachineNo : ''].filter(mc => mc && mc !== 'ALTER').forEach(mc => closePersistentIdleOnDate(mc, a.date, a.shift || 'Day').forEach(y => touchedFloor.add(y))); });
                 let ok = true;
                 for (let y of touchedFloor) { if (!(await saveMonthFloorDoc(y))) { ok = false; break; } }
-                if (ok && activeRole === 'owner' && anyCustomChanged) { if (!(await saveMonthFinanceDoc(ym))) ok = false; }
                 if (!ok) { attendance = prevAtt; machineIdleLogs = prevIdles; return; }
+                if (mcbChanged) await saveWmMonthlyCustomBonus(true);
                 clearWmDraft();
-                showToast(`Saved +${addedCount}${updatedCount ? ` • Updated ${updatedCount}` : ''}`);
+                showToast(`Saved +${addedCount}${updatedCount ? ` • Updated ${updatedCount}` : ''}${mcbChanged ? ' • M-Bonus Saved' : ''}`);
                 renderWorkerMonthBulkTable(false);
             });
         }
@@ -4814,7 +4919,7 @@
             let el = document.getElementById('jw_party_list'); if (!el) return;
             el.innerHTML = parties.map(p => `<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex justify-between items-center gap-2 text-xs"><div class="min-w-0"><div class="font-bold text-sm text-slate-900 truncate">${escHtml(p.name)}</div><div class="text-[11px] text-slate-600">${escHtml(p.work)} • ₹${p.defaultRate}/pc</div><div class="text-[10px] text-slate-400">Bill: ${p.billOn === 'out' ? 'Out' : 'Ready (In)'}${p.mobile ? ' • ' + escHtml(p.mobile) : ''}</div></div><div class="flex gap-1 shrink-0"><button type="button" onclick="editJwParty('${escAttr(p.id)}')" class="ss-btn-ghost px-2 py-1.5 rounded-lg"><i class="fa-solid fa-pen"></i></button><button type="button" data-live-req="1" onclick="deleteJwParty('${escAttr(p.id)}')" class="ss-btn-ghost text-red-500 px-2 py-1.5 rounded-lg"><i class="fa-solid fa-trash"></i></button></div></div>`).join('') || '<div class="col-span-full text-center text-xs text-slate-400 p-4">Add your first Bahar Khata</div>';
         }
-        // ====== SALARY ENGINE + BANK STATEMENT PASSBOOK & OWNER APPROVAL (BUG 1, 2 & 3 FIXED) ======
+        // ====== SALARY ENGINE + BANK STATEMENT PASSBOOK & OWNER APPROVAL (MONTHLY CUSTOM BONUS INTEGRATED) ======
         function calcEffDays(wAtt) { return wAtt.reduce((s, a) => s + (((a.status || 'Full') === 'Full' ? 1 : (a.status === 'Half' ? 0.5 : 0)) * (getPaymentMode(a.mode).dayMult ?? 1)), 0); }
         function isMidMonthJoin(worker, monthStr, wAtt = null) {
             if (!worker || !monthStr) return false;
@@ -4881,16 +4986,21 @@
             let machines = Object.values(mcMap).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
             if (!machines.length && list.length) machines.push({ name: worker?.type || 'Fixed', pagar: 0, basePagar: 0, extraFixPagar: 0, bonus: 0, stitches: 0, alterHrs: 0, frames: 0, shifts: 0 });
             let dates = Object.values(dateMap).sort((a, b) => a.date.localeCompare(b.date)).map(d => ({ ...d, statusText: d.statuses.has('Full') ? 'Full' : (d.statuses.has('Half') ? 'Half' : (d.statuses.has('Absent') ? 'Absent' : '-')), shiftText: Array.from(d.shifts).join('+'), noteText: d.notes.join(' • ') }));
-            return { machines, dates, totalBasePagar, totalExtraFixPagar, totalPagar: totalBasePagar + totalExtraFixPagar, totalBonus, sInfo };
+            let mcb = getWorkerMonthlyCustomBonus(worker?.id, monthStr);
+            if (mcb.amount !== 0) totalBonus += mcb.amount;
+            return { machines, dates, totalBasePagar, totalExtraFixPagar, totalPagar: totalBasePagar + totalExtraFixPagar, totalBonus, monthlyCustomBonus: mcb.amount, monthlyCustomNote: mcb.note, sInfo };
         }
         function renderMachineBreakdownPillsHtml(bd, compact = false, wId = null) {
-            if (!bd || !bd.machines.length) return '';
+            if (!bd || (!bd.machines.length && !(bd.monthlyCustomBonus || 0))) return '';
             let vis = isSalaryVisibleFor(wId);
-            return `<div class="flex flex-wrap gap-1">${bd.machines.map(m => `<span class="inline-flex items-center gap-1 bg-slate-100 border border-slate-200 text-slate-800 ${compact ? 'px-1.5 py-0.5 text-[10px]' : 'px-2 py-1 text-[11px]'} rounded-lg font-semibold"><span class="bg-slate-800 text-white px-1 rounded text-[9px] font-bold">${escHtml(m.name)}</span><span>S:${vis ? '₹' + Math.round(m.pagar) : '₹••'}</span>|<span class="text-emerald-700">B:${vis ? '₹' + Math.round(m.bonus) : '₹••'}</span></span>`).join('')}</div>`;
+            let mcbPill = (bd.monthlyCustomBonus || 0) !== 0
+                ? `<span class="inline-flex items-center gap-1 bg-amber-50 border border-amber-300 text-amber-900 ${compact ? 'px-1.5 py-0.5 text-[10px]' : 'px-2 py-1 text-[11px]'} rounded-lg font-bold">M-Bonus: ${vis ? (bd.monthlyCustomBonus > 0 ? '+' : '') + '₹' + Math.round(bd.monthlyCustomBonus) : '₹••'}${bd.monthlyCustomNote ? ' (' + escHtml(bd.monthlyCustomNote) + ')' : ''}</span>`
+                : '';
+            return `<div class="flex flex-wrap gap-1">${bd.machines.map(m => `<span class="inline-flex items-center gap-1 bg-slate-100 border border-slate-200 text-slate-800 ${compact ? 'px-1.5 py-0.5 text-[10px]' : 'px-2 py-1 text-[11px]'} rounded-lg font-semibold"><span class="bg-slate-800 text-white px-1 rounded text-[9px] font-bold">${escHtml(m.name)}</span><span>S:${vis ? '₹' + Math.round(m.pagar) : '₹••'}</span>|<span class="text-emerald-700">B:${vis ? '₹' + Math.round(m.bonus) : '₹••'}</span></span>`).join('')}${mcbPill}</div>`;
         }
         function renderWorkerMachineMatrixTableHtml(bd, wId = null) {
             if (!bd || !bd.dates.length) return '<div class="p-4 text-center text-xs text-slate-400 bg-white rounded-xl border">--</div>';
-            let mcs = bd.machines, vis = isSalaryVisibleFor(wId);
+            let mcs = bd.machines, vis = isSalaryVisibleFor(wId), mcbAmt = bd.monthlyCustomBonus || 0;
             let r1 = `<th rowspan="2" class="p-2 border bg-slate-100 whitespace-nowrap">${t('col_date')}</th><th rowspan="2" class="p-1.5 border bg-slate-100 text-center">St</th>` + mcs.map(m => `<th colspan="2" class="p-1.5 border bg-slate-100 text-center font-bold">${escHtml(m.name)}</th>`).join('') + `<th rowspan="2" class="p-2 border bg-slate-100 text-right whitespace-nowrap">Total</th><th rowspan="2" class="p-2 border bg-slate-100">${t('lbl_reason')}</th>`;
             let r2 = mcs.map(() => `<th class="p-1 border bg-slate-50 text-right text-[10px]">${t('exp_salary')}</th><th class="p-1 border bg-slate-50 text-right text-[10px]">Bonus</th>`).join('');
             let rows = bd.dates.map(d => {
@@ -4902,8 +5012,11 @@
                 }).join('');
                 return `<tr><td class="p-1.5 border font-medium whitespace-nowrap">${d.date} (${d.shiftText})</td><td class="p-1 border text-center font-bold text-[10px] ${stCls}">${d.statusText[0]}</td>${cells}<td class="p-1.5 border text-right font-bold bg-slate-50">${vis ? '₹' + Math.round(d.rowTotal) : '₹••'}</td><td class="p-1.5 border text-[10px] text-red-600">${escHtml(d.noteText || '')}</td></tr>`;
             }).join('');
+            let mcbRow = mcbAmt !== 0
+                ? `<tr class="bg-amber-50/70"><td colspan="${2 + (mcs.length * 2)}" class="p-1.5 border font-bold text-amber-900">Monthly Custom Bonus / Cut${bd.monthlyCustomNote ? ` (${escHtml(bd.monthlyCustomNote)})` : ''}</td><td class="p-1.5 border text-right font-bold ${mcbAmt < 0 ? 'text-red-600' : 'text-emerald-700'}">${vis ? (mcbAmt > 0 ? '+' : '') + '₹' + Math.round(mcbAmt) : '₹••'}</td><td class="p-1.5 border text-[10px] text-amber-800">Monthly</td></tr>`
+                : '';
             let foot = `<tr><td colspan="2" class="p-2 border font-bold bg-slate-100">TOTAL</td>${mcs.map(m => `<td class="p-2 border text-right font-bold bg-slate-50">${vis ? '₹' + Math.round(m.pagar) : '₹••'}</td><td class="p-2 border text-right font-bold bg-slate-50 text-emerald-700">${vis ? '₹' + Math.round(m.bonus) : '₹••'}</td>`).join('')}<td class="p-2 border text-right font-black bg-slate-200">${vis ? '₹' + Math.round(bd.totalPagar + bd.totalBonus) : '₹••'}</td><td class="p-2 border bg-slate-50 text-[10px] font-semibold">${vis ? 'S:₹' + Math.round(bd.totalPagar) + ' B:₹' + Math.round(bd.totalBonus) : t('sal_hidden')}</td></tr>`;
-            return `<div class="overflow-x-auto border border-slate-200 rounded-xl bg-white"><table class="w-full text-left text-xs border-collapse"><thead><tr>${r1}</tr><tr>${r2}</tr></thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>`;
+            return `<div class="overflow-x-auto border border-slate-200 rounded-xl bg-white"><table class="w-full text-left text-xs border-collapse"><thead><tr>${r1}</tr><tr>${r2}</tr></thead><tbody>${rows}${mcbRow}</tbody><tfoot>${foot}</tfoot></table></div>`;
         }
         function getWorkerApproval(wId, ym) { return (salaryApprovals && salaryApprovals[ym] && salaryApprovals[ym][wId]) ? salaryApprovals[ym][wId] : null; }
         function getDefaultApprovalDateForMonth(ym) {
@@ -4940,7 +5053,6 @@
             let rows = visible.map(tx => { runBal += (tx.credit - tx.debit); totDebit += tx.debit; totCredit += tx.credit; return { ...tx, balance: runBal }; });
             return { opening, rows, totDebit, totCredit, closing: runBal };
         }
-        // BUG 1 & BUG 3 FIX: Single source of truth for Official Balance + Live Net Balance (Opening + Pagar + Bonus - Upad)
         function getWorkerLiveMonthSummary(w, selM) {
             let st = buildWorkerBankStatement(w, selM, 'month');
             let curDraft = calcWorkerMonthDraftSalary(w, selM);
@@ -4953,7 +5065,7 @@
             if (activeRole !== 'owner' || !requireLive()) return;
             let w = workers.find(x => x && x.id === wId); if (!w) return;
             await ensureMonthLoaded(ym, true);
-            let draft = calcWorkerMonthDraftSalary(w, ym); if (!draft.wA.length) { alert(`No attendance found for ${w.name} in ${getMonthName(ym)}.`); return; }
+            let draft = calcWorkerMonthDraftSalary(w, ym); if (!draft.wA.length && draft.total === 0) { alert(`No attendance found for ${w.name} in ${getMonthName(ym)}.`); return; }
             let defDate = presetDate || getDefaultApprovalDateForMonth(ym);
             let apDate = prompt(`Approve ${getMonthName(ym)} Salary — ${w.name}\nDays: ${draft.effDays}d | Base: ₹${draft.basePagar} + Bonus: ₹${draft.bonus} = Total ₹${draft.total}\n\nStatement Credit Date (YYYY-MM-DD):`, defDate);
             if (apDate === null) return; apDate = apDate.trim();
@@ -5033,10 +5145,113 @@
             generateOnePagePDF(el, `${getUnitFilePrefix()}_Statement_${getWorkerCode(w)}_${selM}.pdf`, 'portrait');
         }
 
-        // ====== DESIGN COSTING MODULE (SIMPLE UI + NO-DUPLICATE HISTORY + COMPACT PHOTO CARD) ======
-        const COST_GRAD_BG = ['#63be7b', '#8dca7d', '#c1d980', '#ffeb84', '#fdc07c', '#fa9673', '#f8696b', '#ef4444'];
+        // ====== DESIGN COSTING MODULE (LINKED FOLDER RE-SCAN + 2 RATE LAYERS + EXTRA WORK + SELL BREAKDOWN) ======
+        const COST_GRAD_BG = ['#63be7b', '#8dca7d', '#c1d980', '#ffeb84', '#fdc07c', '#fa9673', '#f8696b', '#ef4444', '#dc2626'];
         function fmtCostNum(n, dec = 2) { return (Number(n) || 0).toLocaleString('en-IN', { maximumFractionDigits: dec }); }
         function fmtCostRs(n) { return '₹' + (Number(n) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+        // INDEXEDDB HELPER TO REMEMBER LINKED FOLDERS ACROSS REFRESHES
+        function openCostFsDb() {
+            return new Promise((res, rej) => {
+                let req = indexedDB.open('StitchStudioFS', 1);
+                req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains('handles')) req.result.createObjectStore('handles'); };
+                req.onsuccess = () => res(req.result);
+                req.onerror = () => rej(req.error);
+            });
+        }
+        async function saveCostDirHandle(key, handle) {
+            try {
+                let idb = await openCostFsDb();
+                await new Promise((res, rej) => { let tx = idb.transaction('handles', 'readwrite'); tx.objectStore('handles').put(handle, key); tx.oncomplete = res; tx.onerror = rej; });
+            } catch (e) {}
+        }
+        async function loadCostDirHandle(key) {
+            try {
+                let idb = await openCostFsDb();
+                return await new Promise((res) => { let tx = idb.transaction('handles', 'readonly'); let r = tx.objectStore('handles').get(key); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); });
+            } catch (e) { return null; }
+        }
+        async function restoreLinkedCostFolders() {
+            if (!window.showDirectoryPicker) return;
+            let optH = await loadCostDirHandle('optDir');
+            if (optH) { linkedOptDirHandle = optH; updateLinkedFolderUI(); }
+            let phH = await loadCostDirHandle('photoDir');
+            if (phH) { linkedPhotoDirHandle = phH; let lbl = document.getElementById('cost_photo_btn_lbl'); if (lbl) lbl.innerText = `Photos: ${phH.name}`; }
+        }
+        function updateLinkedFolderUI() {
+            let hasH = !!linkedOptDirHandle;
+            document.getElementById('cost_rescan_btn')?.classList.toggle('hidden', !hasH);
+            document.getElementById('cost_linked_bar')?.classList.toggle('hidden', !hasH);
+            if (hasH) {
+                if (document.getElementById('cost_opt_folder_lbl')) document.getElementById('cost_opt_folder_lbl').innerText = 'Change Folder';
+                if (document.getElementById('cost_linked_name')) document.getElementById('cost_linked_name').innerText = linkedOptDirHandle.name;
+                let scCnt = Object.keys(costingData.scannedFiles || {}).length;
+                if (document.getElementById('cost_scanned_count_lbl')) document.getElementById('cost_scanned_count_lbl').innerText = `(${scCnt} files indexed)`;
+            }
+        }
+        async function collectImageFilesFromDir(dirHandle) {
+            let out = [];
+            async function walk(h, prefix = '') {
+                for await (const [name, entry] of h.entries()) {
+                    if (entry.kind === 'file' && /\.(png|jpe?g|webp|bmp)$/i.test(name)) {
+                        let f = await entry.getFile();
+                        f._relKey = prefix ? `${prefix}/${name}` : name;
+                        out.push(f);
+                    } else if (entry.kind === 'directory') {
+                        await walk(entry, prefix ? `${prefix}/${name}` : name);
+                    }
+                }
+            }
+            await walk(dirHandle);
+            return out;
+        }
+        async function ensureDirPermission(handle) {
+            if (!handle) return false;
+            if ((await handle.queryPermission({ mode: 'read' })) === 'granted') return true;
+            return (await handle.requestPermission({ mode: 'read' })) === 'granted';
+        }
+        async function linkCostOptionsFolder() {
+            if (!requireLive()) return;
+            if (!window.showDirectoryPicker) { document.getElementById('cost_ocr_fallback_inp')?.click(); return; }
+            try {
+                let handle = await window.showDirectoryPicker({ id: 'ss_options_folder', mode: 'read' });
+                linkedOptDirHandle = handle;
+                await saveCostDirHandle('optDir', handle);
+                updateLinkedFolderUI();
+                await rescanLinkedOptionsFolder(false);
+            } catch (err) { if (err?.name !== 'AbortError') alert('Folder link error: ' + (err.message || err)); }
+        }
+        async function rescanLinkedOptionsFolder(forceFull = false) {
+            if (!requireLive()) return;
+            if (!linkedOptDirHandle) { await linkCostOptionsFolder(); return; }
+            try {
+                if (!(await ensureDirPermission(linkedOptDirHandle))) { alert('Folder read permission required.'); return; }
+                let allFiles = await collectImageFilesFromDir(linkedOptDirHandle);
+                if (!allFiles.length) { showToast('Folder mein koi image nahi mili'); return; }
+                if (!costingData.scannedFiles || typeof costingData.scannedFiles !== 'object') costingData.scannedFiles = {};
+                let toScan = forceFull ? allFiles : allFiles.filter(f => {
+                    let k = f._relKey || f.name, sig = `${f.size}_${f.lastModified}`;
+                    return costingData.scannedFiles[k] !== sig;
+                });
+                if (!toScan.length) {
+                    showToast(`✓ Sab ${allFiles.length} files pehle se scanned hain — koi naya design nahi`);
+                    updateLinkedFolderUI();
+                    return;
+                }
+                await runCostOcrBatch(toScan, allFiles.length - toScan.length);
+            } catch (err) { alert('Re-scan error: ' + (err.message || err)); }
+        }
+        async function linkCostPhotoFolder() {
+            if (!window.showDirectoryPicker) { document.getElementById('cost_photo_fallback_inp')?.click(); return; }
+            try {
+                let handle = await window.showDirectoryPicker({ id: 'ss_photos_folder', mode: 'read' });
+                linkedPhotoDirHandle = handle;
+                await saveCostDirHandle('photoDir', handle);
+                let lbl = document.getElementById('cost_photo_btn_lbl'); if (lbl) lbl.innerText = `Photos: ${handle.name}`;
+                let files = await collectImageFilesFromDir(handle);
+                indexCostPhotoFiles(files);
+            } catch (err) { if (err?.name !== 'AbortError') alert('Photo folder error: ' + (err.message || err)); }
+        }
 
         function getCostSlotRate(part, cat, slot) {
             let map = cat === 'sequin' ? (part.seqMat || {}) : (part.beadMat || {}), cfg = map[slot];
@@ -5083,9 +5298,42 @@
             });
             return { dParts, calcs, selCnt, totTaka, totMat, totSeqPcs, totBeadPcs, totTh, totBTh };
         }
-        function upsertCostingPart(parsed, fileName = '') {
+        function getCostGlobalCharges() {
+            let c = costingData.calc || {};
+            return {
+                extraRs: parseFloat(c.extraRs) || 0,
+                marginPct: parseFloat(c.marginPct) || 0,
+                extraWorkRs: parseFloat(c.extraWorkRs) || 0,
+                extraWorkLabel: String(c.extraWorkLabel || '').trim()
+            };
+        }
+        function calcCostFinalAtRate(totTaka, totMat, rate) {
+            let { extraRs, marginPct, extraWorkRs } = getCostGlobalCharges();
+            let stitchCost = totTaka * (parseFloat(rate) || 0);
+            let subBeforeMargin = stitchCost + totMat + extraRs + extraWorkRs;
+            let marginAmt = subBeforeMargin * (marginPct / 100);
+            return { stitchCost, subBeforeMargin, marginAmt, finalRate: subBeforeMargin + marginAmt };
+        }
+        function getCostLayerRates(layerKey) {
+            if (layerKey === 'L1') {
+                if (!Array.isArray(costingData.ratesL1) || !costingData.ratesL1.length) costingData.ratesL1 = [...DEFAULT_COST_RATES_L1];
+                return costingData.ratesL1;
+            }
+            if (!Array.isArray(costingData.ratesL2) || !costingData.ratesL2.length) costingData.ratesL2 = [...DEFAULT_COST_RATES_L2];
+            return costingData.ratesL2;
+        }
+        function getSelectedCostRate() {
+            let lk = costingData.selectedRateLayer || (costingData.activeLayer === 'L1' ? 'L1' : 'L2');
+            if (costingData.activeLayer === 'L1' || costingData.activeLayer === 'L2') lk = costingData.activeLayer;
+            let arr = getCostLayerRates(lk);
+            let idx = Math.min(arr.length - 1, Math.max(0, costingData.activeRateIdx || 0));
+            return { layerKey: lk, idx, rate: parseFloat(arr[idx]) || 1.5 };
+        }
+
+        function upsertCostingPart(parsed, fileName = '', editId = '') {
             let kD = String(parsed.designNo || '').trim().toLowerCase(), kP = String(parsed.partName || '').trim().toLowerCase();
-            let idx = (costingData.parts || []).findIndex(p => p && String(p.designNo || '').trim().toLowerCase() === kD && String(p.partName || '').trim().toLowerCase() === kP);
+            let idx = editId ? (costingData.parts || []).findIndex(p => p && p.id === editId) : -1;
+            if (idx < 0) idx = (costingData.parts || []).findIndex(p => p && String(p.designNo || '').trim().toLowerCase() === kD && String(p.partName || '').trim().toLowerCase() === kP);
             let nowIso = new Date().toLocaleString('en-IN');
             if (idx >= 0) {
                 let old = costingData.parts[idx];
@@ -5094,6 +5342,8 @@
                 if (hist.length > 25) hist = hist.slice(0, 25);
                 costingData.parts[idx] = {
                     ...old,
+                    designNo: String(parsed.designNo || old.designNo || '').trim(),
+                    partName: String(parsed.partName || old.partName || 'Main').trim(),
                     stitches: parsed.stitches, totalThread: parsed.totalThread, bottomThread: parsed.bottomThread,
                     headMult: parsed.headMult !== undefined ? parsed.headMult : old.headMult,
                     matQty: parsed.matQty !== undefined ? parsed.matQty : old.matQty,
@@ -5165,33 +5415,40 @@
             if (!requireLive()) { e.target.value = ''; return; }
             let files = Array.from(e.target.files || []).filter(f => /\.(png|jpe?g|webp|bmp)$/i.test(f.name) || f.type?.startsWith('image/'));
             e.target.value = ''; if (!files.length) return;
+            await runCostOcrBatch(files, 0);
+        }
+        async function runCostOcrBatch(files, skippedCount = 0) {
             let wrap = document.getElementById('cost_scan_wrap'), st = document.getElementById('cost_scan_status'), cnt = document.getElementById('cost_scan_cnt'), bar = document.getElementById('cost_scan_bar'), log = document.getElementById('cost_scan_log');
-            wrap.classList.remove('hidden'); log.innerHTML = ''; st.innerText = 'Loading OCR Engine...'; cnt.innerText = `0 / ${files.length}`; bar.style.width = '5%';
+            wrap.classList.remove('hidden'); log.innerHTML = skippedCount > 0 ? `<div class="text-slate-500">Skipped ${skippedCount} already-scanned files — scanning ${files.length} new/changed...</div>` : '';
+            st.innerText = 'Loading OCR Engine...'; cnt.innerText = `0 / ${files.length}`; bar.style.width = '5%';
+            if (!costingData.scannedFiles || typeof costingData.scannedFiles !== 'object') costingData.scannedFiles = {};
             let worker = null, added = 0, updated = 0, lastD = '';
             try {
                 worker = await Tesseract.createWorker('eng');
                 for (let i = 0; i < files.length; i++) {
-                    st.innerText = `Scanning: ${files[i].name}`; cnt.innerText = `${i + 1} / ${files.length}`; bar.style.width = `${Math.round(((i + 0.5) / files.length) * 100)}%`;
+                    let f = files[i], relKey = f._relKey || f.webkitRelativePath || f.name;
+                    st.innerText = `Scanning: ${f.name}`; cnt.innerText = `${i + 1} / ${files.length}`; bar.style.width = `${Math.round(((i + 0.5) / files.length) * 100)}%`;
                     try {
-                        let canvas = await preprocessCostCanvas(files[i]);
+                        let canvas = await preprocessCostCanvas(f);
                         let { data: { text } } = await worker.recognize(canvas);
-                        let parsed = parseCostWilcomText(text, files[i].name);
-                        let res = upsertCostingPart(parsed, files[i].name);
+                        let parsed = parseCostWilcomText(text, f.name);
+                        let res = upsertCostingPart(parsed, f.name);
+                        costingData.scannedFiles[relKey] = `${f.size}_${f.lastModified}`;
                         if (res === 'updated') updated++; else added++;
                         lastD = parsed.designNo;
                         log.innerHTML += `<div class="${res === 'updated' ? 'text-amber-700' : 'text-emerald-700'}">${res === 'updated' ? 'Updated (Old in History)' : 'Added'}: <b>${escHtml(parsed.designNo)} - ${escHtml(parsed.partName)}</b> (${parsed.stitches} st)</div>`;
-                    } catch (er) { log.innerHTML += `<div class="text-red-600">Error: ${escHtml(files[i].name)}</div>`; }
+                    } catch (er) { log.innerHTML += `<div class="text-red-600">Error: ${escHtml(f.name)}</div>`; }
                     log.scrollTop = log.scrollHeight;
                 }
-                bar.style.width = '100%'; st.innerText = `Scan Complete (+${added} New, Updated ${updated})`;
+                bar.style.width = '100%'; st.innerText = `Scan Complete (+${added} New, Updated ${updated}${skippedCount ? `, Skipped ${skippedCount}` : ''})`;
                 if (lastD) activeCostDesign = lastD;
-                await saveCostingDoc(); renderCostingView(); showToast(`+${added} New • Updated ${updated}`);
+                await saveCostingDoc(); updateLinkedFolderUI(); renderCostingView(); showToast(`+${added} New • Updated ${updated}`);
             } catch (err) { alert('OCR Error: ' + (err.message || err)); }
             finally { if (worker) try { await worker.terminate(); } catch (x) {} }
         }
-        function handleCostPhotoFolder(e) {
-            let files = Array.from(e.target.files || []).filter(f => /\.(png|jpe?g|webp|bmp)$/i.test(f.name) || f.type?.startsWith('image/'));
-            e.target.value = ''; let cnt = 0;
+
+        function indexCostPhotoFiles(files) {
+            let cnt = 0;
             files.forEach(f => {
                 let base = f.name.replace(/\.[^.]+$/, '').trim().toLowerCase(), url = URL.createObjectURL(f);
                 costPhotoFolderMap[base] = url;
@@ -5201,6 +5458,10 @@
             });
             let badge = document.getElementById('cost_photo_folder_badge'); if (badge) badge.innerText = `📷 ${cnt} Photos Linked`;
             renderCostPhotoCardPhoto(); showToast(`${cnt} Design Photos Linked`);
+        }
+        function handleCostPhotoFolder(e) {
+            let files = Array.from(e.target.files || []).filter(f => /\.(png|jpe?g|webp|bmp)$/i.test(f.name) || f.type?.startsWith('image/'));
+            e.target.value = ''; indexCostPhotoFiles(files);
         }
         function handleSingleCostPhoto(e) {
             let f = e.target.files[0]; if (!f || !activeCostDesign) return; e.target.value = '';
@@ -5218,6 +5479,49 @@
             if (url) { img.src = url; img.classList.remove('hidden'); emp.classList.add('hidden'); }
             else { img.classList.add('hidden'); emp.classList.remove('hidden'); }
         }
+
+        // DETAILED SELL RATE DEFINITION & BREAKDOWN HTML
+        function buildSellRateBreakdownHtml(sellPrice) {
+            let { totTaka, totMat } = calcCostActiveTotals();
+            let { extraRs, marginPct, extraWorkRs, extraWorkLabel } = getCostGlobalCharges();
+            let totExtra = extraRs + extraWorkRs;
+            if (!sellPrice || totTaka <= 0) {
+                return `<div class="text-[11px] text-slate-500">Party ka Sell Rate daalein (jaise <b>550</b>) — app aapko Material (<b>₹${Math.round(totMat)}</b>), Extra Add (<b>₹${extraRs}</b>), Extra Work (<b>₹${extraWorkRs}</b>) aur Margin/Discount (<b>${marginPct}%</b>) hata kar exact <b>Taka Rate (₹/1000)</b> aur poora definition dikhayega.</div>`;
+            }
+            let beforeMargin = (1 + marginPct / 100) !== 0 ? (sellPrice / (1 + marginPct / 100)) : sellPrice;
+            let marginRs = sellPrice - beforeMargin;
+            let netStitchPool = beforeMargin - totMat - totExtra;
+            let netTakaRate = netStitchPool / totTaka;
+            let rawStitchPool = sellPrice - totMat;
+            let rawTakaRate = rawStitchPool / totTaka;
+
+            let verdict = netTakaRate >= 1.15 ? { txt: 'Strong Rate', cls: 'bg-emerald-700 text-white' }
+                : (netTakaRate >= 0.80 ? { txt: 'Standard Rate', cls: 'bg-slate-900 text-white' }
+                : (netTakaRate >= 0.55 ? { txt: 'Economy / Low Margin', cls: 'bg-amber-600 text-white' }
+                : { txt: 'Loss / Too Low', cls: 'bg-red-600 text-white' }));
+
+            let ewTxt = extraWorkLabel ? `Extra Work (${escHtml(extraWorkLabel)})` : 'Extra Work';
+            return `<div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-stretch">
+                <div class="md:col-span-8 bg-white border border-slate-200 rounded-xl p-2.5 space-y-1 text-[11px]">
+                    <div class="flex justify-between"><span>1. Party Sell Price:</span><b class="text-slate-900">₹${sellPrice.toLocaleString('en-IN')}</b></div>
+                    <div class="flex justify-between text-slate-600"><span>2. ${marginPct >= 0 ? `− Margin (${marginPct}%)` : `+ Discount (${Math.abs(marginPct)}%)`}:</span><b>${marginRs >= 0 ? '−' : '+'}₹${Math.abs(Math.round(marginRs))}</b></div>
+                    <div class="flex justify-between text-slate-600"><span>3. − Material Cost (Sequin + Bead):</span><b class="text-red-600">−₹${Math.round(totMat)}</b></div>
+                    <div class="flex justify-between text-slate-600"><span>4. − Extra Add (₹${extraRs}) + ${ewTxt} (₹${extraWorkRs}):</span><b class="text-red-600">−₹${Math.round(totExtra)}</b></div>
+                    <div class="flex justify-between pt-1 border-t border-slate-200 font-bold text-slate-900"><span>5. = Stitch Ke Liye Bacha (÷ ${fmtCostNum(totTaka, 1)} Taka):</span><span class="${netStitchPool < 0 ? 'text-red-600' : 'text-emerald-700'}">₹${Math.round(netStitchPool).toLocaleString('en-IN')}</span></div>
+                </div>
+                <div class="md:col-span-4 bg-white border border-slate-300 rounded-xl p-2.5 flex flex-col justify-between text-center">
+                    <div class="text-[10px] font-bold text-slate-500 uppercase">Net Taka Rate</div>
+                    <div class="text-2xl font-black ${netTakaRate < 0.7 ? 'text-red-600' : 'text-slate-900'} my-1">₹${netTakaRate.toFixed(2)}</div>
+                    <span class="inline-block mx-auto px-2.5 py-0.5 rounded-full text-[10px] font-bold ${verdict.cls}">${verdict.txt}</span>
+                    <div class="text-[10px] text-slate-500 mt-1.5 pt-1 border-t border-slate-100">Raw (Sirf Mat −): <b>₹${rawTakaRate.toFixed(2)}/Taka</b></div>
+                </div>
+            </div>`;
+        }
+        function renderCostSellCalc() {
+            let sell = parseFloat(document.getElementById('cost_sell_price')?.value) || 0, el = document.getElementById('cost_sell_result');
+            if (el) el.innerHTML = buildSellRateBreakdownHtml(sell);
+        }
+
         function renderCostDesignChips() {
             let q = (document.getElementById('cost_design_search')?.value || '').trim().toLowerCase();
             let all = [...new Set((costingData.parts || []).filter(Boolean).map(p => p.designNo))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
@@ -5229,16 +5533,6 @@
             wrap.innerHTML = list.map(d => `<button type="button" onclick="selectCostDesign('${escAttr(d)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${d === activeCostDesign ? 'ss-btn-dark' : 'ss-btn-ghost'}">#${escHtml(d)} <span class="opacity-70">(${costingData.parts.filter(p => p.designNo === d).length})</span></button>`).join('') || '<span class="text-xs text-slate-400">No designs yet</span>';
         }
         function selectCostDesign(dNo) { activeCostDesign = dNo; renderCostingView(); }
-        function renderCostSellCalc() {
-            let { totTaka, totMat } = calcCostActiveTotals();
-            let sell = parseFloat(document.getElementById('cost_sell_price')?.value) || 0, el = document.getElementById('cost_sell_result');
-            if (!el) return;
-            if (!sell || totTaka <= 0) { el.innerHTML = `<span class="text-slate-500 font-medium">Sell Price daalein (e.g. 550) → Material (₹${Math.round(totMat)}) hatake Taka Rate milega</span>`; return; }
-            let afterMat = sell - totMat, takaRate = afterMat / totTaka;
-            let ex = parseFloat(costingData.calc?.extraRs) || 0, pct = parseFloat(costingData.calc?.marginPct) || 0;
-            let netTaka = ((sell / (1 + pct / 100)) - totMat - ex) / totTaka;
-            el.innerHTML = `<span class="bg-white border border-slate-200 px-2 py-0.5 rounded-lg font-semibold">Mat: <b class="text-red-600">-₹${Math.round(totMat)}</b></span><span class="bg-white border border-slate-200 px-2 py-0.5 rounded-lg font-semibold">Bacha: <b>₹${Math.round(afterMat)}</b></span><span class="${takaRate < 0.8 ? 'bg-red-600' : 'bg-slate-900'} text-white px-2.5 py-1 rounded-lg font-bold">Taka: ₹${takaRate.toFixed(2)}</span>${(ex > 0 || pct > 0) ? `<span class="bg-white border border-slate-300 text-slate-800 px-2 py-0.5 rounded-lg font-bold">Net: ₹${netTaka.toFixed(2)}</span>` : ''}`;
-        }
         function renderCostSlotPickerHtml(part, cat, counts) {
             let active = COST_SLOTS.filter(s => (parseFloat(counts?.[s]) || 0) > 0);
             if (!active.length) return '';
@@ -5250,11 +5544,29 @@
                 return `<div class="flex flex-wrap items-center gap-1.5 bg-white p-1.5 rounded-xl border border-slate-200 text-[11px]"><span class="px-1.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 font-bold">${cat === 'sequin' ? 'Seq' : 'Bead'} ${s}: ${raw.toLocaleString('en-IN')}${mq !== 1 ? ` × ${mq}` : ''}</span><select onchange="onCostSlotMatChange('${escAttr(part.id)}','${cat}','${s}',this.value)" class="border border-slate-200 p-1 rounded-lg font-semibold flex-1 min-w-[125px] bg-white">${opts}</select><input type="number" step="0.0001" value="${curRt}" onchange="onCostSlotCustomRate('${escAttr(part.id)}','${cat}','${s}',this.value)" class="w-16 border border-slate-200 p-1 rounded-lg font-bold text-right bg-slate-50"><span class="font-bold text-slate-900 min-w-[60px] text-right">${fmtCostRs(eff * curRt)}</span></div>`;
             }).join('')}</div>`;
         }
+        function buildCostLayerTableHtml(layerKey, totTaka, totMat) {
+            let rates = getCostLayerRates(layerKey), { extraRs, marginPct, extraWorkRs, extraWorkLabel } = getCostGlobalCharges();
+            let sel = getSelectedCostRate(), isSelLayer = sel.layerKey === layerKey;
+            let hdrs = rates.map((r, i) => `<th onclick="setCostActiveRate('${layerKey}',${i})" class="p-1.5 border border-slate-700 ${isSelLayer && i === sel.idx ? 'bg-emerald-700' : 'bg-slate-900'} text-white cursor-pointer"><input type="number" step="0.05" value="${r}" onclick="event.stopPropagation()" onchange="onCostRateEdit('${layerKey}',${i},this.value)" class="w-14 text-center bg-transparent text-white font-bold text-sm border-b border-white/30 outline-none"></th>`).join('');
+            const mkR = (lbl, cls, fn) => `<tr><td class="p-2 border border-slate-200 font-bold text-left bg-slate-50 whitespace-nowrap">${lbl}</td>${rates.map((r, i) => `<td onclick="setCostActiveRate('${layerKey}',${i})" class="p-2 border border-slate-200 cursor-pointer whitespace-nowrap ${cls} ${isSelLayer && i === sel.idx ? 'bg-slate-100 font-black' : ''}">${fn(parseFloat(r) || 0)}</td>`).join('')}</tr>`;
+            let ewRow = extraWorkRs > 0 ? mkR(`3. + Extra Work${extraWorkLabel ? ' (' + escHtml(extraWorkLabel) + ')' : ''}`, 'text-slate-600', () => fmtCostRs(extraWorkRs)) : '';
+            return `<thead><tr><th class="p-2 border border-slate-700 bg-slate-900 text-slate-200 text-left">Rate × Taka (${fmtCostNum(totTaka, 1)})</th>${hdrs}</tr></thead><tbody>` +
+                mkR('1. Stitch Cost', 'font-semibold text-slate-800', r => fmtCostRs(totTaka * r)) +
+                mkR('2. + Material Cost', 'text-slate-600', () => fmtCostRs(totMat)) +
+                ewRow +
+                mkR(`+ Extra Add (₹${extraRs}) & ${marginPct >= 0 ? 'Margin' : 'Disc'} (${marginPct}%)`, 'text-slate-600', r => { let c = calcCostFinalAtRate(totTaka, totMat, r); return fmtCostRs(extraRs + c.marginAmt); }) +
+                mkR('FINAL RATE (₹)', 'font-black text-sm text-slate-900 bg-slate-50', r => fmtCostRs(calcCostFinalAtRate(totTaka, totMat, r).finalRate)) +
+                `</tbody>`;
+        }
         function renderCostingView() {
             if (activeRole !== 'owner') return;
+            updateLinkedFolderUI();
             renderCostDesignChips();
-            if (document.getElementById('cost_extra_rs')) document.getElementById('cost_extra_rs').value = costingData.calc?.extraRs ?? 0;
-            if (document.getElementById('cost_margin_pct')) document.getElementById('cost_margin_pct').value = costingData.calc?.marginPct ?? 0;
+            let { extraRs, marginPct, extraWorkRs, extraWorkLabel } = getCostGlobalCharges();
+            if (document.getElementById('cost_extra_rs')) document.getElementById('cost_extra_rs').value = extraRs;
+            if (document.getElementById('cost_margin_pct')) document.getElementById('cost_margin_pct').value = marginPct;
+            if (document.getElementById('cost_extra_work_rs')) document.getElementById('cost_extra_work_rs').value = extraWorkRs;
+            if (document.getElementById('cost_extra_work_lbl')) document.getElementById('cost_extra_work_lbl').value = extraWorkLabel;
             if (document.getElementById('cost_mult_mat_chk')) document.getElementById('cost_mult_mat_chk').checked = costingData.calc?.multMatByQty !== false;
 
             let { dParts, calcs, selCnt, totTaka, totMat, totSeqPcs, totBeadPcs, totTh, totBTh } = calcCostActiveTotals();
@@ -5262,8 +5574,7 @@
             if (!activeCostDesign || !dParts.length) { emp?.classList.remove('hidden'); act?.classList.add('hidden'); return; }
             emp?.classList.add('hidden'); act?.classList.remove('hidden');
 
-            let actRate = parseFloat(costingData.rates[costingData.activeRateIdx]) || 1.5;
-            let exRs = parseFloat(costingData.calc?.extraRs) || 0, pct = parseFloat(costingData.calc?.marginPct) || 0;
+            let selRateObj = getSelectedCostRate(), actRate = selRateObj.rate;
             document.getElementById('cost_active_title').innerText = `# ${activeCostDesign}`;
             document.getElementById('cost_active_sub').innerText = `(${selCnt}/${dParts.length} Parts Selected)`;
 
@@ -5294,32 +5605,51 @@
                 </div>`;
             }).join('');
 
-            let actSub = (totTaka * actRate) + totMat + exRs, actFin = actSub * (1 + pct / 100);
+            let finObj = calcCostFinalAtRate(totTaka, totMat, actRate);
             document.getElementById('cost_kpi_taka').innerText = fmtCostNum(totTaka, 1);
             document.getElementById('cost_kpi_parts').innerText = `${selCnt} / ${dParts.length} Parts Selected`;
             document.getElementById('cost_kpi_mat').innerText = fmtCostRs(totMat);
             document.getElementById('cost_kpi_mat_pcs').innerText = `Seq: ${Math.round(totSeqPcs).toLocaleString('en-IN')} | Bead: ${Math.round(totBeadPcs).toLocaleString('en-IN')}`;
             document.getElementById('cost_kpi_thread').innerText = `${fmtCostNum(totTh, 1)} m`;
             document.getElementById('cost_kpi_bthread').innerText = `Bottom: ${fmtCostNum(totBTh, 1)} m`;
-            document.getElementById('cost_kpi_rate_lbl').innerText = actRate;
-            document.getElementById('cost_kpi_final').innerText = fmtCostRs(actFin);
-            document.getElementById('cost_kpi_break').innerText = `Extra ₹${exRs} • Margin ${pct}%`;
+            document.getElementById('cost_kpi_rate_lbl').innerText = `${selRateObj.layerKey} • ${actRate}`;
+            document.getElementById('cost_kpi_final').innerText = fmtCostRs(finObj.finalRate);
+            document.getElementById('cost_kpi_break').innerText = `Ex ₹${extraRs}${extraWorkRs > 0 ? ` + Work ₹${extraWorkRs}` : ''} • ${marginPct}%`;
 
-            let hdrs = costingData.rates.map((r, i) => `<th onclick="setCostActiveRate(${i})" class="p-1.5 border border-slate-700 ${i === costingData.activeRateIdx ? 'bg-slate-700' : 'bg-slate-900'} text-white cursor-pointer"><input type="number" step="0.05" value="${r}" onclick="event.stopPropagation()" onchange="onCostRateEdit(${i},this.value)" class="w-14 text-center bg-transparent text-white font-bold text-sm border-b border-white/30 outline-none"></th>`).join('');
-            const mkR = (lbl, cls, fn) => `<tr><td class="p-2 border border-slate-200 font-bold text-left bg-slate-50 whitespace-nowrap">${lbl}</td>${costingData.rates.map((r, i) => `<td onclick="setCostActiveRate(${i})" class="p-2 border border-slate-200 cursor-pointer whitespace-nowrap ${cls} ${i === costingData.activeRateIdx ? 'bg-slate-100 font-black' : ''}">${fn(parseFloat(r) || 0)}</td>`).join('')}</tr>`;
-            document.getElementById('cost_rate_table').innerHTML = `<thead><tr><th class="p-2 border border-slate-700 bg-slate-900 text-slate-200 text-left">Rate × Taka (${fmtCostNum(totTaka, 1)})</th>${hdrs}</tr></thead><tbody>${mkR('1. Stitch Cost', 'font-semibold text-slate-800', r => fmtCostRs(totTaka * r))}${mkR('2. + Material Cost', 'text-slate-600', () => fmtCostRs(totMat))}${mkR(`3. + Extra (₹${exRs}) & Margin (${pct}%)`, 'text-slate-600', r => fmtCostRs(((totTaka * r) + totMat + exRs) * (pct / 100) + exRs))}${mkR('FINAL RATE (₹)', 'font-black text-sm text-slate-900 bg-slate-50', r => fmtCostRs(((totTaka * r) + totMat + exRs) * (1 + pct / 100)))}</tbody>`;
+            // 2-LAYER TABLE VISIBILITY & RENDER
+            let actL = costingData.activeLayer || 'L2';
+            ['L1', 'L2', 'BOTH'].forEach(k => {
+                let b = document.getElementById('btn_cost_' + k.toLowerCase());
+                if (b) { b.classList.toggle('ss-btn-dark', actL === k); b.classList.toggle('ss-btn-ghost', actL !== k); }
+            });
+            document.getElementById('cost_layer1_wrap')?.classList.toggle('hidden', actL === 'L2');
+            document.getElementById('cost_layer2_wrap')?.classList.toggle('hidden', actL === 'L1');
+            document.getElementById('cost_rate_table_l1').innerHTML = buildCostLayerTableHtml('L1', totTaka, totMat);
+            document.getElementById('cost_rate_table_l2').innerHTML = buildCostLayerTableHtml('L2', totTaka, totMat);
 
+            // COMPACT PHOTO CARD (DESCENDING HIGH TO LOW FOR CLEAN GRADIENT LADDER)
+            let cardL = costingData.cardLayer || (actL === 'L1' ? 'L1' : 'L2');
+            if (document.getElementById('cpc_layer_sel')) document.getElementById('cpc_layer_sel').value = cardL;
+            if (document.getElementById('cpc_layer_lbl')) document.getElementById('cpc_layer_lbl').innerText = cardL === 'L1' ? 'Layer 1 (0.50–0.90)' : 'Layer 2 (0.80–2.10)';
+            let cardRates = [...getCostLayerRates(cardL)].sort((a, b) => (parseFloat(b) || 0) - (parseFloat(a) || 0));
             document.getElementById('cpc_top_taka').innerText = Math.round(totTaka);
             document.getElementById('cpc_top_mat').innerText = Math.round(totMat);
             document.getElementById('cpc_design_no').innerText = activeCostDesign;
-            document.getElementById('cpc_extra_note').innerText = `Extra ₹${exRs} • Margin ${pct}%`;
-            document.getElementById('cpc_grad_rows').innerHTML = costingData.rates.slice(0, 8).map((r, i) => {
-                let fin = Math.round(((totTaka * (parseFloat(r) || 0)) + totMat + exRs) * (1 + pct / 100));
-                return `<div class="flex-1 flex flex-col border-b border-slate-700 last:border-b-0"><div class="bg-[#404040] text-slate-300 text-[11px] font-bold px-2 py-0.5 text-left">${r}</div><div style="background:${COST_GRAD_BG[i] || '#ef4444'}; color:#0f172a;" class="flex-1 flex items-center justify-center font-black text-sm px-1 py-1.5">₹ ${fin.toLocaleString('en-IN')}</div></div>`;
+            document.getElementById('cpc_extra_note').innerText = `Ex ₹${extraRs}${extraWorkRs > 0 ? `+W ₹${extraWorkRs}` : ''} • ${marginPct}%`;
+            document.getElementById('cpc_grad_rows').innerHTML = cardRates.map((r, i) => {
+                let fin = Math.round(calcCostFinalAtRate(totTaka, totMat, r).finalRate);
+                return `<div class="flex-1 flex flex-col border-b border-slate-700 last:border-b-0"><div class="bg-[#404040] text-slate-300 text-[11px] font-bold px-2 py-0.5 text-left">${r}</div><div style="background:${COST_GRAD_BG[i] || '#dc2626'}; color:#0f172a;" class="flex-1 flex items-center justify-center font-black text-sm px-1 py-1.5">₹ ${fin.toLocaleString('en-IN')}</div></div>`;
             }).join('');
             renderCostPhotoCardPhoto();
             renderCostSellCalc();
         }
+        async function setCostActiveLayer(layerKey) {
+            costingData.activeLayer = layerKey;
+            if (layerKey === 'L1' || layerKey === 'L2') { costingData.cardLayer = layerKey; costingData.selectedRateLayer = layerKey; }
+            costingData.activeRateIdx = 4;
+            renderCostingView(); await saveCostingDoc();
+        }
+        async function onCostCardLayerChange(layerKey) { costingData.cardLayer = layerKey === 'L1' ? 'L1' : 'L2'; renderCostingView(); await saveCostingDoc(); }
         async function onCostPartToggle(id, chk) { let p = costingData.parts.find(x => x.id === id); if (p) { p.checked = chk; renderCostingView(); await saveCostingDoc(); } }
         async function toggleCostAllParts(flag) { costingData.parts.filter(p => p.designNo === activeCostDesign).forEach(p => p.checked = flag); renderCostingView(); await saveCostingDoc(); }
         async function onCostPartHeadChange(id, val) { let p = costingData.parts.find(x => x.id === id), h = parseFloat(val); if (p && !isNaN(h) && h >= 0) { p.headMult = h; p.matQty = h > 0 ? Math.max(1, Math.floor(h)) : 0; renderCostingView(); await saveCostingDoc(); } }
@@ -5338,13 +5668,20 @@
             renderCostingView(); await saveCostingDoc();
         }
         async function onCostGlobalChange() {
-            costingData.calc = { extraRs: parseFloat(document.getElementById('cost_extra_rs').value) || 0, marginPct: parseFloat(document.getElementById('cost_margin_pct').value) || 0, multMatByQty: !!document.getElementById('cost_mult_mat_chk').checked };
+            costingData.calc = {
+                extraRs: parseFloat(document.getElementById('cost_extra_rs')?.value) || 0,
+                marginPct: parseFloat(document.getElementById('cost_margin_pct')?.value) || 0,
+                extraWorkRs: parseFloat(document.getElementById('cost_extra_work_rs')?.value) || 0,
+                extraWorkLabel: (document.getElementById('cost_extra_work_lbl')?.value || '').trim(),
+                multMatByQty: !!document.getElementById('cost_mult_mat_chk')?.checked
+            };
             renderCostingView(); await saveCostingDoc();
         }
-        async function onCostRateEdit(i, v) { costingData.rates[i] = parseFloat(v) || 0; renderCostingView(); await saveCostingDoc(); }
-        async function setCostActiveRate(i) { costingData.activeRateIdx = i; renderCostingView(); await saveCostingDoc(); }
-        async function resetCostDefaultRates() { costingData.rates = [...DEFAULT_COST_RATES]; costingData.activeRateIdx = 4; renderCostingView(); await saveCostingDoc(); showToast('Default 10 Rates'); }
+        async function onCostRateEdit(layerKey, i, v) { getCostLayerRates(layerKey)[i] = parseFloat(v) || 0; renderCostingView(); await saveCostingDoc(); }
+        async function setCostActiveRate(layerKey, i) { costingData.selectedRateLayer = layerKey; if (costingData.activeLayer !== 'BOTH') costingData.activeLayer = layerKey; costingData.activeRateIdx = i; renderCostingView(); await saveCostingDoc(); }
+        async function resetCostDefaultRates() { costingData.ratesL1 = [...DEFAULT_COST_RATES_L1]; costingData.ratesL2 = [...DEFAULT_COST_RATES_L2]; costingData.activeRateIdx = 5; renderCostingView(); await saveCostingDoc(); showToast('Both Layers Reset'); }
         async function deleteCostPart(id) { if (!requireLive() || !confirm('Delete this part?')) return; costingData.parts = costingData.parts.filter(p => p.id !== id); await saveCostingDoc(); renderCostingView(); showToast('Deleted'); }
+
         function openCostPartHistory(partId) {
             let p = costingData.parts.find(x => x.id === partId); if (!p) return;
             document.getElementById('chm_title').innerText = `Update History — ${p.designNo} - ${p.partName}`;
@@ -5389,12 +5726,13 @@
         }
         async function saveCostPartModal(e) {
             e.preventDefault(); if (!requireLive()) return;
+            let editId = document.getElementById('cpm_id').value || '';
             let designNo = document.getElementById('cpm_design').value.trim(), partName = document.getElementById('cpm_part').value.trim();
             let headMult = parseFloat(document.getElementById('cpm_head').value) || 0, matQty = parseFloat(document.getElementById('cpm_matqty').value) || 0;
             let stitches = parseInt(document.getElementById('cpm_st').value, 10) || 0, totalThread = parseFloat(document.getElementById('cpm_tt').value) || 0, bottomThread = parseFloat(document.getElementById('cpm_bt').value) || 0;
             let sequins = {}, beads = {};
             COST_SLOTS.forEach(s => { sequins[s] = parseInt(document.getElementById('cpms_' + s).value, 10) || 0; beads[s] = parseInt(document.getElementById('cpmb_' + s).value, 10) || 0; });
-            let res = upsertCostingPart({ designNo, partName, headMult, matQty, stitches, totalThread, bottomThread, sequins, beads }, 'Manual');
+            let res = upsertCostingPart({ designNo, partName, headMult, matQty, stitches, totalThread, bottomThread, sequins, beads }, 'Manual', editId);
             activeCostDesign = designNo;
             await saveCostingDoc(); document.getElementById('costPartModal').classList.remove('active');
             renderCostingView(); showToast(res === 'updated' ? 'Updated (Old Saved in History)' : 'Part Added');
@@ -5424,10 +5762,10 @@
         function copyCostWhatsAppQuote() {
             let { calcs, totTaka, totMat, totTh, totBTh } = calcCostActiveTotals();
             let sel = calcs.filter(x => x.p.checked !== false); if (!sel.length) { alert('Select at least 1 part.'); return; }
-            let r = parseFloat(costingData.rates[costingData.activeRateIdx]) || 1.5, ex = parseFloat(costingData.calc?.extraRs) || 0, pct = parseFloat(costingData.calc?.marginPct) || 0;
-            let fin = ((totTaka * r) + totMat + ex) * (1 + pct / 100);
+            let { rate } = getSelectedCostRate(), { extraRs, marginPct, extraWorkRs, extraWorkLabel } = getCostGlobalCharges();
+            let fin = calcCostFinalAtRate(totTaka, totMat, rate).finalRate;
             let lines = sel.map(({ p, m }) => `• *${p.designNo} - ${p.partName} (${p.stitches})*: ×${p.headMult}H = ${fmtCostNum(m.taka, 1)} Taka`).join('\n');
-            let txt = `*${getUnitDisplayName()} — Costing Quote*\nDesign: *# ${activeCostDesign}*\n\n${lines}\n\nTotal Taka: *${Math.round(totTaka)}* (Rate ${r})\nMaterial: ${fmtCostRs(totMat)}\nThread: ${fmtCostNum(totTh, 1)}m (Bottom ${fmtCostNum(totBTh, 1)}m)\n*FINAL RATE: ₹${Math.round(fin).toLocaleString('en-IN')}*`;
+            let txt = `*${getUnitDisplayName()} — Costing Quote*\nDesign: *# ${activeCostDesign}*\n\n${lines}\n\nTotal Taka: *${Math.round(totTaka)}* (Rate ${rate})\nMaterial: ${fmtCostRs(totMat)}${extraWorkRs > 0 ? `\nExtra Work${extraWorkLabel ? ` (${extraWorkLabel})` : ''}: ${fmtCostRs(extraWorkRs)}` : ''}\nExtra Add: ${fmtCostRs(extraRs)} | Margin/Disc: ${marginPct}%\nThread: ${fmtCostNum(totTh, 1)}m (Bottom ${fmtCostNum(totBTh, 1)}m)\n*FINAL RATE: ₹${Math.round(fin).toLocaleString('en-IN')}*`;
             navigator.clipboard?.writeText(txt).then(() => showToast('Quote Copied')).catch(() => prompt('Copy Quote:', txt));
         }
         async function loadCostDemo2385() {
@@ -5439,7 +5777,7 @@
                 { designNo: '2385', partName: 'B', headMult: 2.5, matQty: 2.5, stitches: 10700, totalThread: 30, bottomThread: 18, sequins: { A: 750, B: 110 }, beads: { A: 720, B: 15, C: 85 } }
             ];
             demo.forEach(d => upsertCostingPart(d, 'Demo'));
-            costingData.calc = { extraRs: 25, marginPct: 8, multMatByQty: true };
+            costingData.calc = { extraRs: 25, marginPct: 8, extraWorkRs: 40, extraWorkLabel: 'Cutting', multMatByQty: true };
             activeCostDesign = '2385'; await saveCostingDoc(); renderCostingView(); showToast('Demo #2385 Loaded');
         }
         // ====== AUTO WORKER RATING & COMPARE METRICS ======
@@ -5527,7 +5865,7 @@
             openView('v_reports'); setReportType('compare');
         }
 
-        // ====== HOME COMMAND HUB DASHBOARD & PASSBOOK WORKER GRID (BUG 3 FIXED) ======
+        // ====== HOME COMMAND HUB DASHBOARD & PASSBOOK WORKER GRID ======
         function renderHomeDashboard() {
             let activeList = getActiveWorkers(), catCounts = {}, dStr = getWorkDate(), selM = getSelMonth(), prevM = getPrevMonthYM(selM);
             activeList.forEach(w => { let c = w.type || 'Other'; catCounts[c] = (catCounts[c] || 0) + 1; });
@@ -5605,7 +5943,7 @@
             let grid = document.getElementById('pagar_worker_grid'); if (!grid) return;
             if (!shown.length) { grid.innerHTML = '<div class="col-span-full ss-card p-6 text-center text-xs text-slate-400">--</div>'; return; }
 
-            grid.innerHTML = shown.map(({ w, st, curDraft, curAp, apCreditedInMonth, liveClosing, prevDraft, hasPrevPending, met }) => {
+            grid.innerHTML = shown.map(({ w, st, curDraft, curAp, liveClosing, prevDraft, hasPrevPending, met }) => {
                 let showSal = isSalaryVisibleFor(w.id), sentAt = sentMap[w.id], bal = Math.round(st.closing), isRed = bal < 0, isGreen = bal > 0, safeW = escAttr(w.id);
                 let dotCls = isRed ? 'bg-red-500' : (isGreen ? 'bg-emerald-500' : 'bg-slate-300');
                 let statusLbl = isRed ? t('advance_lbl') : (isGreen ? t('payable_lbl') : t('clear_lbl'));
@@ -5676,7 +6014,7 @@
                     <div class="text-[10px] font-bold uppercase text-slate-400">Official Khata Balance</div>
                     <div class="text-xl font-black ${st.closing < 0 ? 'text-red-600' : 'text-slate-900'}">${fmtV(st.closing)}</div>
                     <div class="text-[10px] font-semibold text-slate-500">${st.closing < 0 ? 'Advance / Udhar' : (st.closing > 0 ? 'Payable to Worker' : 'Account Clear')}</div>
-                    ${!curAp && curDraft.wA.length ? `<div class="pt-1 border-t border-slate-100 flex justify-between text-[11px] font-bold ${liveClosing < 0 ? 'text-red-600' : 'text-emerald-700'}"><span>Aaj Tak Net (+Running):</span><span>${fmtV(liveClosing)}</span></div>` : ''}
+                    ${!curAp && (curDraft.wA.length || curDraft.total !== 0) ? `<div class="pt-1 border-t border-slate-100 flex justify-between text-[11px] font-bold ${liveClosing < 0 ? 'text-red-600' : 'text-emerald-700'}"><span>Aaj Tak Net (+Running):</span><span>${fmtV(liveClosing)}</span></div>` : ''}
                 </div>
                 <div class="ss-card p-3 flex flex-col justify-between">
                     <div>
@@ -5684,7 +6022,7 @@
                         <div class="text-lg font-black text-slate-900 mt-0.5">${fmtV(curAp ? curAp.total : curDraft.total)}</div>
                         <div class="text-[10px] text-slate-500">${curDraft.effDays}d • Base ${fmtV(curDraft.basePagar)} + Bonus ${fmtV(curDraft.bonus)}</div>
                     </div>
-                    <div class="mt-2 flex gap-1.5 items-center">${curAp ? `<span class="text-[10px] font-semibold text-emerald-700">Credited: ${curAp.approvedDate}</span><button type="button" data-live-req="1" onclick="unapproveWorkerMonthSalary('${safeW}','${selM}')" class="ml-auto ss-btn-ghost text-red-600 px-2 py-0.5 rounded-lg text-[10px] font-bold">Unapprove</button>` : (curDraft.wA.length ? `<button type="button" data-live-req="1" onclick="approveWorkerMonthSalary('${safeW}','${selM}')" class="ss-btn-dark px-2.5 py-1 rounded-lg text-[10px] font-bold w-full">Approve ${selM} Salary</button>` : `<span class="text-[10px] text-slate-400">No entries yet</span>`)}</div>
+                    <div class="mt-2 flex gap-1.5 items-center">${curAp ? `<span class="text-[10px] font-semibold text-emerald-700">Credited: ${curAp.approvedDate}</span><button type="button" data-live-req="1" onclick="unapproveWorkerMonthSalary('${safeW}','${selM}')" class="ml-auto ss-btn-ghost text-red-600 px-2 py-0.5 rounded-lg text-[10px] font-bold">Unapprove</button>` : ((curDraft.wA.length || curDraft.total !== 0) ? `<button type="button" data-live-req="1" onclick="approveWorkerMonthSalary('${safeW}','${selM}')" class="ss-btn-dark px-2.5 py-1 rounded-lg text-[10px] font-bold w-full">Approve ${selM} Salary</button>` : `<span class="text-[10px] text-slate-400">No entries yet</span>`)}</div>
                 </div>
                 <div class="ss-card p-3 text-xs space-y-1">
                     <div class="text-[10px] font-bold uppercase text-slate-400">Statement (${stmtViewMode === 'month' ? getMonthName(selM) : 'All Time'})</div>
@@ -5710,7 +6048,7 @@
             document.getElementById('workerAcModal').classList.add('active'); updateLiveLockUI(isAppLive);
         }
 
-        // ====== REPORTS, COMPARE, MAINTENANCE & 1-PAGE PDFs (BUG 1 FIXED) ======
+        // ====== REPORTS, COMPARE, MAINTENANCE & 1-PAGE PDFs ======
         function buildMachineReportData(selM) {
             let map = {};
             machineNumbers.forEach(mn => { if (mn?.no) map[mn.no] = { no: mn.no, defaultType: mn.defaultType || '', entries: [], totalStitches: 0, totalAlterHrs: 0, totalFrames: 0, totalBonus: 0, idleShifts: countMachineIdleShiftsInMonth(mn.no, selM), bandCount: 0, bandHrs: 0, types: new Set() }; });
@@ -5815,7 +6153,6 @@
                         return `<div class="worker-rep-card border border-slate-200 rounded-xl overflow-hidden" data-key="${escHtml(getWorkerCode(w).toLowerCase() + ' ' + w.name.toLowerCase())}"><div class="bg-slate-50 p-2.5 flex justify-between items-center gap-2 cursor-pointer" onclick="document.getElementById('det_${safeW}').classList.toggle('hidden')"><div class="min-w-0 flex-1"><div class="font-bold text-sm flex flex-wrap items-center gap-1"><span class="text-slate-400 text-xs">[${escHtml(getWorkerCode(w))}]</span><span>${escHtml(w.name)}</span>${renderRatingBadge(curM.rating)}<span class="text-xs font-normal text-slate-500">(${curM.days}d • Net: ${vis ? '₹' + Math.round(curM.liveNet) : '₹••••'})</span></div><div class="mt-1">${renderMachineBreakdownPillsHtml(curM.bd, true, w.id)}</div><div class="mt-1 text-[10px] text-slate-500 font-semibold">vs ${prevM}: Days ${fmtDeltaBadge(curM.days, preM.days)} • St ${fmtDeltaBadge(curM.stitches, preM.stitches)} • Issues ${curM.complaints}</div></div><div class="flex items-center gap-1.5 shrink-0"><button type="button" onclick="toggleWorkerSalaryEye('${safeW}', event)" class="ss-btn-ghost px-2 py-1 rounded-lg text-xs"><i class="fa-solid ${vis ? 'fa-eye' : 'fa-eye-slash'}"></i></button><i class="fa-solid fa-chevron-down text-slate-400 text-xs"></i></div></div><div id="det_${safeW}" class="hidden p-2.5 border-t border-slate-100 bg-white space-y-2"><div class="flex flex-wrap gap-1.5"><button onclick="downloadWorkerPassbookPDF('${safeW}')" class="ss-btn-dark px-2.5 py-1.5 rounded-lg font-bold text-xs">Statement PDF</button><button onclick="downloadWorkerPDF('${safeW}')" class="ss-btn-ghost px-2.5 py-1.5 rounded-lg font-bold text-xs">Work Slip PDF</button><button onclick="shareWorkerWhatsApp('${safeW}', true)" class="ss-btn-ghost px-2.5 py-1.5 rounded-lg font-bold text-xs"><i class="fa-brands fa-whatsapp text-emerald-600 mr-1"></i> WA</button><button onclick="openCompareForWorker('${safeW}')" class="ss-btn-ghost px-2.5 py-1.5 rounded-lg font-semibold text-xs">${t('rep_compare')}</button><button onclick="openWorkerAccountModal('${safeW}')" class="ss-btn-ghost px-2.5 py-1.5 rounded-lg font-semibold text-xs">${t('account_lbl')}</button></div>${renderWorkerMachineMatrixTableHtml(curM.bd, w.id)}</div></div>`;
                     }).join('') + `</div>`;
             } else if (type === 'register') {
-                // BUG 1 FIX: Net Balance shows Opening + Salary + Bonus - Upad (liveClosing for unapproved, st.closing for approved)
                 let visList = getVisibleWorkersForMonth(selM), gP = 0, gB = 0, gOp = 0, gU = 0, gN = 0;
                 let rows = visList.map(w => {
                     let { st, curDraft: dr, curAp: ap, liveClosing } = getWorkerLiveMonthSummary(w, selM);
@@ -5824,7 +6161,7 @@
                     let dispBon = ap ? Math.round(ap.bonus || 0) : dr.bonus;
                     let dispNet = liveClosing;
                     gP += dispSal; gB += dispBon; gOp += st.opening; gU += st.totDebit; gN += dispNet;
-                    let mcSub = dr.bd.machines.length ? `<div class="text-[10px] text-slate-400">${dr.bd.machines.map(m => `${escHtml(m.name)}:${show ? 'S₹' + Math.round(m.pagar) + '/B₹' + Math.round(m.bonus) : 'S₹••/B₹••'}`).join(' • ')}</div>` : '';
+                    let mcSub = dr.bd.machines.length ? `<div class="text-[10px] text-slate-400">${dr.bd.machines.map(m => `${escHtml(m.name)}:${show ? 'S₹' + Math.round(m.pagar) + '/B₹' + Math.round(m.bonus) : 'S₹••/B₹••'}`).join(' • ')}${dr.bd.monthlyCustomBonus ? ` • M:${show ? (dr.bd.monthlyCustomBonus > 0 ? '+' : '') + '₹' + Math.round(dr.bd.monthlyCustomBonus) : '₹••'}` : ''}</div>` : '';
                     let apBadge = ap ? `<span class="text-[9px] text-emerald-700 font-bold ml-1" title="Approved">✓</span>` : `<span class="text-[9px] text-amber-600 font-bold ml-1" title="Running (Unapproved)">●</span>`;
                     return `<tr class="border-b"><td class="p-2 font-semibold text-slate-500">${escHtml(getWorkerCode(w))}</td><td class="p-2 font-bold cursor-pointer hover:underline" onclick="openWorkerAccountModal('${escAttr(w.id)}')">${escHtml(w.name)}${apBadge}${mcSub}</td><td class="p-2 text-right">${show ? '₹' + rate : '₹••••'}</td><td class="p-2 text-center font-semibold">${ap ? (ap.effDays ?? dr.effDays) : dr.effDays}</td><td class="p-2 text-right">${show ? '₹' + dispSal : '₹••••'}</td><td class="p-2 text-right text-emerald-700 font-bold">${show ? '₹' + dispBon : '₹••••'}</td><td class="p-2 text-right">${show ? '₹' + Math.round(st.opening) : '₹••••'}</td><td class="p-2 text-right text-red-600">-₹${Math.round(st.totDebit)}</td><td class="p-2 text-right font-black ${dispNet < 0 ? 'text-red-600' : 'text-slate-900'}">${show ? '₹' + Math.round(dispNet) : '₹••••'}</td><td class="p-2 text-center"><button type="button" onclick="toggleWorkerSalaryEye('${escAttr(w.id)}', event)"><i class="fa-solid ${show ? 'fa-eye' : 'fa-eye-slash'}"></i></button></td></tr>`;
                 }).join('');
@@ -5906,7 +6243,7 @@
             let a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = filename; a.click(); showToast('CSV Downloaded');
         }
         function exportSalaryCSV() {
-            let selM = getSelMonth(), rows = [['ID', 'Name', 'Category', 'Rate', 'Days', 'Work Base', 'Work Bonus', 'Approval Status', 'Opening Khata', 'Advance/Debit (-)', 'Credit (+)', 'Official Balance', 'Live Net Balance']];
+            let selM = getSelMonth(), rows = [['ID', 'Name', 'Category', 'Rate', 'Days', 'Work Base', 'Work Bonus (Incl. Monthly)', 'Approval Status', 'Opening Khata', 'Advance/Debit (-)', 'Credit (+)', 'Official Balance', 'Live Net Balance']];
             getVisibleWorkersForMonth(selM).forEach(w => {
                 let { st, curDraft: dr, curAp: ap, liveClosing } = getWorkerLiveMonthSummary(w, selM);
                 rows.push([getWorkerCode(w), w.name, w.type || '', getWorkerSalaryForMonth(w, selM), dr.effDays, dr.basePagar, dr.bonus, ap ? `Approved (${ap.approvedDate})` : 'Pending', Math.round(st.opening), Math.round(st.totDebit), Math.round(st.totCredit), Math.round(st.closing), Math.round(liveClosing)]);
@@ -5949,19 +6286,22 @@
         }
         async function downloadWorkerPDF(wId) {
             let selM = getSelMonth(), w = workers.find(x => x.id === wId); if (!w) return;
-            let { st, curDraft: dr, curAp: ap, liveClosing } = getWorkerLiveMonthSummary(w, selM), bd = dr.bd, mcs = bd.machines;
+            let { st, curDraft: dr, curAp: ap, liveClosing } = getWorkerLiveMonthSummary(w, selM), bd = dr.bd, mcs = bd.machines, mcbAmt = bd.monthlyCustomBonus || 0;
             document.getElementById('slip_month').innerText = getMonthName(selM); document.getElementById('slip_code').innerText = getWorkerCode(w); document.getElementById('slip_name').innerText = w.name; document.getElementById('slip_cat').innerText = w.type || '-'; document.getElementById('slip_rule').innerText = bd.sInfo.label; document.getElementById('slip_salary').innerText = getWorkerSalaryForMonth(w, selM); document.getElementById('slip_days').innerText = dr.effDays;
-            document.getElementById('slip_mc_summary').innerHTML = mcs.length ? `<div style="display:flex; flex-wrap:wrap; gap:5px; border:1px solid #0f172a; background:#f8fafc; padding:4px 6px; font-size:10px;"><strong>Machine Total:</strong> ${mcs.map(m => `<span style="background:#fff; border:1px solid #94a3b8; padding:1px 5px;"><strong>${escHtml(m.name)}</strong> S:<strong>₹${Math.round(m.pagar)}</strong> | B:<strong style="color:#15803d;">₹${Math.round(m.bonus)}</strong></span>`).join('')}</div>` : '';
+            let mcbTag = mcbAmt !== 0 ? `<span style="background:#fef3c7; border:1px solid #d97706; padding:1px 5px;"><strong>M-Bonus:</strong> ${mcbAmt > 0 ? '+' : ''}₹${Math.round(mcbAmt)}${bd.monthlyCustomNote ? ' (' + escHtml(bd.monthlyCustomNote) + ')' : ''}</span>` : '';
+            document.getElementById('slip_mc_summary').innerHTML = (mcs.length || mcbAmt !== 0) ? `<div style="display:flex; flex-wrap:wrap; gap:5px; border:1px solid #0f172a; background:#f8fafc; padding:4px 6px; font-size:10px;"><strong>Machine Total:</strong> ${mcs.map(m => `<span style="background:#fff; border:1px solid #94a3b8; padding:1px 5px;"><strong>${escHtml(m.name)}</strong> S:<strong>₹${Math.round(m.pagar)}</strong> | B:<strong style="color:#15803d;">₹${Math.round(m.bonus)}</strong></span>`).join('')}${mcbTag}</div>` : '';
             let headEl = document.getElementById('slip_table_head'), bodyEl = document.getElementById('slip_daily_logs'), footEl = document.getElementById('slip_table_foot');
             if (!mcs.length || !bd.dates.length) {
                 headEl.innerHTML = '<tr><th>Date</th><th>Status</th><th>Salary</th><th>Bonus</th><th>Remarks</th></tr>';
-                bodyEl.innerHTML = '<tr><td colspan="5" style="text-align:center;">No Data</td></tr>'; footEl.innerHTML = '';
+                bodyEl.innerHTML = (mcbAmt !== 0 ? `<tr style="background:#fef3c7;"><td colspan="3"><b>Monthly Custom Bonus / Cut</b></td><td style="text-align:right; font-weight:bold;">${mcbAmt > 0 ? '+' : ''}₹${Math.round(mcbAmt)}</td><td>${escHtml(bd.monthlyCustomNote || '')}</td></tr>` : '<tr><td colspan="5" style="text-align:center;">No Data</td></tr>');
+                footEl.innerHTML = '';
             } else {
                 headEl.innerHTML = `<tr><th rowspan="2" style="background:#e2e8f0;">Date</th><th rowspan="2" style="background:#e2e8f0; text-align:center;">St</th>${mcs.map(m => `<th colspan="2" style="text-align:center; background:#f1f5f9;">${escHtml(m.name)}</th>`).join('')}<th rowspan="2" style="background:#e2e8f0; text-align:right;">Total</th><th rowspan="2" style="background:#f8fafc;">Remarks</th></tr><tr>${mcs.map(() => '<th style="text-align:right; background:#f8fafc; font-size:9px;">Salary</th><th style="text-align:right; background:#f8fafc; font-size:9px;">Bonus</th>').join('')}</tr>`;
+                let mcbRowPdf = mcbAmt !== 0 ? `<tr style="background:#fef3c7;"><td colspan="${2 + (mcs.length * 2)}" style="font-weight:bold;">Monthly Custom Bonus / Cut${bd.monthlyCustomNote ? ' (' + escHtml(bd.monthlyCustomNote) + ')' : ''}</td><td style="text-align:right; font-weight:bold; color:${mcbAmt < 0 ? '#dc2626' : '#15803d'};">${mcbAmt > 0 ? '+' : ''}₹${Math.round(mcbAmt)}</td><td style="font-size:8.5px;">Monthly</td></tr>` : '';
                 bodyEl.innerHTML = bd.dates.map(d => {
                     let stC = d.statusText === 'Absent' ? 'color:#dc2626;' : (d.statusText === 'Half' ? 'color:#b45309;' : 'color:#15803d;');
                     return `<tr><td style="white-space:nowrap;">${d.date} (${d.shiftText})</td><td style="text-align:center; font-weight:bold; ${stC}">${d.statusText[0]}</td>${mcs.map(m => { let c = d.cells[m.name]; return !c ? '<td style="text-align:center; color:#94a3b8;">-</td><td style="text-align:center; color:#94a3b8;">-</td>' : `<td style="text-align:right;">${c.pagar > 0 ? '₹' + Math.round(c.pagar) : '-'}</td><td style="text-align:right; color:#15803d; font-weight:bold;">${c.bonus > 0 ? '₹' + Math.round(c.bonus) : '-'}</td>`; }).join('')}<td style="text-align:right; font-weight:bold; background:#f8fafc;">₹${Math.round(d.rowTotal)}</td><td style="font-size:8.5px; color:#dc2626;">${escHtml(d.noteText || '')}</td></tr>`;
-                }).join('');
+                }).join('') + mcbRowPdf;
                 footEl.innerHTML = `<tr><td colspan="2" style="background:#e2e8f0;">TOTAL</td>${mcs.map(m => `<td style="text-align:right; background:#f1f5f9;">₹${Math.round(m.pagar)}</td><td style="text-align:right; background:#f1f5f9; color:#15803d;">₹${Math.round(m.bonus)}</td>`).join('')}<td style="text-align:right; background:#fef08a;">₹${Math.round(bd.totalPagar + bd.totalBonus)}</td><td style="font-size:9px;">S:₹${Math.round(bd.totalPagar)} B:₹${Math.round(bd.totalBonus)}</td></tr>`;
             }
             document.getElementById('slip_base').innerText = '₹' + bd.totalBasePagar.toFixed(0);
@@ -5993,7 +6333,7 @@
                 let dispSal = ap ? Math.round(ap.basePagar || 0) : dr.basePagar;
                 let dispBon = ap ? Math.round(ap.bonus || 0) : dr.bonus;
                 gP += dispSal; gB += dispBon; gOp += st.opening; gU += st.totDebit; gN += liveClosing;
-                let mc = dr.bd.machines.length ? `<div style="font-size:8.5px; color:#475569;">${dr.bd.machines.map(m => `${escHtml(m.name)}:S₹${Math.round(m.pagar)}/B₹${Math.round(m.bonus)}`).join(' | ')}</div>` : '';
+                let mc = dr.bd.machines.length ? `<div style="font-size:8.5px; color:#475569;">${dr.bd.machines.map(m => `${escHtml(m.name)}:S₹${Math.round(m.pagar)}/B₹${Math.round(m.bonus)}`).join(' | ')}${dr.bd.monthlyCustomBonus ? ` | M:${dr.bd.monthlyCustomBonus > 0 ? '+' : ''}₹${Math.round(dr.bd.monthlyCustomBonus)}` : ''}</div>` : '';
                 return `<tr><td><b>${escHtml(getWorkerCode(w))}</b></td><td><b>${escHtml(w.name)}</b>${ap ? ' ✓' : ''}${mc}</td><td>${escHtml(w.type || '-')}</td><td style="text-align:right;">₹${getWorkerSalaryForMonth(w, selM)}</td><td style="text-align:center;">${ap ? (ap.effDays ?? dr.effDays) : dr.effDays}</td><td style="text-align:right;">₹${dispSal}</td><td style="text-align:right;">₹${dispBon}</td><td style="text-align:right;">₹${Math.round(st.opening)}</td><td style="text-align:right;">-₹${Math.round(st.totDebit)}</td><td style="text-align:right; font-weight:bold;">₹${Math.round(liveClosing)}</td><td style="height:20px;"></td></tr>`;
             }).join('');
             document.getElementById('reg_tfoot').innerHTML = `<tr><td colspan="5">GRAND TOTAL (${vis.length})</td><td style="text-align:right;">₹${Math.round(gP)}</td><td style="text-align:right;">₹${Math.round(gB)}</td><td style="text-align:right;">₹${Math.round(gOp)}</td><td style="text-align:right;">-₹${Math.round(gU)}</td><td style="text-align:right;">₹${Math.round(gN)}</td><td></td></tr>`;
@@ -6273,6 +6613,7 @@
             syncDarkModeUI();
             resetAttDesignRows(); resetDesignPartRows(); fillAlterBonusForm();
             applyAppLanguage(); updateBonusToggleUI(); updateSalaryEyeUI(); updateWmEditModeUI();
+            restoreLinkedCostFolders();
             openView('v_home');
         }
         if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').then(r => r.update()).catch(() => {}); }
