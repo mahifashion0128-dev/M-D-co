@@ -7687,5 +7687,409 @@
         if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').then(r => r.update()).catch(() => {}); }
         initApp();
     </script>
+    <!-- ====== STITCH STUDIO FINAL UPGRADE PACK (PART 1 OF 2) ====== -->
+    <script>
+    (function initStitchStudioFinalPack() {
+        // 1. COMPLETE ENGLISH & GUJARATI EXTRA LABELS
+        Object.assign(I18N.en, {
+            spot_ph: "Search worker, machine, design, 'pending', 'due', '2385 550', or '=45*35'...",
+            spot_all: "All", spot_workers: "Workers", spot_machines: "Machines", spot_designs: "Designs", spot_jw: "Job Work",
+            spot_pulse: "Live Pulse", spot_recent: "Recent", spot_shortcuts: "Quick Jump",
+            spot_calc: "Quick Calculator", spot_sell_live: "Instant Sell Rate Check",
+            spot_keys_hint: "↑↓ Navigate • Enter Open • Tab Filter • Esc Close",
+            spot_voice_err: "Voice search not supported in this browser.",
+            spot_listening: "Listening...",
+            pb_recalc_warn: "Approved vs Live mismatch", pb_reapprove: "Recalc & Update",
+            bak_remind_txt: "It has been 15+ days since your last JSON backup.", bak_remind_btn: "Backup Now",
+            cmp_m_multi: "Workers & Rating", cmp_m_design: "Same-Design", cmp_m_month: "Month vs Month",
+            pb_official_bal: "Official Account Balance", pb_stmt_title: "Account Statement", pb_all_hist: "All History"
+        });
+        Object.assign(I18N.gu, {
+            spot_ph: "વર્કર, મશીન, ડિઝાઇન, 'pending', 'due', '2385 550', અથવા '=45*35' લખો...",
+            spot_all: "બધા", spot_workers: "વર્કર", spot_machines: "મશીન", spot_designs: "ડિઝાઇન", spot_jw: "બહાર ખાતું",
+            spot_pulse: "લાઇવ સ્થિતિ", spot_recent: "તાજેતરના", spot_shortcuts: "ઝડપી શોર્ટકટ",
+            spot_calc: "ઝડપી કેલ્ક્યુલેટર", spot_sell_live: "તાત્કાલિક વેચાણ ભાવ તપાસ",
+            spot_keys_hint: "↑↓ પસંદ કરો • Enter ખોલો • Tab ફિલ્ટર • Esc બંધ",
+            spot_voice_err: "આ બ્રાઉઝરમાં વોઇસ સર્ચ ઉપલબ્ધ નથી.",
+            spot_listening: "સાંભળી રહ્યું છે...",
+            pb_recalc_warn: "અપ્રુવ્ડ અને લાઇવ હિસાબમાં ફેરફાર છે", pb_reapprove: "ફરી અપડેટ કરો",
+            bak_remind_txt: "છેલ્લા JSON બેકઅપને 15+ દિવસ થઈ ગયા છે.", bak_remind_btn: "હમણાં બેકઅપ લો",
+            cmp_m_multi: "વર્કર અને રેટિંગ", cmp_m_design: "એક જ ડિઝાઇન", cmp_m_month: "મહિનો vs મહિનો",
+            pb_official_bal: "ઓફિશિયલ ખાતા બેલેન્સ", pb_stmt_title: "ખાતા સ્ટેટમેન્ટ", pb_all_hist: "પૂરો ઇતિહાસ"
+        });
+
+        // 2. INDEXEDDB COSTING LOCAL BACKUP (50MB+ SAFE — NO 5MB LOCALSTORAGE LIMIT)
+        let costIdbMemBackup = null;
+        window.openCostFsDb = function () {
+            return new Promise((res, rej) => {
+                let req = indexedDB.open('StitchStudioFS', 2);
+                req.onupgradeneeded = () => {
+                    if (!req.result.objectStoreNames.contains('handles')) req.result.createObjectStore('handles');
+                    if (!req.result.objectStoreNames.contains('backups')) req.result.createObjectStore('backups');
+                };
+                req.onsuccess = () => res(req.result);
+                req.onerror = () => rej(req.error);
+            });
+        };
+        async function writeCostBackupToIdb(key, data) {
+            try {
+                let idb = await openCostFsDb();
+                await new Promise((res, rej) => {
+                    let tx = idb.transaction('backups', 'readwrite');
+                    tx.objectStore('backups').put(data, key);
+                    tx.oncomplete = res; tx.onerror = rej;
+                });
+            } catch (e) {}
+        }
+        async function readCostBackupFromIdb(key) {
+            try {
+                let idb = await openCostFsDb();
+                return await new Promise((res) => {
+                    let tx = idb.transaction('backups', 'readonly');
+                    let r = tx.objectStore('backups').get(key);
+                    r.onsuccess = () => res(r.result || null);
+                    r.onerror = () => res(null);
+                });
+            } catch (e) { return null; }
+        }
+        window.saveCostingLocalBackup = function (pendingYms = null) {
+            try {
+                let key = getCostBackupStorageKey();
+                let prev = loadCostingLocalBackup();
+                let pend = Array.isArray(pendingYms) ? pendingYms : (prev?.pendingSyncYms || []);
+                let cleanPend = [...new Set(pend.filter(y => y && y.length === 7))];
+                let payload = { parts: costingData.parts || [], meta: getCostingMetaPayload(), pendingSyncYms: cleanPend, savedAt: new Date().toISOString() };
+                costIdbMemBackup = payload;
+                localStorage.setItem(key + '_meta', JSON.stringify({ pendingSyncYms: cleanPend, savedAt: payload.savedAt }));
+                try { localStorage.removeItem(key); } catch (e) {}
+                writeCostBackupToIdb(key, payload);
+                updateCostUnsyncedBanner();
+            } catch (e) {}
+        };
+        window.loadCostingLocalBackup = function () {
+            if (costIdbMemBackup) return costIdbMemBackup;
+            try {
+                let key = getCostBackupStorageKey();
+                let legacy = localStorage.getItem(key);
+                if (legacy) {
+                    let parsed = JSON.parse(legacy);
+                    costIdbMemBackup = parsed;
+                    writeCostBackupToIdb(key, parsed);
+                    localStorage.setItem(key + '_meta', JSON.stringify({ pendingSyncYms: parsed.pendingSyncYms || [], savedAt: parsed.savedAt || '' }));
+                    localStorage.removeItem(key);
+                    return parsed;
+                }
+                let meta = localStorage.getItem(key + '_meta');
+                return meta ? JSON.parse(meta) : null;
+            } catch (e) { return null; }
+        };
+        async function hydrateCostIdbBackup() {
+            if (!activeUnitId) return;
+            let data = await readCostBackupFromIdb(getCostBackupStorageKey());
+            if (data) {
+                costIdbMemBackup = data;
+                if (data.meta) applyCostingMeta(data.meta);
+                if (Array.isArray(data.pendingSyncYms) && data.pendingSyncYms.length) {
+                    rebuildMergedArrays();
+                    if (currentView === 'v_costing') renderCostingView();
+                }
+                updateCostUnsyncedBanner();
+            }
+        }
+        const _origStartUnitListeners = startUnitListeners;
+        window.startUnitListeners = function () {
+            hydrateCostIdbBackup();
+            return _origStartUnitListeners();
+        };
+
+        // 3. AUTO-DIFF FIELD-LEVEL MERGE FOR finance/{ym} (ZERO PC-PHONE OVERWRITE CLASH)
+        window.saveMonthFinanceDoc = async function (ym) {
+            if (activeRole !== 'owner' || !activeUnitId || !ym) return false;
+            if (historyLoadPromise) await historyLoadPromise;
+            setSyncBadge('⏳', 'text-amber-600');
+            let prevCache = financeCache[ym] || null, mExtras = {};
+            attendance.filter(a => a && String(a.date || '').startsWith(ym)).forEach(a => {
+                if ((parseFloat(a.customBonus) || 0) !== 0) mExtras[a.id] = { customBonus: parseFloat(a.customBonus) || 0 };
+            });
+            let fullFields = {
+                advanceData: advanceData.filter(u => u && String(u.date || '').startsWith(ym)),
+                cashBook: cashBook.filter(c => c && String(c.date || '').startsWith(ym)),
+                jwEntries: (jobWorkData.entries || []).filter(e => e && String(e.date || '').startsWith(ym)),
+                jwPayments: (jobWorkData.payments || []).filter(p => p && String(p.date || '').startsWith(ym)),
+                costParts: (costingData.parts || []).filter(p => p && getCostPartMonth(p) === ym),
+                attExtras: mExtras,
+                waSentLog: waSentLog[ym] || {},
+                salaryApprovals: salaryApprovals[ym] || {},
+                monthlyCustomBonuses: monthlyCustomBonuses[ym] || {}
+            };
+            let diffPayload = { ym, updatedAt: new Date().toISOString() };
+            let isNewDoc = !(prevCache && prevCache.updatedAt);
+            Object.keys(fullFields).forEach(k => {
+                let curVal = fullFields[k];
+                if (isNewDoc) {
+                    let hasData = Array.isArray(curVal) ? curVal.length > 0 : (curVal && Object.keys(curVal).length > 0);
+                    if (hasData) diffPayload[k] = curVal;
+                } else {
+                    if (JSON.stringify(curVal) !== JSON.stringify(prevCache[k])) diffPayload[k] = curVal;
+                }
+            });
+            let cleanDiff = cleanForFirestore(diffPayload);
+            financeCache[ym] = { ...(prevCache || { ym }), ...cleanDiff };
+            try {
+                await withTimeout(db.collection('units').doc(activeUnitId).collection('finance').doc(ym).set(cleanDiff, { merge: true }), 20000);
+                updateLiveLockUI(true, t('live_lbl'), 'text-emerald-600');
+                return true;
+            } catch (err) {
+                financeCache[ym] = prevCache;
+                if (!navigator.onLine) updateLiveLockUI(false, t('offline_lbl'), 'text-amber-600'); else setSyncBadge('Err', 'text-red-600');
+                alert('Finance save error: ' + (err.message || err));
+                return false;
+            }
+        };
+
+        // 4. 50-50 PARTNER SHIFT MOVE SYNC & ABSENT PROTECTION
+        const _origSyncPartner = syncSharedPartnerEntry;
+        window.syncSharedPartnerEntry = function (cfg) {
+            if (cfg && cfg.status === 'Absent') {
+                let msg = currentLang === 'gu'
+                    ? 'જોડાયેલ 50-50 પાર્ટનરને પણ ગેરહાજર (Absent) કરવા છે?\n(Cancel દબાવતા પાર્ટનરની હાજરી ચાલુ રહેશે)'
+                    : 'Also mark linked 50-50 partner as Absent?\n(Click Cancel to keep partner Present)';
+                if (!confirm(msg)) return;
+            }
+            return _origSyncPartner(cfg);
+        };
+        window.moveAttendanceShiftQuick = async function (id) {
+            if (!requireLive() || !checkAdmin()) return;
+            let a = attendance.find(x => x && x.id === id); if (!a) return;
+            let oldShift = a.shift || 'Day', targetShift = oldShift === 'Day' ? 'Night' : 'Day';
+            let pairIds = [a.pairId, a.extraPairId].filter(Boolean);
+            let linkedRecs = pairIds.length ? attendance.filter(x => x && x.id !== a.id && x.date === a.date && (x.shift || 'Day') === oldShift && (pairIds.includes(x.pairId) || pairIds.includes(x.extraPairId))) : [];
+            let allToMove = [a, ...linkedRecs];
+            for (let rec of allToMove) {
+                let wChk = validateWorkerShiftForDate(rec.workerId, rec.date, targetShift, rec.id, true);
+                if (!wChk.ok) { alert(wChk.msg); return; }
+                if (rec.machine && rec.machine !== 'NONE' && rec.machine !== 'ALTER_BONUS' && rec.machineNo && !isAlterMachine(rec.machine, rec.mode)) {
+                    let mChk = validateMachineShiftSlot(rec.machineNo, rec.date, targetShift, !!getPaymentMode(rec.mode).isShared, rec.status || 'Full', rec.id, rec.pairId || '');
+                    if (!mChk.ok) { alert(mChk.msg); return; }
+                }
+            }
+            let ym = a.date.substring(0, 7);
+            await ensureMonthLoaded(ym, false);
+            let moveIds = new Set(allToMove.map(x => x.id)), touched = new Set([ym]);
+            attendance.forEach(rec => {
+                if (rec && moveIds.has(rec.id)) {
+                    rec.shift = targetShift;
+                    if (rec.machineNo) closePersistentIdleOnDate(rec.machineNo, rec.date, targetShift).forEach(y => touched.add(y));
+                    if (rec.hasExtraMachine && rec.extraMachineNo) closePersistentIdleOnDate(rec.extraMachineNo, rec.date, targetShift).forEach(y => touched.add(y));
+                }
+            });
+            for (let y of touched) await saveMonthFloorDoc(y);
+            refreshCurrentView();
+            showToast(`${targetShift === 'Day' ? t('day_shift') : t('night_shift')}${linkedRecs.length ? ' (50-50 Synced)' : ''}`);
+            if (attPopupCtx.machNo) onOwnerMachineShiftTap(attPopupCtx.machNo, attPopupCtx.shift, attPopupCtx.dateStr); else closeAttPopup();
+        };
+        window.moveWorkerDateShiftBulk = async function (wId, dateStr, fromShift, toShift) {
+            if (!requireLive() || !checkAdmin()) return;
+            let ym = dateStr.substring(0, 7);
+            await ensureMonthLoaded(ym, false);
+            let baseRecs = attendance.filter(a => a && a.workerId === wId && a.date === dateStr && (a.shift || 'Day') === fromShift);
+            if (!baseRecs.length) { showToast('No entry found to move.'); return; }
+            let pairIds = [];
+            baseRecs.forEach(r => { if (r.pairId) pairIds.push(r.pairId); if (r.extraPairId) pairIds.push(r.extraPairId); });
+            let linkedRecs = pairIds.length ? attendance.filter(a => a && a.workerId !== wId && a.date === dateStr && (a.shift || 'Day') === fromShift && (pairIds.includes(a.pairId) || pairIds.includes(a.extraPairId))) : [];
+            let allRecs = [...baseRecs, ...linkedRecs];
+            for (let rec of allRecs) {
+                if (attendance.some(a => a && a.workerId === rec.workerId && a.date === dateStr && (a.shift || 'Day') === toShift && a.id !== rec.id)) {
+                    let w = workers.find(x => x && x.id === rec.workerId);
+                    alert(`${w ? w.name : 'Worker'} already has a ${toShift} shift entry on ${dateStr}.`); return;
+                }
+                if (rec.machine && rec.machine !== 'NONE' && rec.machine !== 'ALTER_BONUS' && rec.machineNo && !isAlterMachine(rec.machine, rec.mode)) {
+                    let mChk = validateMachineShiftSlot(rec.machineNo, dateStr, toShift, !!getPaymentMode(rec.mode).isShared, rec.status || 'Full', rec.id, rec.pairId || '');
+                    if (!mChk.ok) { alert(mChk.msg); return; }
+                }
+            }
+            let prevAtt = [...attendance], touched = new Set([ym]);
+            allRecs.forEach(rec => {
+                rec.shift = toShift;
+                if (rec.machineNo) closePersistentIdleOnDate(rec.machineNo, dateStr, toShift).forEach(y => touched.add(y));
+                if (rec.hasExtraMachine && rec.extraMachineNo) closePersistentIdleOnDate(rec.extraMachineNo, dateStr, toShift).forEach(y => touched.add(y));
+            });
+            for (let y of touched) { if (!(await saveMonthFloorDoc(y))) { attendance = prevAtt; return; } }
+            showToast(`${dateStr} → ${toShift === 'Day' ? t('day_shift') : t('night_shift')}${linkedRecs.length ? ' (50-50 Synced)' : ''}`);
+            refreshCurrentView();
+        };
+
+        // 5. 15-DAY AUTO BACKUP REMINDER
+        function getBackupStampKey() { return `ss_last_backup_ts_${activeUnitId || 'def'}`; }
+        const _origDownloadBackupJSON = downloadBackupJSON;
+        window.downloadBackupJSON = function () {
+            try { localStorage.setItem(getBackupStampKey(), String(Date.now())); } catch (e) {}
+            _origDownloadBackupJSON();
+            if (currentView === 'v_home') renderHomeDashboard();
+        };
+        const _origRenderHomeDashboard = renderHomeDashboard;
+        window.renderHomeDashboard = function () {
+            _origRenderHomeDashboard();
+            if (activeRole !== 'owner' || !activeUnitId) return;
+            let strip = document.getElementById('home_alerts_strip'); if (!strip) return;
+            let lastTs = parseInt(localStorage.getItem(getBackupStampKey()) || '0', 10);
+            if (!lastTs) { localStorage.setItem(getBackupStampKey(), String(Date.now())); return; }
+            let daysSince = Math.floor((Date.now() - lastTs) / (1000 * 60 * 60 * 24));
+            if (daysSince >= 15) {
+                let bakHtml = `<div class="ss-card border-amber-300 bg-amber-50/70 text-amber-900 px-3.5 py-2 text-xs font-bold flex flex-wrap items-center justify-between gap-2"><span><i class="fa-solid fa-shield-halved mr-1.5"></i> ${escHtml(t('bak_remind_txt'))} (${daysSince}d)</span><button type="button" onclick="downloadBackupJSON()" class="ss-btn-dark px-3 py-1 rounded-lg text-[11px] font-bold">${escHtml(t('bak_remind_btn'))}</button></div>`;
+                strip.innerHTML = bakHtml + strip.innerHTML;
+                strip.classList.remove('hidden');
+            }
+        };
+
+        // 6. APPROVED SALARY DRIFT ALERT (⚠️ RECALC) + GUJARATI LABELS + QUICK WORKER SWITCHER (◀ / ▶)
+        window.reapproveWorkerMonthSalary = async function (wId, ym) {
+            if (activeRole !== 'owner' || !requireLive()) return;
+            let w = workers.find(x => x && x.id === wId); if (!w) return;
+            await ensureMonthLoaded(ym, true);
+            let curAp = getWorkerApproval(wId, ym), draft = calcWorkerMonthDraftSalary(w, ym);
+            let useDate = curAp?.approvedDate || getDefaultApprovalDateForMonth(ym);
+            let diff = draft.total - Math.round(curAp?.total || 0);
+            let msg = currentLang === 'gu'
+                ? `${w.name} (${getMonthName(ym)})\nપહેલા અપ્રુવ્ડ: ₹${Math.round(curAp?.total || 0)} → નવો લાઇવ: ₹${draft.total} (${diff >= 0 ? '+' : ''}₹${diff})\n\nનવા ટોટલ સાથે અપડેટ કરવું છે?`
+                : `${w.name} (${getMonthName(ym)})\nApproved: ₹${Math.round(curAp?.total || 0)} → Live: ₹${draft.total} (${diff >= 0 ? '+' : ''}₹${diff})\n\nUpdate approved salary to match live attendance?`;
+            if (!confirm(msg)) return;
+            let prevAp = salaryApprovals[ym]?.[wId];
+            if (!salaryApprovals[ym]) salaryApprovals[ym] = {};
+            salaryApprovals[ym][wId] = { ym, workerId: wId, approvedDate: useDate, effDays: draft.effDays, basePagar: draft.basePagar, bonus: draft.bonus, total: draft.total, approvedAt: new Date().toISOString() };
+            if (!(await saveMonthFinanceDoc(ym))) { if (prevAp) salaryApprovals[ym][wId] = prevAp; return; }
+            showToast(`${w.name}: ₹${draft.total} Updated`);
+            refreshCurrentView();
+            if (document.getElementById('workerAcModal')?.classList.contains('active') && currentAcWorkerId === wId) openWorkerAccountModal(wId);
+        };
+
+        const _origRenderPagarBalanceLists = renderPagarBalanceLists;
+        window.renderPagarBalanceLists = function () {
+            _origRenderPagarBalanceLists();
+            if (activeRole !== 'owner') return;
+            let selM = getSelMonth();
+            getVisibleWorkersForMonth(selM).forEach(w => {
+                let ap = getWorkerApproval(w.id, selM); if (!ap) return;
+                let draft = calcWorkerMonthDraftSalary(w, selM);
+                let diff = Math.round(draft.total - Math.round(ap.total || 0));
+                if (Math.abs(diff) < 1) return;
+                let card = Array.from(document.querySelectorAll('#pagar_worker_grid .pagar-w-card')).find(el => (el.getAttribute('onclick') || '').includes(`'${w.id}'`));
+                if (!card) return;
+                let badge = document.createElement('div');
+                badge.className = 'flex justify-between items-center gap-1 bg-amber-50 border border-amber-300 px-2 py-1 rounded-xl text-[10px] font-bold text-amber-900';
+                let vis = isSalaryVisibleFor(w.id);
+                badge.innerHTML = `<span>⚠️ ${escHtml(t('pb_recalc_warn'))} (${vis ? (diff > 0 ? '+' : '') + '₹' + diff : '₹••'})</span><button type="button" data-live-req="1" onclick="event.stopPropagation(); reapproveWorkerMonthSalary('${escAttr(w.id)}','${selM}')" class="ss-btn-dark px-2 py-0.5 rounded-lg shrink-0">${escHtml(t('pb_reapprove'))}</button>`;
+                card.appendChild(badge);
+            });
+        };
+
+        window.stepPassbookWorker = function (dir) {
+            let list = getVisibleWorkersForMonth(getSelMonth());
+            if (list.length < 2) return;
+            let idx = list.findIndex(w => w.id === currentAcWorkerId);
+            if (idx < 0) idx = 0;
+            let next = list[(idx + dir + list.length) % list.length];
+            if (next) openWorkerAccountModal(next.id);
+        };
+        const _origOpenWorkerAccountModal = openWorkerAccountModal;
+        window.openWorkerAccountModal = function (wId, editUpadId = '') {
+            _origOpenWorkerAccountModal(wId, editUpadId);
+            let selM = getSelMonth(), w = workers.find(x => x && x.id === wId);
+            if (!w) return;
+            // Add ◀ / ▶ Prev-Next Worker buttons in Passbook header
+            let hdrRight = document.getElementById('ac_modal_eye_btn')?.parentElement;
+            if (hdrRight && !document.getElementById('ac_prev_w_btn')) {
+                let navHtml = `<div class="inline-flex items-center bg-white/10 rounded-xl p-0.5 mr-1"><button type="button" id="ac_prev_w_btn" onclick="stepPassbookWorker(-1)" class="hover:bg-white/20 text-white px-2 py-1 rounded-lg text-xs" title="Previous Worker"><i class="fa-solid fa-chevron-left"></i></button><button type="button" id="ac_next_w_btn" onclick="stepPassbookWorker(1)" class="hover:bg-white/20 text-white px-2 py-1 rounded-lg text-xs" title="Next Worker"><i class="fa-solid fa-chevron-right"></i></button></div>`;
+                hdrRight.insertAdjacentHTML('afterbegin', navHtml);
+            }
+            // Translate Passbook headers in Gujarati
+            let body = document.getElementById('ac_modal_body');
+            if (body && currentLang === 'gu') {
+                body.innerHTML = body.innerHTML
+                    .replace('Official Account Balance', escHtml(t('pb_official_bal')))
+                    .replace('Account Statement', escHtml(t('pb_stmt_title')))
+                    .replace('All History', escHtml(t('pb_all_hist')));
+            }
+            // Show Approved Salary Drift Alert if any
+            let ap = getWorkerApproval(wId, selM);
+            if (ap && body) {
+                let draft = calcWorkerMonthDraftSalary(w, selM);
+                let diff = Math.round(draft.total - Math.round(ap.total || 0));
+                if (Math.abs(diff) >= 1) {
+                    let vis = isSalaryVisibleFor(wId);
+                    let warnDiv = document.createElement('div');
+                    warnDiv.className = 'ss-card p-3 bg-amber-50 border-amber-300 flex flex-wrap justify-between items-center gap-2 text-xs font-bold text-amber-900';
+                    warnDiv.innerHTML = `<span>⚠️ ${escHtml(t('pb_recalc_warn'))}: ${vis ? `Approved ₹${Math.round(ap.total || 0)} → Live ₹${draft.total} (${diff > 0 ? '+' : ''}₹${diff})` : '₹••••'}</span><button type="button" data-live-req="1" onclick="reapproveWorkerMonthSalary('${escAttr(wId)}','${selM}')" class="ss-btn-dark px-3 py-1.5 rounded-xl text-xs font-bold">${escHtml(t('pb_reapprove'))}</button>`;
+                    body.insertBefore(warnDiv, body.firstChild);
+                }
+            }
+        };
+
+        // Quick ◀ / ▶ Worker Switcher in Monthly Bulk
+        window.stepWmWorker = function (dir) {
+            let sel = document.getElementById('wm_worker'); if (!sel || sel.options.length < 2) return;
+            let idx = sel.selectedIndex; if (idx < 0) idx = 0;
+            sel.selectedIndex = (idx + dir + sel.options.length) % sel.options.length;
+            onWmWorkerChange();
+        };
+        (function injectWmWorkerNav() {
+            let wmSel = document.getElementById('wm_worker');
+            if (!wmSel || document.getElementById('wm_prev_w_btn')) return;
+            let lbl = wmSel.parentElement?.querySelector('label');
+            if (lbl) {
+                lbl.classList.add('flex', 'items-center', 'justify-between');
+                lbl.insertAdjacentHTML('beforeend', `<span class="inline-flex gap-1"><button type="button" id="wm_prev_w_btn" onclick="stepWmWorker(-1)" class="ss-btn-ghost px-2 py-0.5 rounded-lg text-[10px] font-bold" title="Previous Worker"><i class="fa-solid fa-chevron-left"></i></button><button type="button" id="wm_next_w_btn" onclick="stepWmWorker(1)" class="ss-btn-ghost px-2 py-0.5 rounded-lg text-[10px] font-bold" title="Next Worker"><i class="fa-solid fa-chevron-right"></i></button></span>`);
+            }
+        })();
+
+        // Translate Compare Mode Tab Buttons in Gujarati
+        const _origRenderCompareReportHtml = renderCompareReportHtml;
+        window.renderCompareReportHtml = function () {
+            let html = _origRenderCompareReportHtml();
+            if (currentLang === 'gu') {
+                html = html
+                    .replace('>Workers &amp; Rating<', `>${escHtml(t('cmp_m_multi'))}<`)
+                    .replace('>Same-Design<', `>${escHtml(t('cmp_m_design'))}<`)
+                    .replace('>Month vs Month<', `>${escHtml(t('cmp_m_month'))}<`);
+            }
+            return html;
+        };
+        const CACHE_NAME = 'stitch-studio-v42';
+const CORE_ASSETS = ['./', './index.html', './phone.html', './manifest.json', './icon.png'];
+
+self.addEventListener('install', (e) => {
+    self.skipWaiting();
+    e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {}));
+});
+
+self.addEventListener('activate', (e) => {
+    e.waitUntil(
+        caches.keys().then((keys) =>
+            Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+        ).then(() => self.clients.claim())
+    );
+});
+
+self.addEventListener('fetch', (e) => {
+    if (e.request.method !== 'GET') return;
+    const url = new URL(e.request.url);
+    if (url.origin !== self.location.origin) return;
+
+    // Network-First for HTML & app files so updates appear immediately
+    const isHtml = e.request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === '/';
+    if (isHtml) {
+        e.respondWith(
+            fetch(e.request).then((res) => {
+                const copy = res.clone();
+                caches.open(CACHE_NAME).then((c) => c.put(e.request, copy)).catch(() => {});
+                return res;
+            }).catch(() => caches.match(e.request))
+        );
+        return;
+    }
+    e.respondWith(
+        caches.match(e.request).then((cached) => cached || fetch(e.request))
+    );
+});
 </body>
 </html>
